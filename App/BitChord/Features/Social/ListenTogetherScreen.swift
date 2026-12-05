@@ -145,7 +145,7 @@ struct ListenTogetherPage: View {
         #endif
         // Runs on appearing too, so this is also where an invite that opened the page is taken.
         .task(id: model.signedIn) { await takeInvite() }
-        .onChange(of: router.pendingPartyInvite) { Task { await takeInvite() } }
+        .bitChordOnChange(of: router.pendingPartyInvite) { Task { await takeInvite() } }
         .task {
             // The top bar's ping line stays current while the page is looked at: every 10 s, the
             // interval Android's health monitor uses while this screen is active.
