@@ -59,7 +59,7 @@ struct AppShell: View {
             .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                 if let url = activity.webpageURL { model.open(url) }
             }
-            .onChange(of: scenePhase) { _, phase in
+            .bitChordOnChange(of: scenePhase) { _, phase in
                 model.scenePhaseChanged(phase)
             }
             .task { model.start() }
