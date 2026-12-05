@@ -647,7 +647,7 @@ public final class DownloadManager {
     }
 
     private func observeSettings() {
-        withObservationTracking {
+        withPerceptionTracking {
             _ = settings.wifiOnlyDownloads
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
