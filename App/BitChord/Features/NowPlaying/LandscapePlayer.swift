@@ -114,10 +114,10 @@ struct LandscapePlayer: View {
                     }
                 }
         )
-        .onChange(of: dragging) { _, now in
+        .bitChordOnChange(of: dragging) { _, now in
             if !now { router.nowPlaying.abandonHold(settlingOpen: true) }
         }
-        .onChange(of: swiping) { _, now in
+        .bitChordOnChange(of: swiping) { _, now in
             if !now { withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { model.swipeTranslation = 0 } }
         }
 
