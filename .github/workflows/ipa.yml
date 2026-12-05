@@ -53,6 +53,16 @@ jobs:
           test "$MINIMUM_IOS" = "16.0"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/BitChord.app"
+          STAGED="$RUNNER_TEMP/ipa/Payload/BitChord.app"
+          python3 scripts/ipa-icon-fallbacks.py "$STAGED"
+          # Preserve the project’s App Group in the binaries a sideloader will re-sign.
+          for name in BitChordWidget BitChordShare; do
+            codesign --force --sign - --entitlements "App/Config/$name.entitlements" "$STAGED/PlugIns/${name}Extension.appex"
+          done
+          codesign --force --sign - --entitlements App/Config/BitChord.entitlements "$STAGED"
+          for bundle in "$STAGED" "$STAGED"/PlugIns/*.appex; do
+            codesign -d --entitlements :- "$bundle" 2>/dev/null | python3 -c 'import sys, plistlib; print(plistlib.loads(sys.stdin.buffer.read())["com.apple.security.application-groups"][0])' | grep -Fx group.com.music.bitchord
+          done
           ditto -c -k --keepParent "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/BitChord-iOS16-unsigned.ipa"
           unzip -Z1 "$RUNNER_TEMP/BitChord-iOS16-unsigned.ipa" | grep -Fx "Payload/BitChord.app/Info.plist"
 

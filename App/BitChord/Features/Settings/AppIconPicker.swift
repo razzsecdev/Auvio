@@ -51,6 +51,9 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 struct AppIconPickerRow: View {
     @State private var selected = AppIconChoice(alternateName: UIApplication.shared.alternateIconName)
 
+    @State private var changeError: String?
+    @State private var changing = false
+
     var body: some View {
         WithPerceptionTracking {
 
@@ -62,6 +65,8 @@ struct AppIconPickerRow: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .disabled(changing)
+            if let changeError { Text(changeError).font(.footnote) }
         }
         .padding(.bottom, 6)
 
@@ -100,10 +105,16 @@ struct AppIconPickerRow: View {
     /// alert. Whatever comes back, and in whatever order quick taps come back, the tile marked
     /// afterwards is the icon the system now shows.
     private func choose(_ choice: AppIconChoice) {
-        guard choice != selected else { return }
-        selected = choice
+        guard choice != selected, !changing else { return }
+        changing = true
+        changeError = nil
         Task {
-            try? await UIApplication.shared.setAlternateIconName(choice.alternateName)
+            defer { changing = false }
+            do {
+                try await UIApplication.shared.setAlternateIconName(choice.alternateName)
+            } catch {
+                changeError = error.localizedDescription
+            }
             selected = AppIconChoice(alternateName: UIApplication.shared.alternateIconName)
         }
     }

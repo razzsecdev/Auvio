@@ -132,8 +132,10 @@ struct LibraryShelfCard: View {
         WithPerceptionTracking {
 
         VStack(alignment: .leading, spacing: 0) {
-            cover
+            Color.clear
                 .aspectRatio(1, contentMode: .fit)
+                .overlay { cover }
+                .frame(width: width, height: width)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5))
             HStack(spacing: 4) {

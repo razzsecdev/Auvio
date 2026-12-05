@@ -182,7 +182,7 @@ struct LibraryGridShelf<Leading: View>: View {
             CollectionsSectionHeader(title: localizedLibraryShelfTitle(shelf.title), subtitle: shelf.subtitle,
                                      onShowAll: row.showsShowAll ? onShowAll : nil)
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: CollectionsMetrics.gridSpacing) {
+                HStack(alignment: .top, spacing: CollectionsMetrics.gridSpacing) {
                     if let leading { leading }
                     ForEach(Array(row.items.enumerated()), id: \.offset) { _, item in
                         LibraryShelfCard(item: item, isPinned: item.browseId.map(pinned.contains) ?? false)
