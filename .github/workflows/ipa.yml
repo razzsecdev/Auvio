@@ -1,0 +1,65 @@
+name: Unsigned IPA
+
+on:
+  push:
+    branches: [compat/ios-16]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+
+jobs:
+  archive:
+    name: Archive iOS 16+ app
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Cache Swift packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .spm
+          key: spm-${{ runner.os }}-${{ hashFiles('BitChordKit/Package.resolved', 'BitChord.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      - name: Archive without signing
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -workspace BitChord.xcworkspace -scheme BitChord \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/BitChord.xcarchive" \
+            -derivedDataPath .derived-ipa \
+            -clonedSourcePackagesDirPath .spm \
+            -skipPackagePluginValidation -skipMacroValidation \
+            -jobs "$(sysctl -n hw.ncpu)" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | xcbeautify --quiet --is-ci
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="$RUNNER_TEMP/BitChord.xcarchive/Products/Applications/BitChord.app"
+          test -d "$APP_PATH"
+          MINIMUM_IOS=$(plutil -extract MinimumOSVersion raw -o - "$APP_PATH/Info.plist")
+          test "$MINIMUM_IOS" = "16.0"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/BitChord.app"
+          ditto -c -k "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/BitChord-iOS16-unsigned.ipa"
+          unzip -l "$RUNNER_TEMP/BitChord-iOS16-unsigned.ipa" | head -30
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: BitChord-iOS16-unsigned-ipa
+          path: ${{ runner.temp }}/BitChord-iOS16-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
