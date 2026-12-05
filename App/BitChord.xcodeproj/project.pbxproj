@@ -10,6 +10,8 @@
 		BC000000000000000000000E /* BitChordKit in Frameworks */ = {isa = PBXBuildFile; productRef = BC000000000000000000000C /* BitChordKit */; };
 		BC0000000000000000000060 /* Perception in Frameworks */ = {isa = PBXBuildFile; productRef = BC0000000000000000000063 /* Perception */; };
 		BC0000000000000000000061 /* Perception in Frameworks */ = {isa = PBXBuildFile; productRef = BC0000000000000000000064 /* Perception */; };
+		BC0000000000000000000065 /* IssueReporting in Frameworks */ = {isa = PBXBuildFile; productRef = BC0000000000000000000068 /* IssueReporting */; };
+		BC0000000000000000000066 /* IssueReporting in Frameworks */ = {isa = PBXBuildFile; productRef = BC0000000000000000000069 /* IssueReporting */; };
 		BC0000000000000000000010 /* BitChordWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000006 /* BitChordWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BC0000000000000000000041 /* BitChordShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000040 /* BitChordShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -114,6 +116,7 @@
 			files = (
 				BC000000000000000000000E /* BitChordKit in Frameworks */,
 				BC0000000000000000000060 /* Perception in Frameworks */,
+				BC0000000000000000000065 /* IssueReporting in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -122,6 +125,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BC0000000000000000000061 /* Perception in Frameworks */,
+				BC0000000000000000000066 /* IssueReporting in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -214,6 +218,7 @@
 			packageProductDependencies = (
 				BC000000000000000000000C /* BitChordKit */,
 				BC0000000000000000000063 /* Perception */,
+				BC0000000000000000000068 /* IssueReporting */,
 			);
 			productName = BitChord;
 			productReference = BC0000000000000000000004 /* BitChord.app */;
@@ -238,6 +243,7 @@
 			name = BitChordTests;
 			packageProductDependencies = (
 				BC0000000000000000000064 /* Perception */,
+				BC0000000000000000000069 /* IssueReporting */,
 			);
 			productName = BitChordTests;
 			productReference = BC0000000000000000000005 /* BitChordTests.xctest */;
@@ -368,6 +374,7 @@
 			packageReferences = (
 				BC000000000000000000000B /* XCLocalSwiftPackageReference "../BitChordKit" */,
 				BC0000000000000000000062 /* XCRemoteSwiftPackageReference "swift-perception" */,
+				BC0000000000000000000067 /* XCRemoteSwiftPackageReference "swift-issue-reporting" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BC0000000000000000000003 /* Products */;
@@ -855,6 +862,11 @@
 				minimumVersion = 2.0.12;
 			};
 		};
+		BC0000000000000000000067 /* XCRemoteSwiftPackageReference "swift-issue-reporting" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-issue-reporting";
+			requirement = { kind = upToNextMajorVersion; minimumVersion = 2.1.0; };
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -871,6 +883,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BC0000000000000000000062 /* XCRemoteSwiftPackageReference "swift-perception" */;
 			productName = Perception;
+		};
+		BC0000000000000000000068 /* IssueReporting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC0000000000000000000067 /* XCRemoteSwiftPackageReference "swift-issue-reporting" */;
+			productName = IssueReporting;
+		};
+		BC0000000000000000000069 /* IssueReporting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC0000000000000000000067 /* XCRemoteSwiftPackageReference "swift-issue-reporting" */;
+			productName = IssueReporting;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
