@@ -85,7 +85,7 @@ let package = Package(
     // Perception backports Observation for every module to the iOS 16 deployment target.
     dependencies: [
         .package(url: "https://github.com/amosavian/AMSMB2.git", from: "4.0.0"),
-        .package(url: "https://github.com/microsoft/onnxruntime-swift-package-manager", exact: "1.24.2"),
+        .package(url: "https://github.com/tryAGI/onnxruntime-swift-package-manager", exact: "1.24.2"),
         .package(url: "https://github.com/pointfreeco/swift-perception", from: "2.0.12"),
     ],
     targets: modules.map { module in
