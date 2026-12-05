@@ -1,4 +1,4 @@
-﻿import WidgetKit
+import SwiftUI
 
 // Widget configuration margins became customizable in iOS 17. Keep the original edge-to-edge
 // widget layout on iOS 16, where the system does not expose this modifier.
