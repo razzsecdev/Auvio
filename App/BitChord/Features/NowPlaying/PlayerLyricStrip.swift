@@ -216,7 +216,7 @@ private struct SyncedLyricStripLine: View {
         .background {
             LyricClockFeed(player: player, clock: clock, offsetMs: offsetMs, trackKey: player.currentSong?.videoId ?? "")
         }
-        .onChange(of: lines, initial: true) {
+        .bitChordOnChange(of: lines, initial: true) {
             tracker.lines = lines
             tracker.update(positionMs: clock.positionMs)
         }
@@ -226,7 +226,7 @@ private struct SyncedLyricStripLine: View {
             clock.resume()
             tracker.update(positionMs: clock.positionMs)
         }
-        .onChange(of: scenePhase == .active, initial: true) { _, active in clock.isRunnable = active }
+        .bitChordOnChange(of: scenePhase == .active, initial: true) { _, active in clock.isRunnable = active }
         .onDisappear { clock.stop() }
 
         }
