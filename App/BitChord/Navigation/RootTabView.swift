@@ -42,7 +42,7 @@ struct RootTabView: View {
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom }) {
             router.nowPlaying.travel = $0
         }
-        .onChange(of: player.currentSong == nil) { _, nothingLoaded in
+        .bitChordOnChange(of: player.currentSong == nil) { _, nothingLoaded in
             // The queue was cleared under an open player.
             if nothingLoaded { router.nowPlaying.close() }
         }
