@@ -112,7 +112,7 @@ extension View {
         modifier(IOS16Change(value: value, initial: initial, action: action))
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    func onChange<Value: Equatable>(of value: Value, initial: Bool, _ action: @escaping () -> Void) -> some View {
+    func bitChordOnChange<Value: Equatable>(of value: Value, initial: Bool, _ action: @escaping () -> Void) -> some View {
         modifier(IOS16InitialChange(value: value, initial: initial, action: action))
     }
     @available(iOS, introduced: 16.0, obsoleted: 18.0)
