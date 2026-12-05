@@ -385,7 +385,7 @@ final class QualityUpgradeController {
 
     /// The two settings, through observation.
     private func observe(_ ceiling: PlaybackQualityCeiling) {
-        let quality = withObservationTracking { ceiling.effectiveQuality } onChange: { [weak self, weak ceiling] in
+        let quality = withPerceptionTracking { ceiling.effectiveQuality } onChange: { [weak self, weak ceiling] in
             // onChange fires before the new value lands; it is read once it has.
             Task { @MainActor in
                 guard let self, let ceiling else { return }
