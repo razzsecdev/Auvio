@@ -18,14 +18,22 @@ struct NowPlayingSquareWidget: Widget {
     static let kind = "com.music.bitchord.widget.square"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
+        let configuration = StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
             CompactWidgetView(snapshot: entry.snapshot, art: entry.art)
         }
-        .configurationDisplayName(SharedStrings.widgetSquareLabel)
-        .description(SharedStrings.widgetSquareDescription)
-        .supportedFamilies([.systemSmall])
-        // The band runs edge to edge over the cover, as on Android; the views pad themselves.
-        .contentMarginsDisabled()
+        if #available(iOS 17.0, *) {
+            configuration
+                .configurationDisplayName(SharedStrings.widgetSquareLabel)
+                .description(SharedStrings.widgetSquareDescription)
+                .supportedFamilies([.systemSmall])
+                // Keep the controls flush with the cover on systems that support widget margins.
+                .contentMarginsDisabled()
+        } else {
+            configuration
+                .configurationDisplayName(SharedStrings.widgetSquareLabel)
+                .description(SharedStrings.widgetSquareDescription)
+                .supportedFamilies([.systemSmall])
+        }
     }
 }
 
@@ -34,13 +42,21 @@ struct NowPlayingWideWidget: Widget {
     static let kind = "com.music.bitchord.widget.wide"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
+        let configuration = StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
             WideWidgetView(snapshot: entry.snapshot, art: entry.art)
         }
-        .configurationDisplayName(SharedStrings.widgetWideLabel)
-        .description(SharedStrings.widgetWideDescription)
-        .supportedFamilies([.systemMedium])
-        .contentMarginsDisabled()
+        if #available(iOS 17.0, *) {
+            configuration
+                .configurationDisplayName(SharedStrings.widgetWideLabel)
+                .description(SharedStrings.widgetWideDescription)
+                .supportedFamilies([.systemMedium])
+                .contentMarginsDisabled()
+        } else {
+            configuration
+                .configurationDisplayName(SharedStrings.widgetWideLabel)
+                .description(SharedStrings.widgetWideDescription)
+                .supportedFamilies([.systemMedium])
+        }
     }
 }
 
@@ -49,12 +65,20 @@ struct NowPlayingPillWidget: Widget {
     static let kind = "com.music.bitchord.widget.pill"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
+        let configuration = StaticConfiguration(kind: Self.kind, provider: NowPlayingProvider()) { entry in
             PillWidgetView(snapshot: entry.snapshot, art: entry.art)
         }
-        .configurationDisplayName(SharedStrings.widgetPillLabel)
-        .description(SharedStrings.widgetPillDescription)
-        .supportedFamilies([.systemMedium])
-        .contentMarginsDisabled()
+        if #available(iOS 17.0, *) {
+            configuration
+                .configurationDisplayName(SharedStrings.widgetPillLabel)
+                .description(SharedStrings.widgetPillDescription)
+                .supportedFamilies([.systemMedium])
+                .contentMarginsDisabled()
+        } else {
+            configuration
+                .configurationDisplayName(SharedStrings.widgetPillLabel)
+                .description(SharedStrings.widgetPillDescription)
+                .supportedFamilies([.systemMedium])
+        }
     }
 }
