@@ -149,7 +149,11 @@ extension View {
             case .scrollContent: self.contentMargins(edges, length, for: .scrollContent)
             case .scrollIndicators: self.contentMargins(edges, length, for: .scrollIndicators)
             }
-        } else if placement == .scrollContent { padding(edges, length ?? 0) } else { self }
+        } else if placement == .scrollContent {
+            // The tab shell already reserves space for the player and tab bar.
+            // Outer bottom padding here would shorten the visible scroll viewport.
+            padding(edges.subtracting(.bottom), length ?? 0)
+        } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 16.4)
     @ViewBuilder func scrollBounceBehavior(_ behavior: BitChordScrollBounceBehavior) -> some View {
