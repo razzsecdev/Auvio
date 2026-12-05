@@ -39,7 +39,7 @@ final class AudioCacheResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
         self.source = source
         self.store = store
         self.retryDelays = retryDelays
-        self.queue = DispatchQueue(label: "com.music.bitchord.AudioCache.loader")
+        self.queue = DispatchQueue(label: "com.music.bitchord.AudioCache.loader", attributes: [])
     }
 
     func resourceLoader(
