@@ -16,8 +16,8 @@ import Perception
 /// menu; pull to refresh fetches the feed again. The History button, the download manager and the
 /// account photo are the shared top bar's (Features/Account).
 struct LibraryScreen: View {
-    @Environment(\.bitChordAppModel) private var model
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     private var store: CollectionsStore { CollectionsStore.shared(for: model) }
 

@@ -17,7 +17,7 @@ struct ReplayScreen: View {
     /// the top.
     var landingPage: ReplayStoryPage = .intro
 
-    @Environment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordAppModel) private var app
 
     var body: some View {
         WithPerceptionTracking {
@@ -52,9 +52,9 @@ struct ReplayPage: View {
     let landingPage: ReplayStoryPage
     let genresAvailable: Bool
 
-    @Environment(\.bitChordAppModel) private var app
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var model: ReplayPageModel

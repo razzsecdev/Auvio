@@ -10,8 +10,8 @@ import Perception
 /// holds whole right now. Most recent first when the page opens; after that rows keep their place
 /// for the visit (``OfflineBackup/ordered(_:places:)``), or playing from it would reshuffle it.
 struct OfflineBackupScreen: View {
-    @Environment(\.bitChordAppModel) private var model
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordPlayer) private var player
     @State private var songs: [Song]?
     /// Where each row sits for this visit.
     @State private var places = OfflineBackup.Places()

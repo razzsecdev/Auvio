@@ -16,7 +16,7 @@ import Perception
 
 /// One party, one code, up to ten signed-in devices.
 struct ListenTogetherScreen: View {
-    @Environment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordAppModel) private var app
 
     var body: some View {
         WithPerceptionTracking {
@@ -36,8 +36,8 @@ struct ListenTogetherScreen: View {
 
 /// The page over any ``ListenTogetherService`` (the live one, or a fake in tests).
 struct ListenTogetherPage: View {
-    @Environment(\.bitChordAppRouter) private var router
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     @State private var model: ListenTogetherModel
     @State private var editingServer = false

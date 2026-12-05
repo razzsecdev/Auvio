@@ -42,7 +42,7 @@ func detailBottomInset(bottomInset: CGFloat, isPlaying: Bool) -> CGFloat {
 /// their last card or row scrolls clear of the mini player and the tab bar too. Reads the scroll
 /// view's reported bottom inset and adds the rest of Android's as a content margin.
 struct CollectionsListBottomInset: ViewModifier {
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
     @State private var reported: CGFloat = 0
 
     func body(content: Content) -> some View {
@@ -357,7 +357,7 @@ struct CollectionsSongRow: View {
     let onTap: () -> Void
     let onMore: () -> Void
 
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {

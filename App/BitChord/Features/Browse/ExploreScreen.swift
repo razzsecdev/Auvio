@@ -8,7 +8,7 @@ import Perception
 /// over a two-column grid of coloured tiles, a tilted cover tucked into each tile's corner. Tapping
 /// a tile opens its playlists (``MoodGenreScreen``). Pull to refresh.
 struct ExploreScreen: View {
-    @Environment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
     @State private var explore = ExploreModel()
 
     var body: some View {

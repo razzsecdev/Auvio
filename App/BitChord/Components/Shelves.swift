@@ -117,8 +117,8 @@ struct ShelfCarousel: View {
     var source: PlaybackSourceType = .home
     var onShowAll: (() -> Void)?
 
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {

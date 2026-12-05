@@ -15,7 +15,7 @@ import Perception
 struct PlaylistPickerSheet: View {
     let songs: [Song]
 
-    @Environment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var creating: Bool
     @State private var selection = PlaylistPickerSelection()

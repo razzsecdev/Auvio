@@ -16,10 +16,10 @@ struct LandscapePlayer: View {
     let model: NowPlayingModel
     let size: CGSize
 
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordAppRouter) private var router
-    @Environment(\.bitChordAppModel) private var app
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.layoutDirection) private var layoutDirection
     /// True while the player's drag is alive. SwiftUI resets it even when the system cancels the
     /// drag and `onEnded` never runs.

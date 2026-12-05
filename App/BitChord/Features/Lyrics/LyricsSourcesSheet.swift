@@ -41,7 +41,7 @@ enum LyricsSourceSelection {
 /// handles (which sit on the trailing edge on iOS).
 struct LyricsSourcesSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var editingKey = false
     @State private var keyInput = ""
 

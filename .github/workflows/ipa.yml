@@ -45,13 +45,6 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             | xcbeautify --quiet --is-ci
 
-      - name: Symbolicate launch crash offsets
-        run: |
-          DSYM="$RUNNER_TEMP/BitChord.xcarchive/dSYMs/BitChord.app.dSYM/Contents/Resources/DWARF/BitChord"
-          test -f "$DSYM"
-          xcrun dwarfdump --uuid "$DSYM"
-          xcrun atos -o "$DSYM" -arch arm64 -l 0x104a28000 0x104e888a8 0x104e88900
-
       - name: Package unsigned IPA
         run: |
           APP_PATH="$RUNNER_TEMP/BitChord.xcarchive/Products/Applications/BitChord.app"

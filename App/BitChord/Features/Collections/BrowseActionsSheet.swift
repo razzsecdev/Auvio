@@ -15,9 +15,9 @@ import Perception
 struct BrowseActionsSheet: View {
     let item: BrowseItem
 
-    @Environment(\.bitChordAppModel) private var model
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var renaming = false
     @State private var confirmingDelete = false

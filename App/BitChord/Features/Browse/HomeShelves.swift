@@ -210,7 +210,7 @@ struct RecentShelf: View {
     let onOpen: (ShelfItem) -> Void
     var onMenu: ((ShelfItem) -> Void)?
 
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     private static let tracksPerColumn = 4
 
     var body: some View {

@@ -14,8 +14,8 @@ import Perception
 
 /// `AppRoute.sources`, from Settings › Audio quality › Source.
 struct SourcesScreen: View {
-    @Environment(\.bitChordAppModel) private var app
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var model: SourcesModel?
     @State private var metered: Bool?
     @State private var editing: SourceConfig?
@@ -66,7 +66,7 @@ struct SourcesList: View {
     @Binding var editingLibrary: RemoteLibraryKind?
     @Binding var confirmJioSaavn: Bool
     let tester: RemoteLibraryTester
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     var body: some View {
         WithPerceptionTracking {
@@ -253,7 +253,7 @@ private struct RemoteLibrarySection: View {
     let kind: RemoteLibraryKind
     let tester: RemoteLibraryTester
     let onEdit: () -> Void
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var testing = false
     @State private var testResult: String?
 

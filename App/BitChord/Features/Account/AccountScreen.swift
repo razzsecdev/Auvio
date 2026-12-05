@@ -12,9 +12,9 @@ import Perception
 /// Scrobbling — ListenBrainz and Last.fm, each with a switch, their sub-switches while connected,
 /// and Last.fm's timing sliders. The ListenBrainz token and Last.fm sign-in are frosted alerts.
 struct AccountScreen: View {
-    @Environment(\.bitChordAppModel) private var model
-    @Environment(\.bitChordSettings) private var settings
-    @Environment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
     @State private var alert: AccountAlert?
 
     var body: some View {

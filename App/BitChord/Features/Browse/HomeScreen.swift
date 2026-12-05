@@ -18,8 +18,8 @@ import Perception
 /// the song or album/playlist menu (none for artists). There is no toolbar of its own: the shared
 /// top bar is the only chrome.
 struct HomeScreen: View {
-    @Environment(\.bitChordAppModel) private var model
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var feed = HomeFeedModel()
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []

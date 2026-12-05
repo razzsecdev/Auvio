@@ -169,7 +169,7 @@ struct LocalSongRow: View {
     let onMore: () -> Void
     let onSwipe: () -> Void
 
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     var body: some View {
         WithPerceptionTracking {

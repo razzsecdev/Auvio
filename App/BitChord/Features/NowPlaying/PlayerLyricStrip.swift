@@ -16,8 +16,8 @@ struct PlayerLyricStrip: View {
     let session: LyricsSession
     var onOpen: () -> Void
 
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     var body: some View {
         WithPerceptionTracking {
@@ -191,7 +191,7 @@ private struct SyncedLyricStripLine: View {
     let offsetMs: Int
     let onOpen: () -> Void
 
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

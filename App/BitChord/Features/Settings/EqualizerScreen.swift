@@ -15,8 +15,8 @@ import Perception
 
 /// The app's own equaliser (`AppRoute.equalizer`, from Settings › Playback › Equalizer).
 struct EqualizerScreen: View {
-    @Environment(\.bitChordSettings) private var settings
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
     @State private var pickingPreset = false
 
     var body: some View {

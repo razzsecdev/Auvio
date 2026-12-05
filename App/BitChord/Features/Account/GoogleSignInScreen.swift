@@ -16,8 +16,8 @@ import Perception
 /// manager checks it answers as that profile before storing anything. A refusal leaves the page
 /// open with "Couldn't read this profile…" in place of the hint.
 struct GoogleSignInScreen: View {
-    @Environment(\.bitChordAppModel) private var model
-    @Environment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
     @Environment(\.dismiss) private var dismiss
     @State private var session: GoogleSignInModel
     private let startsLoading: Bool

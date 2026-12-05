@@ -95,9 +95,9 @@ struct PlayerCredits: View {
     /// The collapsed header over the lyrics or the queue: smaller, and it doesn't crawl.
     var compact = false
 
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordAppModel) private var app
-    @Environment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
     @State private var titleOverflowing = false
 
     var body: some View {
@@ -255,10 +255,10 @@ struct PlayerDeck: View {
     var showsActions = true
     var compact = false
 
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordAppModel) private var app
-    @Environment(\.bitChordSettings) private var settings
-    @Environment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {
@@ -296,7 +296,7 @@ struct PlayerDeck: View {
 struct PlayerTransport: View {
     var compact = false
 
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {
@@ -322,9 +322,9 @@ struct PlayerActions: View {
     let song: Song
     let model: NowPlayingModel
 
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordAppModel) private var app
-    @Environment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {

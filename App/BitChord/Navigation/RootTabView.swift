@@ -8,12 +8,12 @@ import Perception
 
 /// The app's tab shell.
 struct RootTabView: View {
-    @Environment(\.bitChordAppRouter) private var router
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordAppModel) private var model
-    @Environment(\.bitChordSettings) private var settings
-    @Environment(\.bitChordLikeState) private var likeState
-    @Environment(\.bitChordSearchHistory) private var searchHistory
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordLikeState) private var likeState
+    @RequiredEnvironment(\.bitChordSearchHistory) private var searchHistory
     @Environment(\.locale) private var locale
     @Environment(\.layoutDirection) private var layoutDirection
     @State private var downloadsReady = false
@@ -123,7 +123,7 @@ struct RootTabView: View {
 /// player and the queue notice inset above the tab bar so every page scrolls clear of them.
 struct TabStack: View {
     let tab: AppTab
-    @Environment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {
@@ -161,7 +161,7 @@ struct TabStack: View {
 /// The queue notice and the mini player, stacked above the tab bar.
 private struct BottomAccessory: View {
     let tab: AppTab
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {

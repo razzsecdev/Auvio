@@ -15,7 +15,7 @@ import Perception
 ///
 /// Drawn in white over the player's backdrop, and scrolls back to the top on a track change.
 struct QueuePanel: View {
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
     @State private var hasScrolledOnce = false
 
     var body: some View {

@@ -239,3 +239,29 @@ extension XCTestCase {
         return controller
     }
 }
+
+final class RequiredEnvironmentTests: XCTestCase {
+    @MainActor
+    func testInstallingDependenciesIntoAnEmptyEnvironment() {
+        var values = EnvironmentValues()
+        let app = makeBrowseTestApp()
+        XCTAssertNil(values.bitChordAppModel)
+        values[keyPath: \.bitChordAppModel] = app
+        XCTAssertTrue(values.bitChordAppModel === app)
+        XCTAssertNil(values.bitChordAppRouter)
+        values[keyPath: \.bitChordAppRouter] = app.router
+        XCTAssertTrue(values.bitChordAppRouter === app.router)
+        XCTAssertNil(values.bitChordPlayer)
+        values[keyPath: \.bitChordPlayer] = app.player
+        XCTAssertTrue(values.bitChordPlayer === app.player)
+        XCTAssertNil(values.bitChordSettings)
+        values[keyPath: \.bitChordSettings] = app.settings
+        XCTAssertTrue(values.bitChordSettings === app.settings)
+        XCTAssertNil(values.bitChordLikeState)
+        values[keyPath: \.bitChordLikeState] = app.likeState
+        XCTAssertTrue(values.bitChordLikeState === app.likeState)
+        XCTAssertNil(values.bitChordSearchHistory)
+        values[keyPath: \.bitChordSearchHistory] = app.searchHistory
+        XCTAssertTrue(values.bitChordSearchHistory === app.searchHistory)
+    }
+}

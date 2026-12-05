@@ -19,7 +19,7 @@ import Perception
 struct LyricsPanel: View {
     @Environment(\.bitChordOptionalAppModel) private var app: AppModel?
     @Environment(\.bitChordOptionalPlayer) private var player: PlayerController?
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.bitChordLyricsSession) private var injectedSession: LyricsSession?
     @Environment(\.bitChordLyricsTranslation) private var injectedTranslation: LyricsTranslationController?
     @Environment(\.bitChordLyricsShare) private var share: LyricsShareController?
@@ -207,7 +207,7 @@ struct LyricsPanelContent: View {
     let translation: LyricsTranslationController
     let onSeek: (Int) -> Void
 
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.lyricsPanelChrome) private var chrome
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.bitChordLyricsShare) private var share: LyricsShareController?

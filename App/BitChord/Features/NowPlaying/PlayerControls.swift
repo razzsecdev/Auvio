@@ -128,7 +128,7 @@ struct PlayerScrubberView: View {
     var loading = false
     var badge: PlaybackQualityBadge?
 
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {

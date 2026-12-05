@@ -11,8 +11,8 @@ import Perception
 /// email with its Personal and Brand profiles (a tick on the active one), then Add account, Manage
 /// accounts (which turns every profile row into a red "Sign out" for its account) and Settings.
 struct ProfileSwitcher: View {
-    @Environment(\.bitChordAppModel) private var model
-    @Environment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

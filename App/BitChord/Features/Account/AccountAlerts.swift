@@ -62,7 +62,7 @@ struct FrostedAlertCard<Content: View>: View {
     let onDismiss: () -> Void
     @ViewBuilder var content: () -> Content
 
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -279,7 +279,7 @@ struct AlertBody<Content: View>: View {
 /// ListenBrainz token entry (Android `ListenBrainzTokenAlert`): Save stores the trimmed token.
 struct ListenBrainzTokenAlert: View {
     let onDismiss: () -> Void
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var token = ""
 
     var body: some View {
@@ -315,7 +315,7 @@ struct LastfmLoginAlert: View {
     /// Exchanges the credentials for a session; injectable so tests don't reach Last.fm.
     var signIn: (String, String) async throws -> LastFMSessionInfo
 
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var username = ""
     @State private var password = ""
     @State private var error: String?
@@ -375,7 +375,7 @@ struct DiscordTokenAlert: View {
     let onDismiss: () -> Void
     var fetchUser: (String) async -> DiscordUserInfo?
 
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var token = ""
     @State private var error: String?
     @State private var checking = false

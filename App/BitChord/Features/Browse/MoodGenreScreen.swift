@@ -13,7 +13,7 @@ import Perception
 struct MoodGenreScreen: View {
     let moodGenre: MoodGenre
 
-    @Environment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
     @State private var page = MoodGenreModel()
 
     var body: some View {

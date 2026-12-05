@@ -20,10 +20,10 @@ import Perception
 ///
 /// Swipe the artwork sideways to skip, down to close, up to open the queue.
 struct NowPlayingScreen: View {
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordAppRouter) private var router
-    @Environment(\.bitChordAppModel) private var app
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     /// Handed the app's lyrics up front, so the first frame already shows what is loaded rather
     /// than a stand-in's loading state.
@@ -243,10 +243,10 @@ private struct PortraitPlayer: View {
     let size: CGSize
     let insets: EdgeInsets
 
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordAppRouter) private var router
-    @Environment(\.bitChordAppModel) private var app
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.bitChordLyricsShare) private var lyricsShare: LyricsShareController?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var layoutDirection

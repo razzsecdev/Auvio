@@ -16,9 +16,9 @@ struct ArtistScreen: View {
     let browseId: String
     let seed: BrowseItem?
 
-    @Environment(\.bitChordAppModel) private var model
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var opened = false
     @State private var scrolled = false
     @State private var activeShelf: HomeShelf?

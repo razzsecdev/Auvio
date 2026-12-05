@@ -12,7 +12,7 @@ import Perception
 // Listen Together page opens).
 
 struct ListenTogetherMembersSheet: View {
-    @Environment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordAppModel) private var app
     /// Drills into the full Listen Together page. Defaults to closing the player and pushing it.
     var onManage: (() -> Void)?
 

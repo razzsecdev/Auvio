@@ -8,7 +8,7 @@ import Perception
 /// The sp_dc cookie Spotify Canvas needs, plus the two Canvas behaviour switches. Save stores the
 /// token and goes back, as Android's does.
 struct SpotifyCanvasSetupScreen: View {
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var tokenInput = ""
     @State private var loaded = false

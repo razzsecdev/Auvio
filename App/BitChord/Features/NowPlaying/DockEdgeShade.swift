@@ -53,8 +53,8 @@ struct EdgeMask: View {
 /// each player's stack over its faded layers and under the flying artwork, which stays crisp.
 /// Fills its place from the sheet's top.
 struct DockEdgeShade: View {
-    @Environment(\.bitChordAppRouter) private var router
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {

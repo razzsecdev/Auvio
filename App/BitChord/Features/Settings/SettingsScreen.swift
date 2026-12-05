@@ -18,10 +18,10 @@ import Perception
 /// Grouped settings with search. Opened from the account avatar (signed out) or the account
 /// selector's "Open settings" (`AppRoute.settings`).
 struct SettingsScreen: View {
-    @Environment(\.bitChordAppModel) private var app
-    @Environment(\.bitChordSettings) private var settings
-    @Environment(\.bitChordAppRouter) private var router
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     @State private var query = ""
     @State private var metered: Bool?

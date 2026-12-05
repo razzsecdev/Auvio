@@ -20,8 +20,8 @@ import Perception
 struct SongActionsSheet: View {
     let song: Song
 
-    @Environment(\.bitChordAppModel) private var model
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordPlayer) private var player
     @Environment(\.dismiss) private var dismiss
     @State private var pickingSleepTimer = false
     @State private var links: Song?
@@ -273,7 +273,7 @@ struct SongDownloadRow: View {
     let isOffline: Bool
     let accent: Color
 
-    @Environment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
 
     var body: some View {
         WithPerceptionTracking {
@@ -327,7 +327,7 @@ struct SleepTimerPicker: View {
     let divider: Color
     let onBack: () -> Void
 
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {

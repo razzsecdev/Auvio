@@ -33,9 +33,9 @@ enum MiniPlayerSwipe: Hashable {
 struct MiniPlayer: View {
     let tab: AppTab
 
-    @Environment(\.bitChordPlayer) private var player
-    @Environment(\.bitChordAppRouter) private var router
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     @State private var dragOffset: CGFloat = 0
     /// How far a pull has raised the bar (a rubber band on the finger's travel).
@@ -254,7 +254,7 @@ struct MiniPlayer: View {
 /// The thin progress line along the bottom of the mini player. Its own view so the four-times-a-
 /// second position only redraws this, not the bar (PlayerConnection.kt's `PlaybackPosition`).
 private struct MiniPlayerProgress: View {
-    @Environment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {

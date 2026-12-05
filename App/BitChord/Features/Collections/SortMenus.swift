@@ -45,7 +45,7 @@ extension LibrarySort {
 struct SongSortButton: View {
     let browseId: String
 
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var open = false
 
     var body: some View {
@@ -134,7 +134,7 @@ struct SongSortPanel: View {
 /// The Library grid's sort (MainActivity's DropdownMenu over `LibrarySort`): a native menu with a
 /// tick on the current order.
 struct LibrarySortButton: View {
-    @Environment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     var body: some View {
         WithPerceptionTracking {
