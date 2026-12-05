@@ -58,7 +58,7 @@ struct LyricsPanel: View {
             }
         }
         .task(id: ownLookupKey) { loadOwnLookup() }
-        .onChange(of: translationKey, initial: true) {
+        .bitChordOnChange(of: translationKey, initial: true) {
             translation.configure(
                 trackId: trackKey,
                 lines: session?.lines,
@@ -66,11 +66,11 @@ struct LyricsPanel: View {
                 appLanguageTag: LanguageBundle.override ?? LyricsTranslationTarget.appLanguageTag
             )
         }
-        .onChange(of: runnable, initial: true) { clock.isRunnable = runnable }
+        .bitChordOnChange(of: runnable, initial: true) { clock.isRunnable = runnable }
         // The panel's own lines, and the player's sleeve, for the card: the pick indexes into these
         // and the sheet draws them, so a new track or a re-fetched verse starts the pick over rather
         // than leaving stale indices behind.
-        .onChange(of: shareKey, initial: true) {
+        .bitChordOnChange(of: shareKey, initial: true) {
             share?.configure(song: player?.currentSong, trackKey: trackKey, lines: session?.lines ?? [],
                              subLines: translation.subLines,
                              artworkUrl: player?.currentSong?.thumbnailUrl)
@@ -82,7 +82,7 @@ struct LyricsPanel: View {
             clock.isRunnable = runnable
             clock.resume()
         }
-        .onChange(of: translation.notice) { _, notice in
+        .bitChordOnChange(of: translation.notice) { _, notice in
             guard let notice else { return }
             player?.notice = QueueNotice(message: LyricsStatus.message(for: notice.kind), symbol: nil)
         }
@@ -168,13 +168,13 @@ struct LyricClockFeed: View {
         let position = LyricsOffset.adjustedPosition(positionMs: Int(player.position * 1_000), offsetMs: offsetMs)
         let playing = player.isPlaying
         Color.clear
-            .onChange(of: trackKey, initial: true) {
+            .bitChordOnChange(of: trackKey, initial: true) {
                 connect()
                 clock.reset(positionMs: position, isPlaying: playing)
             }
-            .onChange(of: position) { clock.report(positionMs: position, isPlaying: playing) }
-            .onChange(of: playing) { clock.report(positionMs: position, isPlaying: playing) }
-            .onChange(of: offsetMs) {
+            .bitChordOnChange(of: position) { clock.report(positionMs: position, isPlaying: playing) }
+            .bitChordOnChange(of: playing) { clock.report(positionMs: position, isPlaying: playing) }
+            .bitChordOnChange(of: offsetMs) {
                 connect()
                 clock.reset(positionMs: position, isPlaying: playing)
             }
@@ -252,7 +252,7 @@ struct LyricsPanelContent: View {
                               onShare: { share.share() })
             }
         }
-        .onChange(of: lines, initial: true) {
+        .bitChordOnChange(of: lines, initial: true) {
             model.setLines(lines)
             model.update(positionMs: clock.positionMs)
         }
@@ -406,8 +406,8 @@ private struct LyricsList: View {
                 tapRevealedAt = Date()
                 chrome.onRevealControls()
             })
-            .onChange(of: followKey, initial: true) { follow(proxy) }
-            .onChange(of: model.isScrolling) { _, scrolling in chrome.onScrollingChange(scrolling) }
+            .bitChordOnChange(of: followKey, initial: true) { follow(proxy) }
+            .bitChordOnChange(of: model.isScrolling) { _, scrolling in chrome.onScrollingChange(scrolling) }
             .task(id: catchUpAt) {
                 guard let wake = catchUpAt else { return }
                 do { try await Task.sleep(for: .seconds(max(wake.timeIntervalSinceNow, 0))) } catch { return }
@@ -1120,7 +1120,7 @@ private struct LyricsTranslationDiscs: View {
         .opacity(shown ? 1 : 0)
         .animation(.easeOut(duration: shown ? 0.22 : 0.16), value: shown)
         .allowsHitTesting(shown)
-        .onChange(of: readyCount) { old, new in
+        .bitChordOnChange(of: readyCount) { old, new in
             if new > old { Haptics.shared.play(.toggleOn) }
         }
 
