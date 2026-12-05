@@ -39,12 +39,9 @@ final class AudioCacheResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
         self.source = source
         self.store = store
         self.retryDelays = retryDelays
-        let queueAttributes = dispatch_queue_attr_make_with_qos_class(
-            DISPATCH_QUEUE_SERIAL,
-            QOS_CLASS_USER_INITIATED,
-            0
-        )
-        self.queue = dispatch_queue_create("com.music.bitchord.AudioCache.loader", queueAttributes)!
+        let queue = dispatch_queue_create("com.music.bitchord.AudioCache.loader", nil)
+        queue.setTarget(queue: .global(qos: .userInitiated))
+        self.queue = queue
     }
 
     func resourceLoader(
