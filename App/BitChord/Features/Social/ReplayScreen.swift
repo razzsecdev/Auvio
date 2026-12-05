@@ -83,8 +83,8 @@ struct ReplayPage: View {
                 }
                 .padding(.bottom, 24)
             }
-            .onChange(of: model.shownSummary == nil) { scrollToLanding(reader) }
-            .onChange(of: model.period) { scrollToLanding(reader) }
+            .bitChordOnChange(of: model.shownSummary == nil) { scrollToLanding(reader) }
+            .bitChordOnChange(of: model.period) { scrollToLanding(reader) }
             .onAppear { scrollToLanding(reader) }
         }
         .background { backdrop }
