@@ -173,4 +173,4 @@ extension View {
         if #available(iOS 17.0, *) { contentTransition(.numericText(value: value)) }
         else { contentTransition(.opacity) }
     }
-}\n
+}
