@@ -1,6 +1,7 @@
 import BitChordCore
 import SwiftUI
 import Theming
+import Perception
 
 // The furniture the three sheets share (ui/components/SongActionsSheet.kt's ActionRow,
 // SheetTrackHeader, SheetHeading and TintedSheet; PlaylistPickerSheet.kt's RenamePlaylistForm), so
@@ -19,12 +20,16 @@ struct SheetActionRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             SheetActionRowLabel(symbol: symbol, label: label, value: value, tint: tint, accent: accent, enabled: enabled)
         }
         .buttonStyle(SheetRowButtonStyle())
         .disabled(!enabled)
         .accessibilityIdentifier(identifier ?? "")
+
+        }
     }
 }
 
@@ -39,6 +44,8 @@ struct SheetActionRowLabel: View {
     var trailing: AnyView?
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 18) {
             Image(systemName: symbol)
                 .font(.system(size: 19, weight: .regular))
@@ -60,6 +67,8 @@ struct SheetActionRowLabel: View {
         .padding(.horizontal, 22)
         .padding(.vertical, 14)
         .contentShape(Rectangle())
+
+        }
     }
 }
 
@@ -77,6 +86,8 @@ struct SheetTrackHeader: View {
     var subtitleColor: Color = .secondary
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 14) {
             ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: AppTheme.artCorner)
                 .artworkFrame(52, cornerRadius: AppTheme.artCorner)
@@ -93,6 +104,8 @@ struct SheetTrackHeader: View {
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+
+        }
     }
 }
 
@@ -101,6 +114,8 @@ struct SheetHeading: View {
     let text: String
 
     var body: some View {
+        WithPerceptionTracking {
+
         // As given: only "Who can see it" is set in capitals, by its caller (PlaylistPickerSheet.kt).
         Text(text)
             .font(CollectionsType.label)
@@ -110,6 +125,8 @@ struct SheetHeading: View {
             .padding(.top, 16)
             .padding(.bottom, 4)
             .accessibilityAddTraits(.isHeader)
+
+        }
     }
 }
 
@@ -119,7 +136,11 @@ struct SheetDivider: View {
     var vertical: CGFloat = 0
 
     var body: some View {
+        WithPerceptionTracking {
+
         Rectangle().fill(color).frame(height: 0.5).padding(.vertical, vertical).accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -130,6 +151,8 @@ struct SheetPanelHeader: View {
     var onBack: (() -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 4) {
             if let onBack {
                 Button(action: onBack) {
@@ -157,6 +180,8 @@ struct SheetPanelHeader: View {
         .padding(.trailing, 22)
         .padding(.bottom, 8)
         .padding(.top, 8)
+
+        }
     }
 }
 
@@ -167,6 +192,8 @@ struct TintedSheetBackground: View {
     let palette: ArtworkPalette
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack {
             palette.backgroundColor
             GeometryReader { proxy in
@@ -183,6 +210,8 @@ struct TintedSheetBackground: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -195,6 +224,8 @@ struct PillNameField: View {
     let onSubmit: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 8) {
             TextField(placeholder, text: $text)
                 .font(CollectionsType.body)
@@ -218,6 +249,8 @@ struct PillNameField: View {
         .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
         .padding(.horizontal, 22)
         .padding(.vertical, 16)
+
+        }
     }
 }
 
@@ -244,6 +277,8 @@ struct RenamePlaylistForm: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             SheetPanelHeader(title: L10n.renamePlaylist, onBack: onBack)
             SheetDivider()
@@ -263,6 +298,8 @@ struct RenamePlaylistForm: View {
         .onAppear { focused = true }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("sheet.renamePlaylist")
+
+        }
     }
 
     private func submit() {

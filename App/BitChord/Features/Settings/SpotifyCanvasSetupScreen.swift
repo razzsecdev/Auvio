@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 // Ports ui/screens/SpotifyCanvasAuthScreen.kt, opened from Settings › Appearance › "Set up Spotify
 // Canvas" (under Animated cover art).
@@ -7,13 +8,15 @@ import SwiftUI
 /// The sp_dc cookie Spotify Canvas needs, plus the two Canvas behaviour switches. Save stores the
 /// token and goes back, as Android's does.
 struct SpotifyCanvasSetupScreen: View {
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordSettings) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var tokenInput = ""
     @State private var loaded = false
 
     var body: some View {
-        @Bindable var settings = settings
+        WithPerceptionTracking {
+
+        @Perception.Bindable var settings = settings
         List {
             Section {
                 Text(L10n.spotifyCanvasSetupDescription)
@@ -56,6 +59,8 @@ struct SpotifyCanvasSetupScreen: View {
             guard !loaded else { return }
             loaded = true
             tokenInput = settings.spotifySpdcToken
+        }
+
         }
     }
 }

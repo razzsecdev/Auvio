@@ -1,6 +1,7 @@
 import BitChordCore
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// The live queue, in the player itself (ports ui/player/PlayerQueue.kt's InlineQueue).
 ///
@@ -14,10 +15,12 @@ import SwiftUI
 ///
 /// Drawn in white over the player's backdrop, and scrolls back to the top on a track change.
 struct QueuePanel: View {
-    @Environment(PlayerController.self) private var player
+    @Environment(\.bitChordPlayer) private var player
     @State private var hasScrolledOnce = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         let sections = player.sections
         let showHistory = player.settings.showQueueHistory
         let locked = player.controlsLocked
@@ -122,6 +125,8 @@ struct QueuePanel: View {
             }
         }
         .accessibilityIdentifier("nowPlaying.queuePanel")
+
+        }
     }
 
     @ViewBuilder
@@ -190,6 +195,8 @@ private struct QueueRowView: View {
     let onRemove: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 12) {
             if !isCurrent && !locked && draggable {
                 // The handle says the row can be moved; the List's reorder drag starts on a
@@ -243,6 +250,8 @@ private struct QueueRowView: View {
         .accessibilityAction(named: Text(L10n.removeFromQueue)) { if !locked { onRemove() } }
         .accessibilityHint(isCurrent || locked ? "" : L10n.dragToReorder)
         .accessibilityIdentifier(isCurrent ? "queue.nowPlaying" : "queue.row")
+
+        }
     }
 }
 
@@ -251,6 +260,8 @@ private struct QueueHeading<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack {
             Text(title)
                 .font(.headline)
@@ -260,6 +271,8 @@ private struct QueueHeading<Trailing: View>: View {
             trailing
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+
+        }
     }
 }
 
@@ -273,6 +286,8 @@ struct AutoplayHeading: View {
     let hasTracks: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(alignment: .center, spacing: 8) {
             // Scaled into its box, as Android's 18dp vector is (the path is 17.8 of its 24-unit
             // viewport): a symbol set by font alone drew wider than the box, and the row, which has
@@ -297,6 +312,8 @@ struct AutoplayHeading: View {
         .padding(.vertical, 14)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+
+        }
     }
 }
 
@@ -306,6 +323,8 @@ private struct ClearQueueButton: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(L10n.clear, action: action)
             .font(font)
             .foregroundStyle(.white.opacity(locked ? 0.25 : 0.75))
@@ -315,6 +334,8 @@ private struct ClearQueueButton: View {
             .buttonStyle(.plain)
             .disabled(locked)
             .accessibilityIdentifier("queue.clear")
+
+        }
     }
 }
 
@@ -332,10 +353,14 @@ private extension View {
 /// Softens the list where it meets the header and the controls (Android's fadingEdges, 28dp).
 private struct FadingEdges: View {
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 28)
             Color.black
             LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28)
+        }
+
         }
     }
 }

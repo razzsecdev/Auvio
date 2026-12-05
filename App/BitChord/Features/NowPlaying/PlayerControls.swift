@@ -2,6 +2,7 @@ import BitChordCore
 import MediaPlayer
 import PlaybackPolicy
 import SwiftUI
+import Perception
 
 // Ports ui/player/PlayerThinSlider.kt (Apple Music's hairline scrubber) and PlayerControls.kt: the
 // scrubber with its times and quality badge, the transport, the volume row, the round glyphs, the
@@ -34,6 +35,8 @@ struct PlayerThinSlider: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { proxy in
             let width = max(proxy.size.width, 1)
             let height = dragging ? activeHeight : idleHeight
@@ -85,6 +88,8 @@ struct PlayerThinSlider: View {
         .frame(height: activeHeight + 22)
         .animation(.spring(response: 0.35, dampingFraction: 0.6), value: dragging)
         .animation(.easeInOut(duration: 0.45), value: loading)
+
+        }
     }
 }
 
@@ -94,6 +99,8 @@ private struct SliderSheen: View {
     let reduceMotion: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         TimelineView(.animation(paused: reduceMotion)) { context in
             GeometryReader { proxy in
                 let band = proxy.size.width * 0.34
@@ -107,6 +114,8 @@ private struct SliderSheen: View {
                     .offset(x: x)
             }
         }
+
+        }
     }
 }
 
@@ -119,9 +128,11 @@ struct PlayerScrubberView: View {
     var loading = false
     var badge: PlaybackQualityBadge?
 
-    @Environment(PlayerController.self) private var player
+    @Environment(\.bitChordPlayer) private var player
 
     var body: some View {
+        WithPerceptionTracking {
+
         let duration = max(player.duration, 0)
         let shown = scrub.shown(position: player.position, duration: duration)
         let labels = PlayerTime.labels(fraction: shown, duration: duration)
@@ -171,6 +182,8 @@ struct PlayerScrubberView: View {
         .onChange(of: player.currentSong?.id) {
             scrub.trackDidChange()
         }
+
+        }
     }
 }
 
@@ -180,6 +193,8 @@ struct PlayerQualityBadgeView: View {
     let badge: PlaybackQualityBadge
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 4) {
             Image(systemName: badge.playerSymbol)
                 .font(.caption2.weight(.semibold))
@@ -195,6 +210,8 @@ struct PlayerQualityBadgeView: View {
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .accessibilityElement(children: .combine)
+
+        }
     }
 }
 
@@ -207,6 +224,8 @@ struct PlayerShimmerText: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        WithPerceptionTracking {
+
         Text(text)
             .font(font)
             .foregroundStyle(.white.opacity(baseAlpha))
@@ -233,6 +252,8 @@ struct PlayerShimmerText: View {
                     }
                 }
             }
+
+        }
     }
 }
 
@@ -251,6 +272,8 @@ struct PlayerTransportRow: View {
     var onNext: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         let skip: CGFloat = compact ? 30 : 36
         let play: CGFloat = compact ? 40 : 50
         let touch: CGFloat = compact ? 64 : 84
@@ -277,7 +300,7 @@ struct PlayerTransportRow: View {
                     } label: {
                         Image(systemName: isPlaying ? AppSymbol.pause : AppSymbol.play)
                             .font(.system(size: play))
-                            .contentTransition(.symbolEffect(.replace))
+                            .bitChordReplaceTransition()
                             .frame(width: touch, height: touch)
                     }
                     .accessibilityLabel(isPlaying ? L10n.pause : L10n.play)
@@ -302,6 +325,8 @@ struct PlayerTransportRow: View {
         .foregroundStyle(.white)
         .animation(.easeOut(duration: 0.2), value: previousEnabled)
         .animation(.easeOut(duration: 0.2), value: nextEnabled)
+
+        }
     }
 }
 
@@ -329,6 +354,8 @@ struct PlayerVolumeRow: View {
     var onDraggingChange: (Bool) -> Void = { _ in }
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 10) {
             Image(systemName: "speaker.fill")
             PlayerSystemVolumeSlider(onDraggingChange: onDraggingChange)
@@ -338,6 +365,8 @@ struct PlayerVolumeRow: View {
         .font(.footnote)
         .foregroundStyle(.white.opacity(0.5))
         .accessibilityElement(children: .contain)
+
+        }
     }
 }
 
@@ -426,15 +455,19 @@ struct PlayerCircleGlyph: View {
     var active = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         Image(systemName: symbol)
             .font(.system(size: 16, weight: .semibold))
-            .contentTransition(.symbolEffect(.replace))
+            .bitChordReplaceTransition()
             .foregroundStyle(.white)
             .frame(width: 34, height: 34)
             .background(Circle().fill(Color.white.opacity(active ? 0.34 : 0.18)))
             .frame(width: 44, height: 44)
             .contentShape(Circle())
             .animation(.easeOut(duration: 0.18), value: active)
+
+        }
     }
 }
 
@@ -484,6 +517,8 @@ struct PlayerActionRow: View {
     @State private var autoplayTaps = PlayerTapThrottle(window: PlayerTapThrottle.autoplay)
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack {
             BottomGlyph(symbol: AppSymbol.lyricsQuote, highlighted: panes.lyricsOpen,
                         label: panes.lyricsOpen ? L10n.closeLyrics : L10n.openLyrics) {
@@ -506,6 +541,8 @@ struct PlayerActionRow: View {
                 onToggleQueue()
             }
             .accessibilityIdentifier("nowPlaying.queue")
+        }
+
         }
     }
 
@@ -576,6 +613,8 @@ private struct BottomGlyph: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 21, weight: .medium))
@@ -588,6 +627,8 @@ private struct BottomGlyph: View {
         .accessibilityLabel(label)
         .accessibilityAddTraits(highlighted ? .isSelected : [])
         .animation(.easeOut(duration: 0.2), value: highlighted)
+
+        }
     }
 }
 
@@ -597,16 +638,24 @@ private struct Pill<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 0) { content }
             .frame(height: 44)
             .background(Capsule().fill(Color.white.opacity(0.12)))
             .clipShape(Capsule())
+
+        }
     }
 }
 
 private struct PillDivider: View {
     var body: some View {
+        WithPerceptionTracking {
+
         Rectangle().fill(Color.white.opacity(0.2)).frame(width: 1, height: 44)
+
+        }
     }
 }
 
@@ -619,11 +668,13 @@ private struct PillSegment: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 4) {
                 Image(systemName: symbol)
                     .font(.system(size: 19, weight: .medium))
-                    .contentTransition(.symbolEffect(.replace))
+                    .bitChordReplaceTransition()
                 if let trailing {
                     Text(trailing).font(.footnote.weight(.bold))
                 }
@@ -637,6 +688,8 @@ private struct PillSegment: View {
         .accessibilityLabel(label)
         .accessibilityAddTraits(highlighted ? .isSelected : [])
         .animation(.easeOut(duration: 0.2), value: highlighted)
+
+        }
     }
 }
 
@@ -673,6 +726,8 @@ struct PlayerOutputCaption: View {
     var action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             Group {
                 if !party.inParty && shines {
@@ -690,6 +745,8 @@ struct PlayerOutputCaption: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("nowPlaying.outputCaption")
+
+        }
     }
 }
 
@@ -721,6 +778,8 @@ struct PlayerMarqueeText: View {
     private var scrolls: Bool { enabled && !reduceMotion && overflowing }
 
     var body: some View {
+        WithPerceptionTracking {
+
         Text(text)
             .font(font)
             .lineLimit(1)
@@ -775,6 +834,8 @@ struct PlayerMarqueeText: View {
                     try? await Task.sleep(for: .seconds(Self.rest))
                 }
             }
+
+        }
     }
 
     private var line: some View {

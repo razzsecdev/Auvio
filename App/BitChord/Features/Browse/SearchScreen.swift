@@ -2,6 +2,7 @@ import BitChordCore
 import InnerTube
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// Search (ports ui/screens/SearchScreen.kt and its wiring in MainActivity.kt).
 ///
@@ -19,13 +20,15 @@ import SwiftUI
 /// opens the song menu. An album, playlist or artist opens its page; holding an album or playlist
 /// opens its menu.
 struct SearchScreen: View {
-    @Environment(AppModel.self) private var model
-    @Environment(SearchHistory.self) private var history
+    @Environment(\.bitChordAppModel) private var model
+    @Environment(\.bitChordSearchHistory) private var history
     @State private var search = SearchModel()
     @State private var pendingPlay: String?
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 SearchField(text: queryBinding, focus: $fieldFocused) { search.submit() }
@@ -74,6 +77,8 @@ struct SearchScreen: View {
         // A container: without this the screen identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.search")
+
+        }
     }
 
     private static let topAnchor = "search.top"

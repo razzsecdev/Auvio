@@ -86,11 +86,11 @@ extension View {
     @MainActor
     func accountTestEnvironment(_ app: AppModel) -> some View {
         environment(app)
-            .environment(app.router)
-            .environment(app.player)
-            .environment(app.settings)
-            .environment(app.likeState)
-            .environment(app.searchHistory)
+            .environment(\.bitChordAppRouter, app.router)
+            .environment(\.bitChordPlayer, app.player)
+            .environment(\.bitChordSettings, app.settings)
+            .environment(\.bitChordLikeState, app.likeState)
+            .environment(\.bitChordSearchHistory, app.searchHistory)
             // The alerts fade their card in from zero opacity on appear; a hosted test window may never
             // tick that animation, so land every change at once and draw the card as it settles.
             .transaction { $0.disablesAnimations = true }

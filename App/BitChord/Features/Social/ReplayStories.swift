@@ -1,5 +1,5 @@
 import BitChordCore
-import Observation
+import Perception
 import Replay
 import SwiftUI
 
@@ -11,7 +11,7 @@ import SwiftUI
 
 /// The story's clock and position, apart from any view so the mechanics can be tested.
 @MainActor
-@Observable
+@Perceptible
 final class ReplayStoryPlayer {
     let pages: [ReplayStoryPage]
     /// The card on screen.
@@ -117,6 +117,8 @@ struct ReplayStories: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack {
             Color.black.ignoresSafeArea()
             // Fitted rather than filled: whichever of width and height runs out first sets the
@@ -152,6 +154,8 @@ struct ReplayStories: View {
                              memberSince: memberSince, page: request.page)
         }
         .accessibilityAction(.escape) { onClose() }
+
+        }
     }
 
     // MARK: Stage
@@ -262,6 +266,8 @@ private struct ReplayStoryChrome: View {
     let onClose: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         let count = player.pages.count
         let current = player.current
         let progress = player.progress
@@ -313,6 +319,8 @@ private struct ReplayStoryChrome: View {
             .padding(.top, 14)
         }
         .padding(.horizontal, 20)
+
+        }
     }
 }
 
@@ -331,6 +339,8 @@ private struct ReplayStoryCard: View {
     static let chromeHeight: CGFloat = 96
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 let headline = ReplayText.headline(page, summary: summary, periodLabel: periodLabel)
@@ -365,6 +375,8 @@ private struct ReplayStoryCard: View {
         .padding(.bottom, 18)
         .foregroundStyle(.white)
         .accessibilityElement(children: .contain)
+
+        }
     }
 
     // MARK: Cards
@@ -526,6 +538,8 @@ struct ReplayHeadline: View {
     let runs: [ReplayHeadlineRun]
 
     var body: some View {
+        WithPerceptionTracking {
+
         runs.reduce(Text(verbatim: "")) { text, run in
             text + Text(verbatim: run.text)
                 .font(.system(size: 30, weight: run.bold ? .heavy : .semibold))
@@ -534,6 +548,8 @@ struct ReplayHeadline: View {
         .lineSpacing(3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityAddTraits(.isHeader)
+
+        }
     }
 }
 
@@ -564,6 +580,8 @@ struct ReplayCollage: View {
     ]
 
     var body: some View {
+        WithPerceptionTracking {
+
         let (covers, faces) = Self.pieces(summary)
         if !covers.isEmpty || !faces.isEmpty {
             GeometryReader { proxy in
@@ -591,6 +609,8 @@ struct ReplayCollage: View {
             .frame(height: 300)
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
+        }
+
         }
     }
 }

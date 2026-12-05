@@ -2,6 +2,7 @@ import BitChordCore
 import Canvas
 import SwiftUI
 import Theming
+import Perception
 
 // The pieces of ui/screens/DetailScreen.kt both page kinds share: the artwork backdrop and the
 // glass across its foot, the circular action buttons and the white Play pill, the About block,
@@ -41,14 +42,18 @@ func detailBottomInset(bottomInset: CGFloat, isPlaying: Bool) -> CGFloat {
 /// their last card or row scrolls clear of the mini player and the tab bar too. Reads the scroll
 /// view's reported bottom inset and adds the rest of Android's as a content margin.
 struct CollectionsListBottomInset: ViewModifier {
-    @Environment(PlayerController.self) private var player
+    @Environment(\.bitChordPlayer) private var player
     @State private var reported: CGFloat = 0
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         content
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { reported = $0 }
             .contentMargins(.bottom, detailBottomInset(bottomInset: reported, isPlaying: player.currentSong != nil),
-                            for: .scrollContent)
+                            for: BitChordContentMarginPlacement.scrollContent)
+
+        }
     }
 }
 
@@ -64,6 +69,8 @@ struct ArtworkWash: View {
     var washFraction: CGFloat = 0.62
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { proxy in
             let wash = palette.wash
             let background = palette.background
@@ -86,6 +93,8 @@ struct ArtworkWash: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -104,6 +113,8 @@ struct DetailArtworkHeaderBackground: View {
     var canvas: CanvasArtwork?
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack(alignment: .top) {
             art
                 .frame(height: artHeight)
@@ -140,6 +151,8 @@ struct DetailArtworkHeaderBackground: View {
         }
         .frame(height: artHeight + detailHeaderDrop, alignment: .top)
         .accessibilityHidden(true)
+
+        }
     }
 
     private var art: some View {
@@ -163,6 +176,8 @@ struct CircleIconButton: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button {
             Haptics.shared.play(haptic)
             action()
@@ -178,6 +193,8 @@ struct CircleIconButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityIdentifier(identifier ?? "")
+
+        }
     }
 }
 
@@ -190,6 +207,8 @@ struct PlayPill: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button {
             Haptics.shared.play(.resume)
             action()
@@ -210,6 +229,8 @@ struct PlayPill: View {
         .buttonStyle(.plain)
         .accessibilityLabel(L10n.play)
         .accessibilityIdentifier("detail.play")
+
+        }
     }
 }
 
@@ -220,6 +241,8 @@ struct DetailSectionHeading: View {
     var onShowAll: (() -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack {
             Text(title)
                 .font(CollectionsType.headline)
@@ -237,6 +260,8 @@ struct DetailSectionHeading: View {
         .padding(.horizontal, CollectionsMetrics.gutter)
         .padding(.top, 10)
         .padding(.bottom, 8)
+
+        }
     }
 }
 
@@ -255,6 +280,8 @@ struct AboutSection: View {
     private var clipped: Bool { fullHeight > clippedHeight + 1 }
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             Text(title)
                 .font(CollectionsType.title)
@@ -280,6 +307,8 @@ struct AboutSection: View {
         }
         .padding(.horizontal, CollectionsMetrics.aboutGutter)
         .accessibilityIdentifier("detail.about")
+
+        }
     }
 
     private func toggle() {
@@ -328,9 +357,11 @@ struct CollectionsSongRow: View {
     let onTap: () -> Void
     let onMore: () -> Void
 
-    @Environment(PlayerController.self) private var player
+    @Environment(\.bitChordPlayer) private var player
 
     var body: some View {
+        WithPerceptionTracking {
+
         let isCurrent = player.currentSong?.isSameTrackAs(song) == true
         let isPlaying = isCurrent && player.isPlaying
         HStack(spacing: 0) {
@@ -387,6 +418,8 @@ struct CollectionsSongRow: View {
         .accessibilityAction(named: Text(player.settings.swipeToPlayNext ? L10n.playNext : L10n.addToQueue)) {
             player.queueFromSwipe(song)
         }
+
+        }
     }
 
     @ViewBuilder
@@ -412,7 +445,7 @@ struct CollectionsSongRow: View {
         Image(systemName: isPlaying ? "waveform" : AppSymbol.play)
             .font(.system(size: size, weight: .semibold))
             .foregroundStyle(activeTint)
-            .symbolEffect(.variableColor.iterative, isActive: isPlaying)
+            .bitChordSymbolEffect(.variableColorIterative, isActive: isPlaying)
             .accessibilityLabel(L10n.nowPlaying)
     }
 }
@@ -426,6 +459,8 @@ struct CompactSongRow: View {
     let onMore: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 12) {
             ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: 7)
                 .artworkFrame(48, cornerRadius: 7)
@@ -459,6 +494,8 @@ struct CompactSongRow: View {
             onMore()
         }
         .modifier(SongRowAccessibility(song: song, isCurrent: false, onTap: onTap, onMore: onMore))
+
+        }
     }
 }
 
@@ -472,6 +509,8 @@ struct SongRowAccessibility: ViewModifier {
     let onMore: () -> Void
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         content
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(DetailText.songRowLabel(song))
@@ -480,6 +519,8 @@ struct SongRowAccessibility: ViewModifier {
             .accessibilityIdentifier("songRow")
             .accessibilityAction { onTap() }
             .accessibilityAction(named: Text(L10n.more), onMore)
+
+        }
     }
 }
 
@@ -493,6 +534,8 @@ struct SuggestedSongRow: View {
     let onAdd: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 0) {
             ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: AppTheme.artCorner)
                 .artworkFrame(52, cornerRadius: AppTheme.artCorner)
@@ -534,6 +577,8 @@ struct SuggestedSongRow: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: Text(L10n.addToPlaylist), onAdd)
         .accessibilityAction(named: Text(L10n.more), onMore)
+
+        }
     }
 }
 
@@ -544,6 +589,8 @@ struct SectionCard: View {
     var width: CGFloat? = CollectionsMetrics.shelfCardWidth
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             Color.clear
                 .aspectRatio(1, contentMode: .fit)
@@ -566,6 +613,8 @@ struct SectionCard: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+
+        }
     }
 }
 
@@ -574,11 +623,15 @@ struct RowDivider: View {
     var color: Color = Color(.separator)
 
     var body: some View {
+        WithPerceptionTracking {
+
         Rectangle()
             .fill(color)
             .frame(height: 0.5)
             .padding(.leading, CollectionsMetrics.rowDividerInset)
             .accessibilityHidden(true)
+
+        }
     }
 }
 

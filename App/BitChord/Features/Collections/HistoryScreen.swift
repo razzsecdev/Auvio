@@ -1,6 +1,7 @@
 import BitChordCore
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// What the account has been listening to, most recent first (ports ui/screens/HistoryScreen.kt).
 ///
@@ -8,12 +9,14 @@ import SwiftUI
 /// row plays it with the rest of the history behind it — the list doubles as a queue already
 /// approved once. Loaded on every visit; signed out, it says so.
 struct HistoryScreen: View {
-    @Environment(AppModel.self) private var model
-    @Environment(PlayerController.self) private var player
+    @Environment(\.bitChordAppModel) private var model
+    @Environment(\.bitChordPlayer) private var player
 
     private var store: CollectionsStore { CollectionsStore.shared(for: model) }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let store = store
         ScrollView {
             LazyVStack(spacing: 0) {
@@ -45,5 +48,7 @@ struct HistoryScreen: View {
         .task(id: store.service.listenerKey) { await store.loadHistory() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.history")
+
+        }
     }
 }

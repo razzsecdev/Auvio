@@ -214,12 +214,12 @@ extension XCTestCase {
                        timeout: TimeInterval = 5, until: @escaping @MainActor () -> Bool = { true }) async -> UIHostingController<AnyView> {
         let root = AnyView(
             NavigationStack { view }
-                .environment(app)
-                .environment(app.router)
-                .environment(app.player)
-                .environment(app.settings)
-                .environment(app.likeState)
-                .environment(app.searchHistory)
+                .environment(\.bitChordAppModel, app).environment(\.bitChordOptionalAppModel, app)
+                .environment(\.bitChordAppRouter, app.router)
+                .environment(\.bitChordPlayer, app.player)
+                .environment(\.bitChordSettings, app.settings)
+                .environment(\.bitChordLikeState, app.likeState)
+                .environment(\.bitChordSearchHistory, app.searchHistory)
                 .environment(\.colorScheme, colorScheme)
         )
         let controller = UIHostingController(rootView: root)

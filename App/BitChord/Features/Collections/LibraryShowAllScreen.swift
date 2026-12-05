@@ -2,6 +2,7 @@ import BitChordCore
 import InnerTube
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// A shelf's "Show all" (ports LibraryScreen.kt's LibraryGridPage, with the sort button
 /// MainActivity.kt puts in the bar on this page).
@@ -17,8 +18,8 @@ struct LibraryShowAllScreen: View {
     let browseId: String
     let title: String
 
-    @Environment(AppModel.self) private var model
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordAppModel) private var model
+    @Environment(\.bitChordSettings) private var settings
     @State private var remote: LoadState<[ShelfItem]> = .loading
 
     private var store: CollectionsStore { CollectionsStore.shared(for: model) }
@@ -44,6 +45,8 @@ struct LibraryShowAllScreen: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { proxy in
             let available = proxy.size.width - CollectionsMetrics.gutter * 2
             let count = CollectionsMetrics.gridColumns(available: available)
@@ -82,6 +85,8 @@ struct LibraryShowAllScreen: View {
         .task { if !isLibraryShelf, remote.isLoading { await reload() } }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.libraryShowAll")
+
+        }
     }
 
     private func reload() async {

@@ -2,6 +2,7 @@ import BitChordCore
 import Replay
 import SwiftUI
 import Theming
+import Perception
 
 // The way into Replay at the top of the Library: LibraryScreen.kt's ReplayBanner before there is
 // listening to show, and ui/replay/ReplayScreen.kt's ReplayCardRow of ReplayCreditCards (ReplayCard.kt)
@@ -16,6 +17,8 @@ struct ReplayEntry: View {
     let onOpen: (ReplayStoryPage) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         if cards.isEmpty {
             ReplayBanner { onOpen(.intro) }
                 .padding(.horizontal, CollectionsMetrics.gutter)
@@ -33,8 +36,10 @@ struct ReplayEntry: View {
                 .padding(.horizontal, CollectionsMetrics.gutter)
                 .padding(.vertical, 6)
             }
-            .scrollClipDisabled()
+            .bitChordScrollClipDisabled()
             .accessibilityIdentifier("library.replayCards")
+        }
+
         }
     }
 }
@@ -46,6 +51,8 @@ private struct ReplayBanner: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -80,6 +87,8 @@ private struct ReplayBanner: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("library.replay")
+
+        }
     }
 }
 
@@ -93,6 +102,8 @@ struct ReplayBannerMesh: View {
     @State private var start = Date()
 
     var body: some View {
+        WithPerceptionTracking {
+
         let colors = MeshGradientColors(palette: palettes.currentPalette(for: nil))
         let change = MeshGradientMotion.phaseChange(animated: true, reduceAnimation: reduceMotion, continuous: true)
         GeometryReader { proxy in
@@ -121,6 +132,8 @@ struct ReplayBannerMesh: View {
         )
         .accessibilityHidden(true)
         .allowsHitTesting(false)
+
+        }
     }
 
     /// The drift phase (radians) `elapsed` seconds in: an orbit advances linearly and never wraps

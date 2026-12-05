@@ -1,6 +1,7 @@
 import BitChordCore
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// The album or playlist menu (ports ui/components/BrowseActionsSheet.kt, with the callbacks
 /// MainActivity.kt wires into it).
@@ -14,9 +15,9 @@ import SwiftUI
 struct BrowseActionsSheet: View {
     let item: BrowseItem
 
-    @Environment(AppModel.self) private var model
-    @Environment(PlayerController.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordAppModel) private var model
+    @Environment(\.bitChordPlayer) private var player
+    @Environment(\.bitChordSettings) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var renaming = false
     @State private var confirmingDelete = false
@@ -48,6 +49,8 @@ struct BrowseActionsSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         Group {
             if renaming, let playlist {
                 RenamePlaylistForm(playlist: playlist, onBack: { renaming = false }) { name in
@@ -60,7 +63,7 @@ struct BrowseActionsSheet: View {
                         .padding(.top, 12)
                         .padding(.bottom, 24)
                 }
-                .scrollBounceBehavior(.basedOnSize)
+                .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
             }
         }
         .presentationDragIndicator(.visible)
@@ -72,6 +75,8 @@ struct BrowseActionsSheet: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("sheet.browseActions")
         .inAppLayoutDirection()
+
+        }
     }
 
     @ViewBuilder
@@ -199,6 +204,8 @@ struct BrowseSheetHeader: View {
     let songCount: Int
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 14) {
             ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.row, cornerRadius: item.type == .artist ? 26 : AppTheme.artCorner)
                 .artworkFrame(52, cornerRadius: item.type == .artist ? 26 : AppTheme.artCorner)
@@ -217,6 +224,8 @@ struct BrowseSheetHeader: View {
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+
+        }
     }
 
     private var subtitle: String {

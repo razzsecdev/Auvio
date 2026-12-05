@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 /// An SMB share or a WebDAV server as a library: ports LocalMusicScreen.kt as MainActivity.kt placed
 /// it for `local:smb` and `local:webdav` — the same Songs / Artists / Albums page as the device
@@ -11,10 +12,12 @@ import SwiftUI
 struct NetworkLibraryScreen: View {
     let kind: NetworkLibraryKind
 
-    @Environment(AppModel.self) private var model
+    @Environment(\.bitChordAppModel) private var model
     @State private var listing: LoadState<[Song]> = .loading
 
     var body: some View {
+        WithPerceptionTracking {
+
         let context = DownloadsContext.shared(for: model)
         let service = context.service
         LocalMusicView(
@@ -40,6 +43,8 @@ struct NetworkLibraryScreen: View {
         // A container: without this the screen identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.networkLibrary.\(kind.rawValue)")
+
+        }
     }
 
     private func reloadKey(service: DownloadsService, context: DownloadsContext) -> String {

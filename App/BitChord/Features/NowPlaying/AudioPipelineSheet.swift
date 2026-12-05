@@ -2,6 +2,7 @@ import BitChordCore
 import Playback
 import PlaybackPolicy
 import SwiftUI
+import Perception
 
 /// The audio pipeline, stage by stage: Track Info → Decoder → Resampler → DSP → Output Device
 /// (ports ui/components/AudioPipelineDialog.kt).
@@ -19,6 +20,8 @@ struct AudioPipelineSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text(L10n.audioPipeline)
@@ -62,6 +65,8 @@ struct AudioPipelineSheet: View {
             .accessibilityIdentifier("pipeline.done")
         }
         .accessibilityIdentifier(pipeline.isSignalAltered ? "nowPlaying.pipelineSheet.altered" : "nowPlaying.pipelineSheet")
+
+        }
     }
 
     /// The pipeline for what's playing: the measured stream, the output route, and the DSP settings
@@ -84,6 +89,8 @@ private struct StageView: View {
     let count: Int
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(alignment: .top, spacing: 14) {
             VStack(spacing: 0) {
                 Image(systemName: stage.kind.playerSymbol)
@@ -119,6 +126,8 @@ private struct StageView: View {
             }
             .padding(.bottom, isLast ? 0 : 18)
         }
+
+        }
     }
 }
 
@@ -130,6 +139,8 @@ private struct SignalBus: View {
     let flowing: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         TimelineView(.animation(paused: !flowing)) { context in
             GeometryReader { proxy in
                 let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.4) / 2.4
@@ -158,6 +169,8 @@ private struct SignalBus: View {
             }
         }
         .accessibilityHidden(true)
+
+        }
     }
 }
 

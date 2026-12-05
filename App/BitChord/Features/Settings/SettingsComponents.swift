@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Perception
 
 // Ports the building blocks at the foot of ui/screens/SettingsSheet.kt (SettingsGroup, SettingsRow,
 // SettingsSubRow, SliderRow, Badge, Chevron, SegmentedControl, DestructiveRow) and the three
@@ -27,11 +28,15 @@ struct SettingsIcon: View {
     @ScaledMetric(relativeTo: .body) private var box: CGFloat = SettingsMetrics.iconSize
 
     var body: some View {
+        WithPerceptionTracking {
+
         Image(systemName: symbol)
             .font(.system(size: glyph, weight: .regular))
             .foregroundStyle(.primary)
             .frame(width: box, height: box)
             .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -40,6 +45,8 @@ struct SettingsBadge: View {
     let text: String
 
     var body: some View {
+        WithPerceptionTracking {
+
         Text(text.uppercased())
             .font(.caption2.weight(.semibold))
             .foregroundStyle(Color.accentColor)
@@ -48,6 +55,8 @@ struct SettingsBadge: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(Color.accentColor.opacity(0.16), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+
+        }
     }
 }
 
@@ -63,6 +72,8 @@ struct SettingsRowText: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        WithPerceptionTracking {
+
         // Android's one-line titles and five-line subtitles, relaxed at accessibility sizes,
         // where a single line holds a word or two and truncation would hide what the row is.
         let large = typeSize.isAccessibilitySize
@@ -98,6 +109,8 @@ struct SettingsRowText: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // List separators start where the text does, not under the glyph (as on iOS and Android).
         .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+
+        }
     }
 }
 
@@ -115,6 +128,8 @@ struct SettingsRow<Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        WithPerceptionTracking {
+
         let stacked = typeSize.isAccessibilitySize
         let content = HStack(spacing: 0) {
             if let symbol {
@@ -147,6 +162,8 @@ struct SettingsRow<Trailing: View>: View {
             content
                 .accessibilityElement(children: .combine)
         }
+
+        }
     }
 }
 
@@ -175,6 +192,8 @@ struct SettingsToggleRow: View {
     @Binding var isOn: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         Toggle(isOn: $isOn) {
             HStack(spacing: 0) {
                 if let symbol {
@@ -188,7 +207,9 @@ struct SettingsToggleRow: View {
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.45)
         .frame(minHeight: 28)
-        .sensoryFeedback(.selection, trigger: isOn)
+        .bitChordSensoryFeedback(.selection, trigger: isOn)
+
+        }
     }
 }
 
@@ -201,14 +222,18 @@ struct SettingsSubToggleRow: View {
     @Binding var isOn: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         Toggle(isOn: $isOn) {
             SettingsRowText(title: title, subtitle: subtitle, badge: badge)
         }
         .tint(Color.accentColor)
         .padding(.leading, SettingsMetrics.textInset)
-        .sensoryFeedback(.selection, trigger: isOn)
+        .bitChordSensoryFeedback(.selection, trigger: isOn)
         // Pulled up against its parent: no top padding, 10 below (Android SettingsSubRow).
         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 10, trailing: 16))
+
+        }
     }
 }
 
@@ -224,6 +249,8 @@ struct SettingsSliderRow: View {
     let step: Double
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 0) {
                 SettingsIcon(symbol: symbol)
@@ -242,19 +269,25 @@ struct SettingsSliderRow: View {
             }
             .padding(.leading, SettingsMetrics.textInset)
             .accessibilityValue(value)
-            .sensoryFeedback(.selection, trigger: sliderValue)
+            .bitChordSensoryFeedback(.selection, trigger: sliderValue)
         }
         .padding(.vertical, 4)
+
+        }
     }
 }
 
 /// The trailing chevron of a row that opens something. Mirrors itself right to left.
 struct SettingsChevron: View {
     var body: some View {
+        WithPerceptionTracking {
+
         Image(systemName: "chevron.forward")
             .font(.footnote.weight(.semibold))
             .foregroundStyle(.tertiary)
             .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -279,12 +312,16 @@ struct SettingsCenteredActionRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             Text(label)
                 .frame(maxWidth: .infinity)
                 .foregroundStyle(Color.accentColor)
         }
         .disabled(!enabled)
+
+        }
     }
 }
 
@@ -312,6 +349,8 @@ struct SettingsChoiceSheet<Value: Hashable>: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 14) {
                 if let symbol {
@@ -371,10 +410,12 @@ struct SettingsChoiceSheet<Value: Hashable>: View {
                     }
                 }
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+
+        }
     }
 }
 
@@ -399,6 +440,8 @@ struct SettingsGroup<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
+        WithPerceptionTracking {
+
         Section {
             // Android's row padding: 16 either side, 12 above and below a 28 pt line (52 pt rows).
             content()
@@ -425,6 +468,8 @@ struct SettingsGroup<Content: View>: View {
                     .textCase(nil)
                     .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 0, trailing: 4))
             }
+        }
+
         }
     }
 }

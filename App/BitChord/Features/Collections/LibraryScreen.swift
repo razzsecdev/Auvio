@@ -3,6 +3,7 @@ import Downloads
 import InnerTube
 import Replay
 import SwiftUI
+import Perception
 
 /// The Library tab (ports ui/screens/LibraryScreen.kt, placed the way MainActivity.kt places it).
 ///
@@ -15,12 +16,14 @@ import SwiftUI
 /// menu; pull to refresh fetches the feed again. The History button, the download manager and the
 /// account photo are the shared top bar's (Features/Account).
 struct LibraryScreen: View {
-    @Environment(AppModel.self) private var model
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordAppModel) private var model
+    @Environment(\.bitChordSettings) private var settings
 
     private var store: CollectionsStore { CollectionsStore.shared(for: model) }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let store = store
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -68,6 +71,8 @@ struct LibraryScreen: View {
         .task { await store.loadReplay() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.library")
+
+        }
     }
 
     @ViewBuilder
@@ -170,6 +175,8 @@ struct LibraryGridShelf<Leading: View>: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let row = shelf.libraryRow(hasLeadingCard: leading != nil)
         VStack(alignment: .leading, spacing: 0) {
             CollectionsSectionHeader(title: localizedLibraryShelfTitle(shelf.title), subtitle: shelf.subtitle,
@@ -187,12 +194,14 @@ struct LibraryGridShelf<Leading: View>: View {
                 }
                 .padding(.horizontal, CollectionsMetrics.gutter)
             }
-            .scrollClipDisabled()
+            .bitChordScrollClipDisabled()
         }
         .padding(.bottom, 26)
         // A container, so the heading's Show all and the cards keep their own identifiers.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("libraryShelf")
+
+        }
     }
 }
 

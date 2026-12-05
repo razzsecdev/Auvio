@@ -2,6 +2,7 @@ import BitChordCore
 import NetworkLibrary
 import Sources
 import SwiftUI
+import Perception
 
 // Ports ui/screens/SourcesScreen.kt and the editors MainActivity.kt raises for it (the addon
 // editor, the WebDAV and SMB server editors, the JioSaavn warning).
@@ -13,8 +14,8 @@ import SwiftUI
 
 /// `AppRoute.sources`, from Settings › Audio quality › Source.
 struct SourcesScreen: View {
-    @Environment(AppModel.self) private var app
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordAppModel) private var app
+    @Environment(\.bitChordSettings) private var settings
     @State private var model: SourcesModel?
     @State private var metered: Bool?
     @State private var editing: SourceConfig?
@@ -22,6 +23,8 @@ struct SourcesScreen: View {
     @State private var confirmJioSaavn = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         let model = model ?? SourcesModel(registry: app.sourceRegistry)
         SourcesList(model: model, metered: metered, editing: $editing, editingLibrary: $editingLibrary,
                     confirmJioSaavn: $confirmJioSaavn, tester: { kind, values in try await app.testRemoteLibrary(kind, values) })
@@ -50,6 +53,8 @@ struct SourcesScreen: View {
             } message: {
                 Text(L10n.jiosaavnMismatchWarning)
             }
+
+        }
     }
 }
 
@@ -61,10 +66,12 @@ struct SourcesList: View {
     @Binding var editingLibrary: RemoteLibraryKind?
     @Binding var confirmJioSaavn: Bool
     let tester: RemoteLibraryTester
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordSettings) private var settings
 
     var body: some View {
-        @Bindable var settings = settings
+        WithPerceptionTracking {
+
+        @Perception.Bindable var settings = settings
         let ceiling = SourcesModel.ceiling(settings: settings, metered: metered)
         let addons = model.addons
         let fixed = model.fixed
@@ -110,6 +117,8 @@ struct SourcesList: View {
         .settingsGroupList()
         // Dragging a row only works in edit mode, which also draws the grips.
         .environment(\.editMode, .constant(.active))
+
+        }
     }
 
     private func row(_ config: SourceConfig, position: Int, ceiling: AudioQuality) -> some View {
@@ -142,6 +151,8 @@ private struct SourceRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        WithPerceptionTracking {
+
         let large = typeSize.isAccessibilitySize
         HStack(spacing: 0) {
             HStack(spacing: 0) {
@@ -187,6 +198,8 @@ private struct SourceRow: View {
         .frame(minHeight: 40)
         // Android's source rows: 60 pt tall, 10 above and below.
         .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+
+        }
     }
 
     private var symbol: String {
@@ -204,6 +217,8 @@ private struct AddSourceRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 0) {
                 Spacer().frame(width: 24)
@@ -227,6 +242,8 @@ private struct AddSourceRow: View {
         .buttonStyle(SettingsRowButtonStyle())
         .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
         .accessibilityIdentifier("sources.addAddon")
+
+        }
     }
 }
 
@@ -236,11 +253,13 @@ private struct RemoteLibrarySection: View {
     let kind: RemoteLibraryKind
     let tester: RemoteLibraryTester
     let onEdit: () -> Void
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordSettings) private var settings
     @State private var testing = false
     @State private var testResult: String?
 
     var body: some View {
+        WithPerceptionTracking {
+
         SettingsGroup(header: kind.title, footer: kind.description) {
             SettingsRow(symbol: kind.symbol, title: kind.title, subtitle: kind.summary(settings), action: onEdit)
             if kind.isConfigured(settings) {
@@ -260,6 +279,8 @@ private struct RemoteLibrarySection: View {
                 }
             }
         }
+
+        }
     }
 
     private var savedValues: [String] { kind.fields(settings).map(\.value) }
@@ -276,6 +297,8 @@ struct AddonEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        WithPerceptionTracking {
+
         NavigationStack {
             Form {
                 Section {
@@ -319,6 +342,8 @@ struct AddonEditorSheet: View {
             .interactiveDismissDisabled(model.busy)
         }
         .presentationDetents([.medium, .large])
+
+        }
     }
 
     private func save() {
@@ -356,6 +381,8 @@ struct ServerEditorSheet: View {
     private var canSubmit: Bool { kind.canSubmit(values) && !testing }
 
     var body: some View {
+        WithPerceptionTracking {
+
         NavigationStack {
             Form {
                 Section {
@@ -397,6 +424,8 @@ struct ServerEditorSheet: View {
             .interactiveDismissDisabled(testing)
         }
         .presentationDetents([.medium, .large])
+
+        }
     }
 
     @ViewBuilder
@@ -429,9 +458,13 @@ private struct EditorStatus: View {
     let description: String
 
     var body: some View {
+        WithPerceptionTracking {
+
         Text(status ?? description)
             .foregroundStyle(status == nil ? Color.secondary : (isGood ? Color.accentColor : Color.red))
             .animation(.default, value: status)
+
+        }
     }
 }
 

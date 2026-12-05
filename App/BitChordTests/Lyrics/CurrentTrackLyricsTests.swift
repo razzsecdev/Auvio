@@ -79,7 +79,7 @@ final class CurrentTrackLyricsTests: XCTestCase {
         let app = makeNowPlayingApp(settings: settings)
         let host = renderLyricsView(
             LyricsPanel()
-                .environment(model.lyrics)
+                .environment(\.bitChordLyricsSession, model.lyrics)
                 .nowPlayingEnvironment(app: app, harness: harness),
             settings: settings
         )

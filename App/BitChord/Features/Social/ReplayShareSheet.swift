@@ -1,5 +1,5 @@
 import BitChordCore
-import Observation
+import Perception
 import Photos
 import Replay
 import SwiftUI
@@ -31,15 +31,15 @@ enum ReplayPhotos {
 }
 
 @MainActor
-@Observable
+@Perceptible
 final class ReplayShareModel {
     private(set) var poster: UIImage?
     private(set) var failed = false
     private(set) var saved = false
     private(set) var saving = false
 
-    @ObservationIgnored private let draw: () async -> UIImage?
-    @ObservationIgnored private let saver: ReplayPhotoSaver
+    @PerceptionIgnored private let draw: () async -> UIImage?
+    @PerceptionIgnored private let saver: ReplayPhotoSaver
 
     init(draw: @escaping () async -> UIImage?, saver: @escaping ReplayPhotoSaver = ReplayPhotos.live) {
         self.draw = draw
@@ -80,6 +80,8 @@ struct ReplayShareSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             Text(L10n.shareMyReplay)
                 .font(.title.weight(.heavy))
@@ -119,13 +121,15 @@ struct ReplayShareSheet: View {
         // Android's sheet (skipPartiallyExpanded) wraps its column; a large detent left half the
         // screen empty under the buttons.
         .fittedSheet()
+
+        }
     }
 
     /// Small enough that the two buttons are on screen with it.
     private var preview: some View {
         Color.clear
             .aspectRatio(9 / 16, contentMode: .fit)
-            .containerRelativeFrame(.horizontal) { length, _ in length * 0.42 }
+            .bitChordContainerRelativeFrame(.horizontal) { length, _ in length * 0.42 }
             .overlay { previewContent }
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .frame(maxWidth: .infinity)
@@ -161,11 +165,15 @@ struct ShareActionButton: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             ShareActionLabel(title: title, symbol: symbol, accent: accent, enabled: enabled)
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
+
+        }
     }
 }
 
@@ -177,6 +185,8 @@ struct ShareActionLabel: View {
     let enabled: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 10) {
             Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
             Text(title).font(.headline).lineLimit(1)
@@ -187,5 +197,7 @@ struct ShareActionLabel: View {
         .background((accent ? Color.accentColor : Color(.secondarySystemFill)).opacity(enabled ? 1 : 0.4),
                     in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+        }
     }
 }

@@ -1,5 +1,5 @@
 import BitChordCore
-import Observation
+import Perception
 import SwiftUI
 import UIKit
 
@@ -15,7 +15,7 @@ import UIKit
 /// The sheet's state: the picture, whether it is drawn as a story, and the two actions
 /// (Android's `image` / `failed` / `saved` and the drawing effect).
 @MainActor
-@Observable
+@Perceptible
 final class LyricsShareModel {
     private(set) var card: UIImage?
     private(set) var story = false
@@ -23,8 +23,8 @@ final class LyricsShareModel {
     private(set) var saved = false
     private(set) var saving = false
 
-    @ObservationIgnored private let draw: (Bool) async -> UIImage?
-    @ObservationIgnored private let saver: ReplayPhotoSaver
+    @PerceptionIgnored private let draw: (Bool) async -> UIImage?
+    @PerceptionIgnored private let saver: ReplayPhotoSaver
 
     init(story: Bool = false, draw: @escaping (Bool) async -> UIImage?, saver: @escaping ReplayPhotoSaver = ReplayPhotos.live) {
         self.story = story
@@ -84,6 +84,8 @@ struct LyricsShareSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             Text(L10n.lyricsShareTitle)
                 .font(.title.weight(.heavy))
@@ -148,6 +150,8 @@ struct LyricsShareSheet: View {
         // Android's sheet wraps its column; a large detent left half the screen empty under the
         // buttons.
         .fittedSheet()
+
+        }
     }
 
     /// The card is only as tall as its lines, so the frame follows it: a strip comes out wide, a
@@ -158,7 +162,7 @@ struct LyricsShareSheet: View {
         let share = min(max(0.72 * ratio, 0.36), 0.92)
         return Color.clear
             .aspectRatio(ratio, contentMode: .fit)
-            .containerRelativeFrame(.horizontal) { length, _ in length * share }
+            .bitChordContainerRelativeFrame(.horizontal) { length, _ in length * share }
             .overlay { previewContent }
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .frame(maxWidth: .infinity)

@@ -4,6 +4,7 @@ import InnerTube
 import PlaybackQueue
 import SwiftUI
 import Theming
+import Perception
 
 /// An album or playlist page (ports ui/screens/DetailScreen.kt's release half, placed the way
 /// MainActivity.kt places it).
@@ -19,9 +20,9 @@ struct AlbumPlaylistScreen: View {
     let browseId: String
     let seed: BrowseItem?
 
-    @Environment(AppModel.self) private var model
-    @Environment(PlayerController.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordAppModel) private var model
+    @Environment(\.bitChordPlayer) private var player
+    @Environment(\.bitChordSettings) private var settings
     @State private var opened = false
     @State private var searching = false
     @State private var query = ""
@@ -45,6 +46,8 @@ struct AlbumPlaylistScreen: View {
     private var type: BrowseType { BrowseType.of(browseId: browseId, fallback: seed?.type ?? .playlist) }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let page = page
         ArtworkPaletteReader(artwork: page.thumbnailUrl) { palette in
             GeometryReader { proxy in
@@ -70,6 +73,8 @@ struct AlbumPlaylistScreen: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.detail")
+
+        }
     }
 
     // MARK: - Content
@@ -346,7 +351,7 @@ struct AlbumPlaylistScreen: View {
 
 /// Whether an album or playlist page has scrolled its header under the bar.
 @MainActor
-@Observable
+@Perceptible
 final class DetailBarState {
     var scrolled = false
 }
@@ -359,9 +364,13 @@ private struct DetailBar: ViewModifier {
     let title: String
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         content
             .navigationTitle(state.scrolled ? title : "")
             .toolbarBackground(state.scrolled ? .visible : .hidden, for: .navigationBar)
+
+        }
     }
 }
 
@@ -375,6 +384,8 @@ struct DetailSearchField: View {
     let onClose: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 10) {
             Image(systemName: AppSymbol.search)
                 .font(.system(size: 15, weight: .semibold))
@@ -406,6 +417,8 @@ struct DetailSearchField: View {
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5))
         .padding(.horizontal, CollectionsMetrics.headerGutter)
         .padding(.bottom, 10)
+
+        }
     }
 }
 

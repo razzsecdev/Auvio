@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 // Ports ui/components/Skeletons.kt and the empty/error states of Common.kt.
 
@@ -17,6 +18,8 @@ struct SkeletonBlock: View {
     private static let period = 1.8
 
     var body: some View {
+        WithPerceptionTracking {
+
         let block = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .fill(Color(.tertiarySystemFill))
             .frame(width: width, height: height)
@@ -29,12 +32,16 @@ struct SkeletonBlock: View {
                 block.opacity(1 - 0.55 * (1 - cos(2 * .pi * phase)) / 2)
             }
         }
+
+        }
     }
 }
 
 /// Stand-in rows while a list loads.
 struct SongRowSkeleton: View {
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 12) {
             SkeletonBlock(width: 48, height: 48, cornerRadius: AppTheme.artCorner)
             VStack(alignment: .leading, spacing: 6) {
@@ -46,12 +53,16 @@ struct SongRowSkeleton: View {
         .padding(.horizontal, AppTheme.gutter)
         .padding(.vertical, 6)
         .accessibilityHidden(true)
+
+        }
     }
 }
 
 /// Stand-in shelf while a feed loads.
 struct ShelfSkeleton: View {
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 10) {
             SkeletonBlock(width: 160, height: 18).padding(.horizontal, AppTheme.gutter)
             HStack(spacing: 12) {
@@ -65,6 +76,8 @@ struct ShelfSkeleton: View {
             .padding(.horizontal, AppTheme.gutter)
         }
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -73,8 +86,12 @@ struct ListSkeleton: View {
     var rows = 8
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             ForEach(0..<rows, id: \.self) { _ in SongRowSkeleton() }
+        }
+
         }
     }
 }
@@ -88,6 +105,8 @@ struct EmptyStateView: View {
     var action: (() -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         ContentUnavailableView {
             Label(title, systemImage: symbol)
         } description: {
@@ -96,6 +115,8 @@ struct EmptyStateView: View {
             if let actionTitle, let action {
                 Button(actionTitle, action: action).buttonStyle(.bordered)
             }
+        }
+
         }
     }
 }
@@ -106,6 +127,8 @@ struct ErrorStateView: View {
     let retry: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         ContentUnavailableView {
             Label(L10n.somethingWentWrong, systemImage: AppSymbol.error)
         } description: {
@@ -114,6 +137,8 @@ struct ErrorStateView: View {
             Button(L10n.retry, action: retry).buttonStyle(.bordered)
         }
         .accessibilityIdentifier("errorState")
+
+        }
     }
 }
 
@@ -125,10 +150,14 @@ struct LoadStateView<Value, Content: View, Placeholder: View>: View {
     @ViewBuilder var content: (Value) -> Content
 
     var body: some View {
+        WithPerceptionTracking {
+
         switch state {
         case .loading: placeholder()
         case .error(let message): ErrorStateView(message: message, retry: retry)
         case .success(let value): content(value)
+        }
+
         }
     }
 }
@@ -140,6 +169,8 @@ struct FeaturePlaceholder: View {
     var detail: String?
 
     var body: some View {
+        WithPerceptionTracking {
+
         ContentUnavailableView {
             Label(title, systemImage: symbol)
         } description: {
@@ -147,5 +178,7 @@ struct FeaturePlaceholder: View {
         }
         .navigationTitle(title)
         .accessibilityIdentifier("placeholder.\(title)")
+
+        }
     }
 }

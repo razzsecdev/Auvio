@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Perception
 
 // Ports AppIcon.kt and the "App icon" row of ui/screens/SettingsSheet.kt (Advanced group).
 //
@@ -51,6 +52,8 @@ struct AppIconPickerRow: View {
     @State private var selected = AppIconChoice(alternateName: UIApplication.shared.alternateIconName)
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 8) {
             SettingsRow(symbol: "square.grid.2x2", title: L10n.appIcon)
             ScrollView(.horizontal) {
@@ -61,6 +64,8 @@ struct AppIconPickerRow: View {
             .scrollIndicators(.hidden)
         }
         .padding(.bottom, 6)
+
+        }
     }
 
     private func tile(_ choice: AppIconChoice) -> some View {

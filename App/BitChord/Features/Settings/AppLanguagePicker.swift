@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Perception
 
 // Ports ui/components/AppLanguageDialog.kt: the in-app language list.
 
@@ -72,6 +73,8 @@ struct AppLanguagePicker: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        WithPerceptionTracking {
+
         NavigationStack {
             List {
                 Section {
@@ -112,5 +115,7 @@ struct AppLanguagePicker: View {
             }
         }
         .presentationDetents([.medium, .large])
+
+        }
     }
 }

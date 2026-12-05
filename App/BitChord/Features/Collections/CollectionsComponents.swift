@@ -1,6 +1,7 @@
 import BitChordCore
 import SwiftUI
 import Theming
+import Perception
 
 // The shared pieces of the Collections screens: the type scale (Dynamic Type text styles standing
 // in for Theme.kt's fixed sizes), the artwork palette reader, and the Android widgets the Library,
@@ -81,6 +82,8 @@ struct CollectionsSectionHeader: View {
     var onShowAll: (() -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
@@ -113,6 +116,8 @@ struct CollectionsSectionHeader: View {
         }
         .padding(.horizontal, CollectionsMetrics.gutter)
         .padding(.vertical, 10)
+
+        }
     }
 }
 
@@ -124,6 +129,8 @@ struct LibraryShelfCard: View {
     var isPinned = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             cover
                 .aspectRatio(1, contentMode: .fit)
@@ -150,6 +157,8 @@ struct LibraryShelfCard: View {
         .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+
+        }
     }
 
     @ViewBuilder
@@ -183,6 +192,8 @@ private struct FolderTile: View {
     let symbol: String
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack {
             LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
             RadialGradient(colors: [colors[1].opacity(0.9), .clear], center: .topTrailing, startRadius: 0, endRadius: 140)
@@ -191,6 +202,8 @@ private struct FolderTile: View {
                 .foregroundStyle(.white)
         }
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -202,6 +215,8 @@ struct NewShelfCard: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button {
             Haptics.shared.play(.tap)
             action()
@@ -230,6 +245,8 @@ struct NewShelfCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("library.newPlaylist")
+
+        }
     }
 }
 
@@ -241,6 +258,8 @@ struct MessageState: View {
     var textColor: Color = .secondary
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 16) {
             Text(message)
                 .font(CollectionsType.body)
@@ -256,6 +275,8 @@ struct MessageState: View {
         .padding(.horizontal, CollectionsMetrics.gutter + 12)
         .padding(.vertical, 48)
         .accessibilityIdentifier("messageState")
+
+        }
     }
 }
 
@@ -264,15 +285,19 @@ struct DownloadedBadge: View {
     let videoId: String
     let tint: Color
 
-    @Environment(AppModel.self) private var model
+    @Environment(\.bitChordAppModel) private var model
 
     var body: some View {
+        WithPerceptionTracking {
+
         if CollectionsStore.shared(for: model).service.isDownloaded(videoId) {
             Image(systemName: AppSymbol.downloaded)
                 .font(.system(size: 14))
                 .foregroundStyle(tint)
                 .padding(.leading, 8)
                 .accessibilityLabel(L10n.downloaded)
+        }
+
         }
     }
 }
@@ -307,9 +332,13 @@ struct ArtworkPaletteReader<Content: View>: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let palette = tint.palette(for: url, scheme: .matching(colorScheme))
         content(palette)
             .animation(tint.fade(for: url, reduceAnimation: reduceMotion).map { .easeInOut(duration: $0) }, value: palette)
             .task(id: url) { await tint.load(url, artPixels: artPixels) }
+
+        }
     }
 }

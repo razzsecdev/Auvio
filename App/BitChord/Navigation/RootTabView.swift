@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 // Ports the scaffold of MainActivity.kt: four tabs (FloatingBottomBar), each with its own page
 // stack, the mini player riding above the tab bar, the queue-action toast, sheets over everything,
@@ -7,18 +8,20 @@ import SwiftUI
 
 /// The app's tab shell.
 struct RootTabView: View {
-    @Environment(AppRouter.self) private var router
-    @Environment(PlayerController.self) private var player
-    @Environment(AppModel.self) private var model
-    @Environment(AppSettings.self) private var settings
-    @Environment(LikeState.self) private var likeState
-    @Environment(SearchHistory.self) private var searchHistory
+    @Environment(\.bitChordAppRouter) private var router
+    @Environment(\.bitChordPlayer) private var player
+    @Environment(\.bitChordAppModel) private var model
+    @Environment(\.bitChordSettings) private var settings
+    @Environment(\.bitChordLikeState) private var likeState
+    @Environment(\.bitChordSearchHistory) private var searchHistory
     @Environment(\.locale) private var locale
     @Environment(\.layoutDirection) private var layoutDirection
     @State private var downloadsReady = false
 
     var body: some View {
-        @Bindable var router = router
+        WithPerceptionTracking {
+
+        @Perception.Bindable var router = router
         TabView(selection: tabSelection) {
             ForEach(AppTab.allCases) { tab in
                 TabStack(tab: tab)
@@ -34,7 +37,7 @@ struct RootTabView: View {
             // compete with its own `.preferredColorScheme(.dark)`.
             presented(NowPlayingScreen(), themed: false)
                 // The tabs stay drawn under the player, so pulling it down shows them.
-                .presentationBackground(.clear)
+                .bitChordPresentationBackground(.clear)
         }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom }) {
             router.nowPlaying.travel = $0
@@ -60,6 +63,8 @@ struct RootTabView: View {
         .task { openAccountDebugTarget() }
         .dockProbe()
         #endif
+
+        }
     }
 
     /// A sheet or cover hung from the TabView, given the environment this view reads. On a Mac
@@ -68,12 +73,13 @@ struct RootTabView: View {
     /// that wires its own player or settings keeps them.
     private func presented<Content: View>(_ content: Content, themed: Bool = true) -> some View {
         content
-            .environment(model)
-            .environment(router)
-            .environment(player)
-            .environment(settings)
-            .environment(likeState)
-            .environment(searchHistory)
+            .environment(\.bitChordAppModel, model)
+            .environment(\.bitChordOptionalAppModel, model)
+            .environment(\.bitChordAppRouter, router)
+            .environment(\.bitChordPlayer, player).environment(\.bitChordOptionalPlayer, player)
+            .environment(\.bitChordSettings, settings)
+            .environment(\.bitChordLikeState, likeState)
+            .environment(\.bitChordSearchHistory, searchHistory)
             .environment(\.locale, locale)
             .environment(\.layoutDirection, layoutDirection)
             // Light and Dark force the theme on presented screens too (Theme.kt).
@@ -117,9 +123,11 @@ struct RootTabView: View {
 /// player and the queue notice inset above the tab bar so every page scrolls clear of them.
 struct TabStack: View {
     let tab: AppTab
-    @Environment(AppRouter.self) private var router
+    @Environment(\.bitChordAppRouter) private var router
 
     var body: some View {
+        WithPerceptionTracking {
+
         NavigationStack(path: pathBinding) {
             root
                 .appTopBar(TopBarPlacement(tab: tab, route: nil, path: router.path(for: tab)))
@@ -130,6 +138,8 @@ struct TabStack: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomAccessory(tab: tab)
+        }
+
         }
     }
 
@@ -151,9 +161,11 @@ struct TabStack: View {
 /// The queue notice and the mini player, stacked above the tab bar.
 private struct BottomAccessory: View {
     let tab: AppTab
-    @Environment(PlayerController.self) private var player
+    @Environment(\.bitChordPlayer) private var player
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 8) {
             if let notice = player.notice {
                 QueueNoticeView(notice: notice)
@@ -170,8 +182,10 @@ private struct BottomAccessory: View {
             }
         }
         .padding(.bottom, player.currentSong == nil && player.notice == nil ? 0 : 8)
-        .animation(.spring(duration: 0.3), value: player.notice?.id)
-        .animation(.spring(duration: 0.3), value: player.currentSong == nil)
+        .animation(BitChordAnimations.spring(duration: 0.3), value: player.notice?.id)
+        .animation(BitChordAnimations.spring(duration: 0.3), value: player.currentSong == nil)
+
+        }
     }
 }
 
@@ -180,6 +194,8 @@ struct RouteDestination: View {
     let route: AppRoute
 
     var body: some View {
+        WithPerceptionTracking {
+
         switch route {
         case .album(let browseId, let seed), .playlist(let browseId, let seed):
             AlbumPlaylistScreen(browseId: browseId, seed: seed)
@@ -212,6 +228,8 @@ struct RouteDestination: View {
         case .libraryShowAll(let browseId, let title):
             LibraryShowAllScreen(browseId: browseId, title: title)
         }
+
+        }
     }
 }
 
@@ -220,6 +238,8 @@ struct SheetDestination: View {
     let sheet: AppSheet
 
     var body: some View {
+        WithPerceptionTracking {
+
         switch sheet {
         case .songActions(let song):
             SongActionsSheet(song: song)
@@ -253,6 +273,8 @@ struct SheetDestination: View {
                 .presentationDetents([.large])
         case .partyInvite:
             NavigationStack { ListenTogetherScreen() }
+        }
+
         }
     }
 }

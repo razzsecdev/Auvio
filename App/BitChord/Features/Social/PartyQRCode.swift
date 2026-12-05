@@ -1,5 +1,6 @@
 import ListenTogether
 import SwiftUI
+import Perception
 
 // Ports ui/components/QrCode.kt: a party invite as a square somebody else can point a camera at.
 // The matrix comes from ListenTogether's `PartyInviteQRMatrix` (Core Image, error correction M,
@@ -17,6 +18,8 @@ struct PartyQRCode: View {
     @State private var matrix: PartyInviteQRMatrix?
 
     var body: some View {
+        WithPerceptionTracking {
+
         // The square is painted before the code is ready, so the sheet does not reflow around it.
         RoundedRectangle(cornerRadius: 16, style: .continuous)
             .fill(background)
@@ -37,6 +40,8 @@ struct PartyQRCode: View {
             .accessibilityElement()
             .accessibilityLabel(L10n.listenTogetherScanQr)
             .accessibilityIdentifier("partyQRCode")
+
+        }
     }
 }
 
@@ -46,6 +51,8 @@ struct PartyQRModules: View {
     let color: Color
 
     var body: some View {
+        WithPerceptionTracking {
+
         Canvas { context, size in
             for rect in Self.moduleRects(matrix, side: min(size.width, size.height)) {
                 let radius = rect.width * 0.3
@@ -53,6 +60,8 @@ struct PartyQRModules: View {
             }
         }
         .drawingGroup()
+
+        }
     }
 
     /// Where each dark module is drawn: 86% of its cell, centred in it.

@@ -1,6 +1,7 @@
 import BitChordCore
 import Lyrics
 import SwiftUI
+import Perception
 
 /// The rules behind the sources list (LyricsSourcesDialog.kt's `onToggle` / `toggleable`).
 enum LyricsSourceSelection {
@@ -40,11 +41,13 @@ enum LyricsSourceSelection {
 /// handles (which sit on the trailing edge on iOS).
 struct LyricsSourcesSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordSettings) private var settings
     @State private var editingKey = false
     @State private var keyInput = ""
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text(L10n.lyricsSources)
@@ -97,7 +100,7 @@ struct LyricsSourcesSheet: View {
                 .accessibilityIdentifier("lyricsSources.done")
         }
         .presentationDetents([.large])
-        .presentationBackground(.regularMaterial)
+        .bitChordPresentationBackground(.regularMaterial)
         .alert(L10n.paxsenixApiKey, isPresented: $editingKey) {
             SecureField(L10n.paxsenixApiKey, text: $keyInput)
                 .textInputAutocapitalization(.never)
@@ -108,6 +111,8 @@ struct LyricsSourcesSheet: View {
         // A container: without this the identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lyrics.sourcesSheet")
+
+        }
     }
 
     private func sourceRow(_ source: LyricsSource) -> some View {
@@ -192,6 +197,8 @@ struct AlertActionRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             Text(label)
                 .font(.body.weight(emphasised ? .semibold : .regular))
@@ -200,6 +207,8 @@ struct AlertActionRow: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(AlertRowButtonStyle())
+
+        }
     }
 }
 

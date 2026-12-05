@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 // The rows of ui/screens/SearchScreen.kt: SearchFilterTabs, SuggestionRow, TypeaheadSongRow,
 // BrowseRow, RecentSearchEntityRow and TopResultCard. (Song hits use the shared SongRow.)
@@ -10,6 +11,8 @@ struct SearchFilterPills: View {
     let onChange: (SearchFilter) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(SearchFilter.allCases) { entry in
@@ -39,6 +42,8 @@ struct SearchFilterPills: View {
             .padding(.horizontal, BrowseMetrics.gutter)
             .padding(.vertical, 6)
         }
+
+        }
     }
 }
 
@@ -49,6 +54,8 @@ struct SuggestionRow: View {
     let onFill: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 16) {
             Image(systemName: AppSymbol.search)
                 .font(.system(size: 18))
@@ -79,6 +86,8 @@ struct SuggestionRow: View {
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: Text(L10n.search), onSearch)
         .accessibilityIdentifier("search.suggestion")
+
+        }
     }
 }
 
@@ -89,6 +98,8 @@ struct TypeaheadSongRow: View {
     let onMenu: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 12) {
             CroppedArtwork(raw: song.thumbnailUrl, pixels: ArtworkSize.row, width: 48)
             VStack(alignment: .leading, spacing: 2) {
@@ -112,6 +123,8 @@ struct TypeaheadSongRow: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: Text(L10n.more), onMenu)
         .accessibilityIdentifier("songRow")
+
+        }
     }
 }
 
@@ -122,6 +135,8 @@ struct BrowseResultRow: View {
     let onMenu: (() -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         let isArtist = item.type == .artist
         HStack(spacing: 12) {
             CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.row, width: 48, cornerRadius: isArtist ? 24 : AppTheme.artCorner,
@@ -150,6 +165,8 @@ struct BrowseResultRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("browseRow")
+
+        }
     }
 
     /// The type as a word, for a row YouTube sent without a subtitle.
@@ -170,6 +187,8 @@ struct RecentSearchRow: View {
     let onRemove: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 12) {
             CroppedArtwork(raw: entity.artworkUrl, pixels: ArtworkSize.row, width: 48,
                            cornerRadius: entity.entityType == .artist ? 24 : AppTheme.artCorner,
@@ -203,6 +222,8 @@ struct RecentSearchRow: View {
         .onTapGesture(perform: onTap)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("search.recent")
+
+        }
     }
 
     static func typeLabel(_ type: SearchHistoryEntity.EntityType) -> String {
@@ -223,6 +244,8 @@ struct TopResultCard: View {
     let onMenu: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             Text(BrowseStrings.topResult)
                 .font(BrowseFont.label)
@@ -277,6 +300,8 @@ struct TopResultCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("search.topResult")
+
+        }
     }
 }
 

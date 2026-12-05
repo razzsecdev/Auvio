@@ -2,6 +2,7 @@ import BitChordCore
 import Downloads
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// Ports ui/screens/LocalMusicScreen.kt, with the callbacks MainActivity.kt handed it.
 ///
@@ -32,10 +33,10 @@ struct LocalMusicView: View {
     /// The three tabs, kept until the songs, the sort or the filter change: a selection toggled or
     /// the playing row moving on re-runs the body, and must not sort and group the folder again.
     @State private var listings = ViewMemo<LocalMusicListing.Input, LocalMusicListing>()
-    @Environment(AppModel.self) private var model
-    @Environment(PlayerController.self) private var player
-    @Environment(AppRouter.self) private var router
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordAppModel) private var model
+    @Environment(\.bitChordPlayer) private var player
+    @Environment(\.bitChordAppRouter) private var router
+    @Environment(\.bitChordSettings) private var settings
     @Environment(\.dismiss) private var dismiss
 
     init(title: String, browseId: String, songs: [Song], collections: [DownloadedCollection] = [],
@@ -63,6 +64,8 @@ struct LocalMusicView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let listing = listings.value(for: LocalMusicListing.Input(songs: songs, collections: collections, sort: sort,
                                                                   query: state.query),
                                      LocalMusicListing.init(_:))
@@ -79,13 +82,13 @@ struct LocalMusicView: View {
             .padding(.bottom, 4)
             LocalTabRow(selection: state.tab) { tab in
                 if tab != state.tab { Haptics.shared.play(.select) }
-                withAnimation(.snappy(duration: 0.3)) { state.select(tab) }
+                withAnimation(BitChordAnimations.snappy(duration: 0.3)) { state.select(tab) }
             }
             content(listing)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
         }
-        .animation(.snappy(duration: 0.25), value: state.isSelecting)
+        .animation(BitChordAnimations.snappy(duration: 0.25), value: state.isSelecting)
         .background(Color(.systemBackground))
         #if DEBUG
         .task(id: songs.count) { applyDebugTargets(listing) }
@@ -98,7 +101,7 @@ struct LocalMusicView: View {
             if state.isSelecting || state.inDrillDown {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        withAnimation(.snappy(duration: 0.3)) { _ = state.back() }
+                        withAnimation(BitChordAnimations.snappy(duration: 0.3)) { _ = state.back() }
                     } label: {
                         Image(systemName: "chevron.backward")
                             .fontWeight(.semibold)
@@ -107,6 +110,8 @@ struct LocalMusicView: View {
                     .accessibilityIdentifier("downloads.back")
                 }
             }
+        }
+
         }
     }
 
@@ -155,7 +160,7 @@ struct LocalMusicView: View {
             Button {
                 Haptics.shared.play(.select)
                 let next: LibraryViewType = viewType == .grid ? .list : .grid
-                withAnimation(.snappy(duration: 0.3)) {
+                withAnimation(BitChordAnimations.snappy(duration: 0.3)) {
                     if state.isDownloads { settings.downloadedMusicViewType = next } else { settings.localMusicViewType = next }
                 }
             } label: {
@@ -396,7 +401,7 @@ struct LocalMusicView: View {
         ScrollView {
             VStack(spacing: 0) {
                 DrillDownHeader(drill: drill,
-                                onBack: { withAnimation(.snappy(duration: 0.3)) { state.leaveDrillDown() } },
+                                onBack: { withAnimation(BitChordAnimations.snappy(duration: 0.3)) { state.leaveDrillDown() } },
                                 onMore: { openMenu(drill.label, drill.songs) })
                 DrillDownActions(onShuffle: { shuffle(drill.songs) }, onPlay: { play(drill.songs, at: 0) })
                 if isGrid {
@@ -470,21 +475,21 @@ struct LocalMusicView: View {
     }
 
     private func hold(_ song: Song, fromDrillDown: Bool) {
-        let selected = withAnimation(.snappy(duration: 0.25)) { state.hold(song, fromDrillDown: fromDrillDown) }
+        let selected = withAnimation(BitChordAnimations.snappy(duration: 0.25)) { state.hold(song, fromDrillDown: fromDrillDown) }
         if !selected { router.present(.songActions(song)) }
     }
 
     private func tap(_ album: LocalAlbumGroup) {
-        withAnimation(.snappy(duration: 0.3)) { state.tap(album) }
+        withAnimation(BitChordAnimations.snappy(duration: 0.3)) { state.tap(album) }
     }
 
     private func hold(_ album: LocalAlbumGroup) {
-        let selected = withAnimation(.snappy(duration: 0.25)) { state.hold(album) }
+        let selected = withAnimation(BitChordAnimations.snappy(duration: 0.25)) { state.hold(album) }
         if !selected { openMenu(album.title, album.songs) }
     }
 
     private func open(_ artist: LocalArtistGroup) {
-        withAnimation(.snappy(duration: 0.3)) { state.open(artist) }
+        withAnimation(BitChordAnimations.snappy(duration: 0.3)) { state.open(artist) }
     }
 
     private func play(_ list: [Song], at index: Int) {
@@ -524,6 +529,8 @@ struct LocalTabRow: View {
     @Namespace private var indicator
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 0) {
             ForEach(LocalMusicState.Tab.allCases) { tab in
                 let selected = tab == selection
@@ -557,6 +564,8 @@ struct LocalTabRow: View {
         }
         .overlay(alignment: .bottom) {
             Rectangle().fill(Color(.separator)).frame(height: 0.5)
+        }
+
         }
     }
 
@@ -594,11 +603,15 @@ struct IndexedSong: Identifiable {
 /// The hairline between rows, inset to the text (ROW_DIVIDER_INSET).
 private struct LocalRowDivider: View {
     var body: some View {
+        WithPerceptionTracking {
+
         Rectangle()
             .fill(Color(.separator).opacity(0.5))
             .frame(height: 0.5)
             .padding(.leading, AppTheme.gutter + 52 + 14)
             .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -610,6 +623,8 @@ private struct DrillDownHeader: View {
     let onMore: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             HStack {
                 Button(action: onBack) {
@@ -664,6 +679,8 @@ private struct DrillDownHeader: View {
         .frame(maxWidth: .infinity)
         .padding(.top, 6)
         .padding(.bottom, 12)
+
+        }
     }
 
     /// "Artist · 12 tracks" for an artist (no cover), "12 tracks" for a release.
@@ -679,6 +696,8 @@ private struct DrillDownActions: View {
     let onPlay: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 10) {
             Button(action: onShuffle) {
                 Image(systemName: AppSymbol.shuffle)
@@ -707,5 +726,7 @@ private struct DrillDownActions: View {
         .padding(.horizontal, AppTheme.gutter)
         .padding(.vertical, 10)
         .padding(.bottom, 4)
+
+        }
     }
 }

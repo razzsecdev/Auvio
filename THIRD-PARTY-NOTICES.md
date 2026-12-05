@@ -62,6 +62,12 @@ Resolved versions are pinned in `BitChordKit/Package.resolved`.
 
 The LGPL-2.1 lets you replace these libraries with a modified version. The full source of this app is in this repository, so you can rebuild it against a modified AMSMB2 or libsmb2 by changing the package dependency in `BitChordKit/Package.swift`.
 
+### swift-perception
+
+- Project: [swift-perception](https://github.com/pointfreeco/swift-perception) 2.0.12 by Point-Free.
+- Licence: MIT; see [LICENSES/MIT-swift-perception.txt](LICENSES/MIT-swift-perception.txt).
+- Used in: the Swift model modules and tests, plus the iOS app and unit tests, to backport Swift Observation to iOS 16.
+
 ### ONNX Runtime
 
 - Project: [onnxruntime-swift-package-manager](https://github.com/microsoft/onnxruntime-swift-package-manager) 1.24.2 by Microsoft, which downloads the prebuilt ONNX Runtime C library (`pod-archive-onnxruntime-c-1.24.2.zip`).

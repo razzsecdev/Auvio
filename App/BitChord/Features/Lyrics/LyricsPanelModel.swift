@@ -1,6 +1,6 @@
 import Foundation
 import Lyrics
-import Observation
+import Perception
 import SwiftUI
 
 /// The panel's line-level state: which rows are being sung, which one the page is heading for,
@@ -8,7 +8,7 @@ import SwiftUI
 /// PlayerLyrics.kt). Updated from the frame clock, but only *published* when a value changes, so a
 /// frame costs a comparison and the SwiftUI list re-renders a few times per line, not per frame.
 @MainActor
-@Observable
+@Perceptible
 final class LyricsPanelModel {
     private(set) var lines: [LyricLine] = []
     /// Whether the source stamps its lines at all. Plain lyrics don't follow the song.

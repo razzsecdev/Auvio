@@ -2,6 +2,7 @@
 import BitChordCore
 import Lyrics
 import SwiftUI
+import Perception
 
 /// Canned lyrics and providers for the debug screens and the tests: a word-synced song with an
 /// intro, a duet voice, an answering vocal, a held note and an instrumental break, so every
@@ -100,6 +101,8 @@ struct LyricsDebugScreens: ViewModifier {
     private let screen = UserDefaults.standard.string(forKey: "lyricsDebugScreen")
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         if let screen {
             // An overlay, not a full-screen cover: the shell presents its own covers and sheets at
             // launch, and a `.constant(true)` cover loses that race and never shows.
@@ -108,6 +111,8 @@ struct LyricsDebugScreens: ViewModifier {
             }
         } else {
             content
+        }
+
         }
     }
 }
@@ -129,6 +134,8 @@ private struct LyricsDebugHost: View {
         || UserDefaults.standard.bool(forKey: "lyricsDebugPlaying")
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack {
             LinearGradient(colors: [Color(red: 0.16, green: 0.20, blue: 0.34), Color(red: 0.05, green: 0.06, blue: 0.10)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
@@ -157,6 +164,8 @@ private struct LyricsDebugHost: View {
                 clock.report(positionMs: position + Int(Date().timeIntervalSince(startedAt) * 1_000), isPlaying: true)
             }
         }
+
+        }
     }
 
     private var sheetBinding: Binding<Bool> {
@@ -168,7 +177,7 @@ private struct LyricsDebugHost: View {
         switch screen {
         case "provider":
             LyricsProviderSheet()
-                .environment(session)
+                .environment(\.bitChordLyricsSession, session)
                 .presentationDetents([.medium, .large])
         case "offset":
             LyricsOffsetSheet().presentationDetents([.medium])

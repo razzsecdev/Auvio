@@ -1,6 +1,7 @@
 import BitChordCore
 import ListenTogether
 import SwiftUI
+import Perception
 
 // Ports ui/screens/ListenTogetherSheets.kt: the landing (this device's face lit from behind, Create
 // and Join), the create sheet (name and size), the join sheet (six cells), the confirm sheet (who
@@ -20,6 +21,8 @@ struct GlowingAvatar: View {
     @State private var bright = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack {
             Circle()
                 .fill(RadialGradient(
@@ -42,6 +45,8 @@ struct GlowingAvatar: View {
             withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) { spread = true }
             withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { bright = true }
         }
+
+        }
     }
 }
 
@@ -54,6 +59,8 @@ struct PartyFace: View {
     var background: Color = Color(.secondarySystemFill)
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack {
             Circle().fill(background)
             if let url {
@@ -70,6 +77,8 @@ struct PartyFace: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
+
+        }
     }
 }
 
@@ -82,6 +91,8 @@ struct PartyLanding: View {
     let onJoin: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             GlowingAvatar(url: avatarUrl)
             Text(L10n.listenTogetherLandingTitle)
@@ -110,6 +121,8 @@ struct PartyLanding: View {
         }
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity)
+
+        }
     }
 }
 
@@ -122,11 +135,15 @@ struct PartyPrimaryButton: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             PartyPrimaryLabel(title: title, systemImage: systemImage, enabled: enabled)
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
+
+        }
     }
 }
 
@@ -136,6 +153,8 @@ struct PartyPrimaryLabel: View {
     var enabled = true
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 8) {
             if let systemImage { Image(systemName: systemImage) }
             Text(title)
@@ -145,6 +164,8 @@ struct PartyPrimaryLabel: View {
         .frame(maxWidth: .infinity, minHeight: 52)
         .background(Color.accentColor.opacity(enabled ? 1 : 0.35), in: Capsule())
         .contentShape(Capsule())
+
+        }
     }
 }
 
@@ -156,6 +177,8 @@ private struct SheetHeader: View {
     var subtitle: String?
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 6) {
             Text(title)
                 .font(.title3.weight(.bold))
@@ -168,6 +191,8 @@ private struct SheetHeader: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
+
+        }
     }
 }
 
@@ -176,6 +201,8 @@ private struct SheetError: View {
     let message: String?
 
     var body: some View {
+        WithPerceptionTracking {
+
         if let message, !message.isEmpty {
             Text(message)
                 .font(.subheadline)
@@ -184,6 +211,8 @@ private struct SheetError: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 14)
                 .accessibilityIdentifier("party.sheetError")
+        }
+
         }
     }
 }
@@ -195,6 +224,8 @@ private struct NicknameRow: View {
     var enabled = true
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 14) {
             PartyFace(url: avatarUrl, name: nil, size: 40)
                 .accessibilityHidden(true)
@@ -207,6 +238,8 @@ private struct NicknameRow: View {
                 .background(Color(.tertiarySystemFill), in: Capsule())
                 .accessibilityIdentifier("party.nickname")
         }
+
+        }
     }
 }
 
@@ -218,6 +251,8 @@ struct PartySizeStepper: View {
     let onChange: (Int) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 0) {
             stepButton("minus", enabled: canDecrease) { onChange(value - 1) }
             Text("\(value)")
@@ -234,6 +269,8 @@ struct PartySizeStepper: View {
             case .decrement: if canDecrease { onChange(value - 1) }
             @unknown default: break
             }
+        }
+
         }
     }
 
@@ -254,9 +291,11 @@ struct PartySizeStepper: View {
 
 /// Name and size, asked once before a party exists (both can be changed afterwards).
 struct CreatePartySheet: View {
-    @Bindable var model: ListenTogetherModel
+    @Perception.Bindable var model: ListenTogetherModel
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             SheetHeader(title: L10n.listenTogetherCreate, subtitle: L10n.listenTogetherCreateSheetSubtitle)
             NicknameRow(avatarUrl: model.myAvatarUrl,
@@ -288,6 +327,8 @@ struct CreatePartySheet: View {
         .padding(.horizontal, 24)
         .padding(.top, 28)
         .padding(.bottom, 12)
+
+        }
     }
 }
 
@@ -295,9 +336,11 @@ struct CreatePartySheet: View {
 
 /// Six characters, and the button that looks them up (a party to consider, not yet joined).
 struct JoinPartySheet: View {
-    @Bindable var model: ListenTogetherModel
+    @Perception.Bindable var model: ListenTogetherModel
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             SheetHeader(title: L10n.listenTogetherJoin, subtitle: L10n.listenTogetherCodeHint)
             PartyCodeField(code: model.codeInput, enabled: model.canStart && !model.busy,
@@ -316,6 +359,8 @@ struct JoinPartySheet: View {
         .padding(.horizontal, 24)
         .padding(.top, 28)
         .padding(.bottom, 16)
+
+        }
     }
 }
 
@@ -331,6 +376,8 @@ struct PartyCodeField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         let characters = Array(code)
         ZStack {
             HStack(spacing: 8) {
@@ -362,6 +409,8 @@ struct PartyCodeField: View {
         }
         .frame(height: 52)
         .onAppear { if enabled { focused = true } }
+
+        }
     }
 }
 
@@ -373,6 +422,8 @@ private struct CodeCell: View {
     @State private var caretVisible = true
 
     var body: some View {
+        WithPerceptionTracking {
+
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         ZStack {
             shape.fill(Color(.tertiarySystemFill))
@@ -394,6 +445,8 @@ private struct CodeCell: View {
         .frame(maxWidth: .infinity)
         .frame(height: 52)
         .animation(.easeInOut(duration: 0.15), value: active)
+
+        }
     }
 }
 
@@ -408,6 +461,8 @@ struct MemberAvatarStack: View {
     var shown = 3
 
     var body: some View {
+        WithPerceptionTracking {
+
         let faces = Array(members.prefix(shown))
         let extra = max(total - faces.count, 0)
         HStack(spacing: -12) {
@@ -425,17 +480,21 @@ struct MemberAvatarStack: View {
             }
         }
         .accessibilityHidden(true)
+
+        }
     }
 }
 
 /// The last step before a slot is committed: who is in there, and a way out that is not the back
 /// gesture.
 struct JoinConfirmSheet: View {
-    @Bindable var model: ListenTogetherModel
+    @Perception.Bindable var model: ListenTogetherModel
     let preview: PartyPreview
     let server: String?
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             MemberAvatarStack(members: preview.members, total: preview.memberCount)
             Text(preview.hostName.isEmpty ? L10n.listenTogetherJoinQuestionUnnamed : L10n.listenTogetherJoinQuestion(preview.hostName))
@@ -480,6 +539,8 @@ struct JoinConfirmSheet: View {
         .padding(.horizontal, 24)
         .padding(.top, 28)
         .padding(.bottom, 12)
+
+        }
     }
 
     private var joinTitle: String {
@@ -499,6 +560,8 @@ struct InviteSheet: View {
     let onCopyCode: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             SheetHeader(title: L10n.listenTogetherInviteTitle)
             ShareLink(item: shareMessage) {
@@ -532,6 +595,8 @@ struct InviteSheet: View {
         .padding(.horizontal, 24)
         .padding(.top, 28)
         .padding(.bottom, 16)
+
+        }
     }
 }
 
@@ -548,15 +613,19 @@ struct FittedSheet: ViewModifier {
     @State private var height: CGFloat = 320
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         ScrollView(.vertical) {
             content
                 .fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
         .scrollIndicators(.automatic)
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
+
+        }
     }
 }
 

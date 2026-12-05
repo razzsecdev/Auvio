@@ -6,6 +6,7 @@ import PlaybackPolicy
 import PlaybackQueue
 import SwiftUI
 import Theming
+import Perception
 
 /// The full player (ports ui/player/NowPlayingScreen.kt, PlayerControls.kt, PlayerDrawer.kt and
 /// LandscapePlayer.kt).
@@ -19,10 +20,10 @@ import Theming
 ///
 /// Swipe the artwork sideways to skip, down to close, up to open the queue.
 struct NowPlayingScreen: View {
-    @Environment(PlayerController.self) private var player
-    @Environment(AppRouter.self) private var router
-    @Environment(AppModel.self) private var app
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordPlayer) private var player
+    @Environment(\.bitChordAppRouter) private var router
+    @Environment(\.bitChordAppModel) private var app
+    @Environment(\.bitChordSettings) private var settings
 
     /// Handed the app's lyrics up front, so the first frame already shows what is loaded rather
     /// than a stand-in's loading state.
@@ -33,13 +34,15 @@ struct NowPlayingScreen: View {
     @State private var lyricsShare = LyricsShareController()
 
     var body: some View {
-        @Bindable var model = model
+        WithPerceptionTracking {
+
+        @Perception.Bindable var model = model
         GeometryReader { proxy in
             ZStack {
                 if let song = player.currentSong {
                     if NowPlayingLayout.isLandscape(proxy.size) {
                         LandscapePlayer(song: song, model: model, size: proxy.size)
-                            .safeAreaPadding(proxy.safeAreaInsets)
+                            .bitChordSafeAreaPadding(proxy.safeAreaInsets)
                     } else {
                         PortraitPlayer(song: song, model: model, size: proxy.size, insets: proxy.safeAreaInsets)
                     }
@@ -65,8 +68,8 @@ struct NowPlayingScreen: View {
         .sheet(item: $model.sheet) { sheet in
             sheetContent(sheet)
         }
-        .environment(model.lyrics)
-        .environment(lyricsShare)
+        .environment(\.bitChordLyricsSession, model.lyrics)
+        .environment(\.bitChordLyricsShare, lyricsShare)
         .onChange(of: router.sheet) { _, sheet in
             // A sheet the app asks for while the player is up (the song menu's "Add to playlist",
             // "Lyrics offset") would be presented under the player and never seen: it replaces the
@@ -172,6 +175,8 @@ struct NowPlayingScreen: View {
             scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
         }
         #endif
+
+        }
     }
 
     @ViewBuilder
@@ -184,12 +189,12 @@ struct NowPlayingScreen: View {
                 isPlaying: player.isPlaying
             )
             .presentationDetents([.medium, .large])
-            .presentationBackground(.ultraThinMaterial)
+            .bitChordPresentationBackground(.ultraThinMaterial)
             .preferredColorScheme(.dark)
         case .pipeline:
             AudioPipelineSheet(pipeline: AudioPipelineSheet.build(player: player, settings: settings), isPlaying: player.isPlaying)
                 .presentationDetents([.large])
-                .presentationBackground(.ultraThinMaterial)
+                .bitChordPresentationBackground(.ultraThinMaterial)
                 .preferredColorScheme(.dark)
         case .songActions:
             if let song = player.currentSong {
@@ -200,7 +205,7 @@ struct NowPlayingScreen: View {
             }
         case .lyricsProvider:
             LyricsProviderSheet()
-                .environment(model.lyrics)
+                .environment(\.bitChordLyricsSession, model.lyrics)
                 .presentationDetents([.medium, .large])
         case .lyricsShare:
             if let request = lyricsShare.request {
@@ -238,11 +243,11 @@ private struct PortraitPlayer: View {
     let size: CGSize
     let insets: EdgeInsets
 
-    @Environment(PlayerController.self) private var player
-    @Environment(AppRouter.self) private var router
-    @Environment(AppModel.self) private var app
-    @Environment(AppSettings.self) private var settings
-    @Environment(LyricsShareController.self) private var lyricsShare: LyricsShareController?
+    @Environment(\.bitChordPlayer) private var player
+    @Environment(\.bitChordAppRouter) private var router
+    @Environment(\.bitChordAppModel) private var app
+    @Environment(\.bitChordSettings) private var settings
+    @Environment(\.bitChordLyricsShare) private var lyricsShare: LyricsShareController?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var layoutDirection
     @Namespace private var namespace
@@ -261,6 +266,8 @@ private struct PortraitPlayer: View {
     private static let topStrip: CGFloat = 34
 
     var body: some View {
+        WithPerceptionTracking {
+
         let main = model.panes.pane == .main
         let moving = router.nowPlaying.isMoving
         let hero = router.nowPlaying.isBanner(live: heroMode)
@@ -391,6 +398,8 @@ private struct PortraitPlayer: View {
         }
         .onChange(of: model.canvas.rendered, initial: true) { _, rendered in
             model.hero.settle(artworkLoaded: model.artwork.loaded, canvasRendered: rendered)
+        }
+
         }
     }
 
@@ -752,8 +761,12 @@ private struct PlayerDeckReveal: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         let layout = PlayerDeckRevealLayout(reveal: reveal)
         return layout { content }
+
+        }
     }
 }
 

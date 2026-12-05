@@ -1,6 +1,7 @@
 import BitChordCore
 import Integrations
 import SwiftUI
+import Perception
 
 // Ports the frosted alert shell of ui/components/AccountAlerts.kt (AlertScaffold, AlertRule,
 // AlertAction, PillTextField, ChoiceRow) for the alerts the account screens open: the ListenBrainz
@@ -41,7 +42,7 @@ extension View {
                                      @ViewBuilder content: @escaping (AccountAlert) -> Content) -> some View {
         fullScreenCover(item: alert) { which in
             content(which)
-                .presentationBackground(.clear)
+                .bitChordPresentationBackground(.clear)
         }
     }
 }
@@ -61,11 +62,13 @@ struct FrostedAlertCard<Content: View>: View {
     let onDismiss: () -> Void
     @ViewBuilder var content: () -> Content
 
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordSettings) private var settings
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack {
             Color.black.opacity(shown ? 0.28 : 0)
                 .ignoresSafeArea()
@@ -91,6 +94,8 @@ struct FrostedAlertCard<Content: View>: View {
             withAnimation(.easeOut(duration: 0.2)) { shown = true }
         }
         .accessibilityAction(.escape) { if dismissible { onDismiss() } }
+
+        }
     }
 }
 
@@ -101,6 +106,8 @@ struct AlertHeader: View {
     var isError = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 4) {
             Text(title)
                 .font(.headline)
@@ -114,16 +121,22 @@ struct AlertHeader: View {
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
+
+        }
     }
 }
 
 /// The hairline between the card's sections.
 struct AlertRule: View {
     var body: some View {
+        WithPerceptionTracking {
+
         Rectangle()
             .fill(Color(.separator))
             .frame(height: 1 / UIScreen.main.scale)
             .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -137,6 +150,8 @@ struct AlertAction: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             Text(label)
                 .font(emphasised ? .body.weight(.semibold) : .body)
@@ -146,6 +161,8 @@ struct AlertAction: View {
         }
         .buttonStyle(AlertActionStyle(destructive: destructive))
         .disabled(!enabled)
+
+        }
     }
 }
 
@@ -172,6 +189,8 @@ struct AlertTextField: View {
     var onSubmit: () -> Void = {}
 
     var body: some View {
+        WithPerceptionTracking {
+
         Group {
             if isSecure {
                 SecureField(placeholder, text: $text)
@@ -189,6 +208,8 @@ struct AlertTextField: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
         .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+        }
     }
 }
 
@@ -201,6 +222,8 @@ struct AlertChoiceRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 1) {
@@ -231,6 +254,8 @@ struct AlertChoiceRow: View {
         }
         .buttonStyle(AlertActionStyle(destructive: false))
         .accessibilityAddTraits(checked ? .isSelected : [])
+
+        }
     }
 }
 
@@ -239,9 +264,13 @@ struct AlertBody<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0, content: content)
             .padding(.horizontal, 16)
             .padding(.vertical, 19)
+
+        }
     }
 }
 
@@ -250,10 +279,12 @@ struct AlertBody<Content: View>: View {
 /// ListenBrainz token entry (Android `ListenBrainzTokenAlert`): Save stores the trimmed token.
 struct ListenBrainzTokenAlert: View {
     let onDismiss: () -> Void
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordSettings) private var settings
     @State private var token = ""
 
     var body: some View {
+        WithPerceptionTracking {
+
         FrostedAlertCard(onDismiss: onDismiss) {
             AlertBody {
                 AlertHeader(title: L10n.listenbrainzToken, message: L10n.listenbrainzTokenDescription)
@@ -266,6 +297,8 @@ struct ListenBrainzTokenAlert: View {
             AlertAction(label: L10n.cancel, action: onDismiss)
         }
         .onAppear { token = settings.listenBrainzToken }
+
+        }
     }
 
     private func save() {
@@ -282,7 +315,7 @@ struct LastfmLoginAlert: View {
     /// Exchanges the credentials for a session; injectable so tests don't reach Last.fm.
     var signIn: (String, String) async throws -> LastFMSessionInfo
 
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordSettings) private var settings
     @State private var username = ""
     @State private var password = ""
     @State private var error: String?
@@ -292,6 +325,8 @@ struct LastfmLoginAlert: View {
     private enum Field { case username, password }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let canSubmit = !loading && !username.isBlankText && !password.isBlankText
         FrostedAlertCard(dismissible: !loading, onDismiss: onDismiss) {
             AlertBody {
@@ -309,6 +344,8 @@ struct LastfmLoginAlert: View {
             AlertAction(label: loading ? L10n.signingIn : L10n.signIn, emphasised: true, enabled: canSubmit, action: submit)
             AlertRule()
             AlertAction(label: L10n.cancel, enabled: !loading, action: onDismiss)
+        }
+
         }
     }
 
@@ -338,12 +375,14 @@ struct DiscordTokenAlert: View {
     let onDismiss: () -> Void
     var fetchUser: (String) async -> DiscordUserInfo?
 
-    @Environment(AppSettings.self) private var settings
+    @Environment(\.bitChordSettings) private var settings
     @State private var token = ""
     @State private var error: String?
     @State private var checking = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         let canSave = !checking && !token.isBlankText
         FrostedAlertCard(dismissible: !checking, onDismiss: onDismiss) {
             AlertBody {
@@ -357,6 +396,8 @@ struct DiscordTokenAlert: View {
             AlertAction(label: checking ? L10n.checking : L10n.save, emphasised: true, enabled: canSave, action: save)
             AlertRule()
             AlertAction(label: L10n.cancel, enabled: !checking, action: onDismiss)
+        }
+
         }
     }
 
@@ -404,6 +445,8 @@ struct TextValueAlert: View {
     @State private var value = ""
 
     var body: some View {
+        WithPerceptionTracking {
+
         FrostedAlertCard(onDismiss: onDismiss) {
             AlertBody {
                 AlertHeader(title: title, message: message)
@@ -416,6 +459,8 @@ struct TextValueAlert: View {
             AlertAction(label: L10n.cancel, action: onDismiss)
         }
         .onAppear { value = initial }
+
+        }
     }
 
     private func save() {
@@ -436,6 +481,8 @@ struct ChoiceAlert<Option: Hashable>: View {
     let onDismiss: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         FrostedAlertCard(onDismiss: onDismiss) {
             AlertBody {
                 AlertHeader(title: title, message: message)
@@ -450,6 +497,8 @@ struct ChoiceAlert<Option: Hashable>: View {
             }
             AlertRule()
             AlertAction(label: L10n.cancel, action: onDismiss)
+        }
+
         }
     }
 }

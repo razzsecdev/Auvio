@@ -1,6 +1,7 @@
 import BitChordCore
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// Offline backup: every song already whole on this device. Tapping a row plays it with the rest
 /// of the list behind it; all of it plays with no connection.
@@ -9,13 +10,15 @@ import SwiftUI
 /// holds whole right now. Most recent first when the page opens; after that rows keep their place
 /// for the visit (``OfflineBackup/ordered(_:places:)``), or playing from it would reshuffle it.
 struct OfflineBackupScreen: View {
-    @Environment(AppModel.self) private var model
-    @Environment(PlayerController.self) private var player
+    @Environment(\.bitChordAppModel) private var model
+    @Environment(\.bitChordPlayer) private var player
     @State private var songs: [Song]?
     /// Where each row sits for this visit.
     @State private var places = OfflineBackup.Places()
 
     var body: some View {
+        WithPerceptionTracking {
+
         ScrollView {
             LazyVStack(spacing: 0) {
                 if let songs {
@@ -47,5 +50,7 @@ struct OfflineBackupScreen: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.offlineBackup")
+
+        }
     }
 }

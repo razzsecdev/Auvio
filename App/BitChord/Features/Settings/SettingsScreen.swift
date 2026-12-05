@@ -5,6 +5,7 @@ import Sources
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
+import Perception
 
 // Ports ui/screens/SettingsSheet.kt (SettingsScreen) and the callbacks MainActivity.kt hands it:
 // Account & integrations → account screen, Listen Together, Source → Sources, Equalizer, Replay,
@@ -17,10 +18,10 @@ import UniformTypeIdentifiers
 /// Grouped settings with search. Opened from the account avatar (signed out) or the account
 /// selector's "Open settings" (`AppRoute.settings`).
 struct SettingsScreen: View {
-    @Environment(AppModel.self) private var app
-    @Environment(AppSettings.self) private var settings
-    @Environment(AppRouter.self) private var router
-    @Environment(PlayerController.self) private var player
+    @Environment(\.bitChordAppModel) private var app
+    @Environment(\.bitChordSettings) private var settings
+    @Environment(\.bitChordAppRouter) private var router
+    @Environment(\.bitChordPlayer) private var player
 
     @State private var query = ""
     @State private var metered: Bool?
@@ -42,6 +43,8 @@ struct SettingsScreen: View {
     @State private var showImporter = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         let search = SettingsSearch(query)
         let groups = SettingsCatalog.groups(visibility: visibility, search: search)
         ScrollViewReader { proxy in
@@ -131,6 +134,8 @@ struct SettingsScreen: View {
             guard case .success(let url) = result else { return }
             importStatus = SettingsBackup.importStatus(Result { try backup.restore(from: Self.read(url)) })
         }
+
+        }
     }
 
     // MARK: - State
@@ -157,7 +162,7 @@ struct SettingsScreen: View {
 
     @ViewBuilder
     private func rowView(_ id: SettingsRowID) -> some View {
-        @Bindable var settings = settings
+        @Perception.Bindable var settings = settings
         switch id {
         case .account:
             let account = app.accounts.account
@@ -258,7 +263,7 @@ struct SettingsScreen: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .sensoryFeedback(.selection, trigger: settings.themeMode)
+                .bitChordSensoryFeedback(.selection, trigger: settings.themeMode)
             }
             .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 14, trailing: 16))
         case .reduceAnimation:
@@ -555,12 +560,16 @@ extension AutomixPerformanceMode {
 /// last group (not localized on Android either: names and links).
 private struct SettingsColophon: View {
     var body: some View {
+        WithPerceptionTracking {
+
         Text(Self.text)
             .font(.caption2)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .tint(Color.accentColor)
+
+        }
     }
 
     private static var text: AttributedString {

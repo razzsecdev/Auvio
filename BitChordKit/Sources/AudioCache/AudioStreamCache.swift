@@ -1,6 +1,6 @@
 @preconcurrency import AVFoundation
 import Foundation
-import Observation
+import Perception
 import BitChordCore
 
 // Ports playback/AudioCache.kt (the object the rest of the app talks to).

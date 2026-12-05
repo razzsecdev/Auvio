@@ -2,6 +2,7 @@ import BitChordCore
 import PlaybackQueue
 import Replay
 import SwiftUI
+import Perception
 
 // Ports ui/replay/ReplayScreen.kt and the part of MainActivity.kt that mounts it: the page washed
 // in the top song's colours under a transparent top bar titled "Replay" once scrolled; the period
@@ -16,10 +17,14 @@ struct ReplayScreen: View {
     /// the top.
     var landingPage: ReplayStoryPage = .intro
 
-    @Environment(AppModel.self) private var app
+    @Environment(\.bitChordAppModel) private var app
 
     var body: some View {
+        WithPerceptionTracking {
+
         ReplayPage(source: source, landingPage: landingPage, genresAvailable: ReplayText.genresAvailable(settings: app.settings))
+
+        }
     }
 
     private var source: ReplayDataSource {
@@ -47,9 +52,9 @@ struct ReplayPage: View {
     let landingPage: ReplayStoryPage
     let genresAvailable: Bool
 
-    @Environment(AppModel.self) private var app
-    @Environment(PlayerController.self) private var player
-    @Environment(AppRouter.self) private var router
+    @Environment(\.bitChordAppModel) private var app
+    @Environment(\.bitChordPlayer) private var player
+    @Environment(\.bitChordAppRouter) private var router
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var model: ReplayPageModel
@@ -68,6 +73,8 @@ struct ReplayPage: View {
     private var periodLabel: String { ReplayText.label(model.period) }
 
     var body: some View {
+        WithPerceptionTracking {
+
         ScrollViewReader { reader in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -103,6 +110,8 @@ struct ReplayPage: View {
                 ReplayShareSheet(summary: summary, periodLabel: periodLabel, holder: holder,
                                  memberSince: model.memberSince, page: request.page)
             }
+        }
+
         }
     }
 
@@ -173,7 +182,7 @@ struct ReplayPage: View {
             .padding(.horizontal, ReplayMetrics.gutter)
             .padding(.vertical, 8)
         }
-        .scrollClipDisabled()
+        .bitChordScrollClipDisabled()
         .accessibilityIdentifier("replay.cards")
 
         ReplayActionRow(symbol: AppSymbol.play, title: L10n.playYourReplay, ink: ink) {
@@ -292,6 +301,8 @@ struct ReplayPeriodPicker: View {
     let onSelect: (ReplayPeriod) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 2) {
             ForEach(ReplayPeriod.allCases, id: \.self) { period in
                 let active = period == selected
@@ -313,6 +324,8 @@ struct ReplayPeriodPicker: View {
         .padding(3)
         .background(ink.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .animation(.easeInOut(duration: 0.16), value: selected)
+
+        }
     }
 }
 
@@ -324,6 +337,8 @@ struct ReplayActionRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: symbol)
@@ -346,6 +361,8 @@ struct ReplayActionRow: View {
         .buttonStyle(.plain)
         .padding(.horizontal, ReplayMetrics.gutter)
         .padding(.vertical, 18)
+
+        }
     }
 }
 
@@ -357,6 +374,8 @@ struct ReplayChartRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 0) {
                 ReplayRankBadge(rank: row.rank, quiet: ink.opacity(0.45))
@@ -388,6 +407,8 @@ struct ReplayChartRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(row.rank). \(row.title)")
         .accessibilityIdentifier("replay.row")
+
+        }
     }
 
     @ViewBuilder
@@ -406,6 +427,8 @@ private struct ReplayHabits: View {
     let ink: Color
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             Text(L10n.listeningShape)
                 .font(.title.weight(.heavy))
@@ -427,6 +450,8 @@ private struct ReplayHabits: View {
         }
         .padding(.horizontal, ReplayMetrics.gutter)
         .accessibilityIdentifier("replay.habits")
+
+        }
     }
 
     private func tile(_ label: String, _ value: Int) -> some View {
@@ -458,6 +483,8 @@ private struct ReplayEmptyState: View {
     let ink: Color
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             Image(systemName: AppSymbol.clock)
                 .font(.system(size: 44))
@@ -477,5 +504,7 @@ private struct ReplayEmptyState: View {
         .padding(.vertical, 48)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("replay.empty")
+
+        }
     }
 }

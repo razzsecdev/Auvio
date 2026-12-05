@@ -2,6 +2,7 @@ import BitChordCore
 import Lyrics
 import SwiftUI
 import XCTest
+import Perception
 @testable import BitChord
 
 /// The one-line lyric over the scrubber (CurrentLyricLine): one line cut with "…", the words'
@@ -99,7 +100,7 @@ final class LyricStripTests: XCTestCase {
 }
 
 @MainActor
-@Observable
+@Perceptible
 private final class StripHarnessState {
     var index = 0
 }
