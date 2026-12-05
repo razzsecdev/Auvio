@@ -128,7 +128,7 @@ struct AlbumPlaylistScreen: View {
             }
             .ignoresSafeArea(edges: .top)
             .scrollDismissesKeyboard(.interactively)
-            .onChange(of: searching) { _, isSearching in
+            .bitChordOnChange(of: searching) { _, isSearching in
                 // Opening the search carries the page up to it, so the field lands under the bar
                 // with the tracks beneath it.
                 guard isSearching else { return }
