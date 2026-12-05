@@ -60,7 +60,11 @@ enum PlayIntentRunner {
             break
         // Nothing matched: the app has opened its search on the words, which needs the screen.
         case .showedSearch:
-            throw PlayMusicIntent().needsToContinueInForegroundError()
+            if #available(iOS 16.4, *) {
+                throw PlayMusicIntent().needsToContinueInForegroundError()
+            } else {
+                throw NothingPlayedError()
+            }
         // Without an error Siri and Shortcuts would report a run that played nothing as done.
         case .nothingToPlay, .unavailable:
             throw NothingPlayedError()
