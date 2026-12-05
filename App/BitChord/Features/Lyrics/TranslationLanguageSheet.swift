@@ -137,7 +137,7 @@ struct TranslationLanguageSheet: View {
         }
         .presentationDetents([.large])
         .bitChordPresentationBackground(.regularMaterial)
-        .onChange(of: LanguageBundle.locale.identifier) { _, _ in
+        .bitChordOnChange(of: LanguageBundle.locale.identifier) { _, _ in
             choices = TranslationLanguageChoices(locale: LanguageBundle.locale)
         }
         // A container: without this the identifier lands on every child and hides theirs.
