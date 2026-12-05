@@ -71,12 +71,45 @@ enum BitChordAnimations {
 }
 extension View {
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    func onChange<Value: Equatable>(of value: Value, _ action: @escaping (Value, Value) -> Void) -> some View {
+    func bitChordOnChange<Value: Equatable>(of value: Value, _ action: @escaping (Value) -> Void) -> some View {
+        modifier(IOS16Change(value: value, initial: false) { _, newValue in action(newValue) })
+    }
+    @available(iOS, introduced: 16.0, obsoleted: 17.0)
+    @ViewBuilder func bitChordListSectionSpacing(_ spacing: CGFloat) -> some View {
+        if #available(iOS 17.0, *) { self.listSectionSpacing(spacing) } else { self }
+    }
+    @available(iOS, introduced: 16.0, obsoleted: 17.0)
+    @ViewBuilder func bitChordNavigationDestination<Item: Hashable, Destination: View>(
+        item: Binding<Item?>,
+        @ViewBuilder destination: @escaping (Item) -> Destination
+    ) -> some View {
+        if #available(iOS 17.0, *) {
+            self.navigationDestination(item: item, destination: destination)
+        } else {
+            self.navigationDestination(isPresented: Binding(
+                get: { item.wrappedValue != nil },
+                set: { if !$0 { item.wrappedValue = nil } }
+            )) {
+                if let value = item.wrappedValue { destination(value) }
+            }
+        }
+    }
+    @available(iOS, introduced: 16.0, obsoleted: 17.0)
+    @ViewBuilder func bitChordAnimation<Transformed: View>(
+        _ animation: Animation?,
+        @ViewBuilder body: (Self) -> Transformed
+    ) -> some View {
+        if #available(iOS 17.0, *) { self.animation(animation, body: body) }
+        else { body(self).animation(animation) }
+    }
+
+    @available(iOS, introduced: 16.0, obsoleted: 17.0)
+    func bitChordOnChange<Value: Equatable>(of value: Value, _ action: @escaping (Value, Value) -> Void) -> some View {
         modifier(IOS16Change(value: value, initial: false, action: action))
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    func onChange<Value: Equatable>(of value: Value, initial: Bool, _ action: @escaping (Value, Value) -> Void) -> some View {
-        modifier(IOS16Change(value: value, initial: initial, action))
+    func bitChordOnChange<Value: Equatable>(of value: Value, initial: Bool, _ action: @escaping (Value, Value) -> Void) -> some View {
+        modifier(IOS16Change(value: value, initial: initial, action: action))
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
     func onChange<Value: Equatable>(of value: Value, initial: Bool, _ action: @escaping () -> Void) -> some View {
@@ -96,7 +129,7 @@ extension View {
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
     @ViewBuilder func bitChordPresentationBackground<Background: View>(@ViewBuilder _ background: () -> Background) -> some View {
-        if #available(iOS 16.4, *) { self.presentationBackground { background() } } else { background(background()) }
+        if #available(iOS 16.4, *) { self.presentationBackground(alignment: .center) { background() } } else { self.background(content: background) }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
     @ViewBuilder func bitChordPresentationCornerRadius(_ radius: CGFloat?) -> some View {
@@ -124,8 +157,13 @@ extension View {
         if #available(iOS 17.0, *) { self.scrollTargetLayout(isEnabled: isEnabled) } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func scrollTargetBehavior(_ behavior: BitChordScrollTargetBehavior) -> some View {
-        if #available(iOS 17.0, *) { self.scrollTargetBehavior(behavior == .viewAligned ? SwiftUI.ScrollTargetBehavior.viewAligned : SwiftUI.ScrollTargetBehavior.paging) } else { self }
+    @ViewBuilder func bitChordScrollTargetBehavior(_ behavior: BitChordScrollTargetBehavior) -> some View {
+        if #available(iOS 17.0, *) {
+            switch behavior {
+            case .viewAligned: self.scrollTargetBehavior(.viewAligned)
+            case .paging: self.scrollTargetBehavior(.paging)
+            }
+        } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
     @ViewBuilder func bitChordScrollClipDisabled(_ disabled: Bool = true) -> some View {
