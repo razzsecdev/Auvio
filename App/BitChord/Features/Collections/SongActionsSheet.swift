@@ -58,7 +58,7 @@ struct SongActionsSheet: View {
                 .padding(.bottom, 24)
             }
             .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
-            .presentationBackground { TintedSheetBackground(artwork: song.thumbnailUrl, palette: palette) }
+            .bitChordPresentationBackground { TintedSheetBackground(artwork: song.thumbnailUrl, palette: palette) }
             .presentationDragIndicator(.visible)
             .tint(palette.accentColor)
         }
