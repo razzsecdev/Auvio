@@ -107,15 +107,7 @@ struct EmptyStateView: View {
     var body: some View {
         WithPerceptionTracking {
 
-        ContentUnavailableView {
-            Label(title, systemImage: symbol)
-        } description: {
-            if let message { Text(message) }
-        } actions: {
-            if let actionTitle, let action {
-                Button(actionTitle, action: action).buttonStyle(.bordered)
-            }
-        }
+        UnavailableStateContent(symbol: symbol, title: title, message: message, actionTitle: actionTitle, action: action)
 
         }
     }
@@ -129,14 +121,8 @@ struct ErrorStateView: View {
     var body: some View {
         WithPerceptionTracking {
 
-        ContentUnavailableView {
-            Label(L10n.somethingWentWrong, systemImage: AppSymbol.error)
-        } description: {
-            if let message, !message.isEmpty { Text(message) }
-        } actions: {
-            Button(L10n.retry, action: retry).buttonStyle(.bordered)
-        }
-        .accessibilityIdentifier("errorState")
+        UnavailableStateContent(symbol: AppSymbol.error, title: L10n.somethingWentWrong, message: message, actionTitle: L10n.retry, action: retry)
+            .accessibilityIdentifier("errorState")
 
         }
     }
@@ -171,14 +157,38 @@ struct FeaturePlaceholder: View {
     var body: some View {
         WithPerceptionTracking {
 
-        ContentUnavailableView {
-            Label(title, systemImage: symbol)
-        } description: {
-            if let detail { Text(detail) }
-        }
-        .navigationTitle(title)
-        .accessibilityIdentifier("placeholder.\(title)")
+        UnavailableStateContent(symbol: symbol, title: title, message: detail)
+            .navigationTitle(title)
+            .accessibilityIdentifier("placeholder.\(title)")
 
         }
+    }
+}
+
+/// iOS 16 rendering of the empty state introduced as ContentUnavailableView in iOS 17.
+private struct UnavailableStateContent: View {
+    let symbol: String
+    let title: String
+    var message: String?
+    var actionTitle: String?
+    var action: (() -> Void)?
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Label(title, systemImage: symbol)
+                .font(.title3.weight(.semibold))
+                .multilineTextAlignment(.center)
+            if let message, !message.isEmpty {
+                Text(message)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            if let actionTitle, let action {
+                Button(actionTitle, action: action).buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding()
     }
 }
