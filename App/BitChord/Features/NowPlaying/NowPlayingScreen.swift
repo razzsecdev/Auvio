@@ -70,7 +70,7 @@ struct NowPlayingScreen: View {
         }
         .environment(\.bitChordLyricsSession, model.lyrics)
         .environment(\.bitChordLyricsShare, lyricsShare)
-        .onChange(of: router.sheet) { _, sheet in
+        .bitChordOnChange(of: router.sheet) { _, sheet in
             // A sheet the app asks for while the player is up (the song menu's "Add to playlist",
             // "Lyrics offset") would be presented under the player and never seen: it replaces the
             // player's own sheet instead, as it replaces the song menu everywhere else.
@@ -78,7 +78,7 @@ struct NowPlayingScreen: View {
             router.sheet = nil
             model.sheet = .app(sheet)
         }
-        .onChange(of: lyricsShare.request?.id) {
+        .bitChordOnChange(of: lyricsShare.request?.id) {
             // Share hands the passage over the moment it is confirmed: the sheet is drawn over the
             // panel, so backing out of it leaves the lyrics underneath exactly where they were.
             if lyricsShare.request != nil { model.sheet = .lyricsShare }
@@ -89,7 +89,7 @@ struct NowPlayingScreen: View {
         }
         // The lyrics were looked up when the track started (``CurrentTrackLyrics``, the app's);
         // the player only reads them, so reopening it finds them loaded.
-        .onChange(of: ObjectIdentifier(app.currentLyrics), initial: true) {
+        .bitChordOnChange(of: ObjectIdentifier(app.currentLyrics), initial: true) {
             model.attachLyrics(app.currentLyrics)
         }
         .task(id: PlayerArtworkLoader.url(for: player.currentSong)) {
@@ -128,15 +128,15 @@ struct NowPlayingScreen: View {
                 try? await Task.sleep(for: .seconds(2))
             }
         }
-        .onChange(of: player.currentSong?.id) {
+        .bitChordOnChange(of: player.currentSong?.id) {
             model.trackDidChange()
         }
         // Initial too: opened mid-track, the stream already playing is what an upgrade is judged
         // against.
-        .onChange(of: player.currentStream, initial: true) { _, stream in
+        .bitChordOnChange(of: player.currentStream, initial: true) { _, stream in
             model.streamDidChange(stream, entry: player.currentSong?.queueEntryId)
         }
-        .onChange(of: model.panes.lyricsOpen, initial: true) { _, open in
+        .bitChordOnChange(of: model.panes.lyricsOpen, initial: true) { _, open in
             // Lyrics are read continuously: hold off the screen timeout while they're up.
             UIApplication.shared.isIdleTimerDisabled = open
             // A pick belongs to the panel and its bar: leaving the lyrics takes both away, and the
@@ -357,16 +357,16 @@ private struct PortraitPlayer: View {
             DockEdgeShade()
                 .zIndex(0.5)
         }
-        .coordinateSpace(.named(Self.space))
+        .coordinateSpace(name: Self.space)
         // The one real artwork, drawn over the faded player and placed by the dock.
         .overlayPreferenceValue(ArtworkSlotKey.self) { slots in
             artworkOverlay(slots, main: main, hero: hero)
         }
-        .onChange(of: heroMode, initial: true) { _, now in
+        .bitChordOnChange(of: heroMode, initial: true) { _, now in
             router.nowPlaying.reportBanner(now)
         }
         // A trip starting locks in the layout on screen at that moment.
-        .onChange(of: router.nowPlaying.isMoving) { _, moving in
+        .bitChordOnChange(of: router.nowPlaying.isMoving) { _, moving in
             if moving { router.nowPlaying.reportBanner(heroMode) }
         }
         .task(id: deckShown) {
@@ -384,19 +384,19 @@ private struct PortraitPlayer: View {
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
             if UIAccessibility.isVoiceOverRunning { model.setLyricsControls(open: true) }
         }
-        .onChange(of: artworkDragging) { _, now in
+        .bitChordOnChange(of: artworkDragging) { _, now in
             if !now { cancelArtworkDrag() }
         }
-        .onChange(of: dismissDragging) { _, now in
+        .bitChordOnChange(of: dismissDragging) { _, now in
             if !now { router.nowPlaying.abandonHold(settlingOpen: true) }
         }
         // The banner settles — and stays settled — once the cover has loaded or the clip has
         // painted a frame (NowPlayingScreen.kt's `LaunchedEffect(art.loaded, canvasRendered)`).
         // Fed from both so a clip that drops out does not fold the banner back into the sleeve.
-        .onChange(of: model.artwork.loaded, initial: true) { _, loaded in
+        .bitChordOnChange(of: model.artwork.loaded, initial: true) { _, loaded in
             model.hero.settle(artworkLoaded: loaded, canvasRendered: model.canvas.rendered)
         }
-        .onChange(of: model.canvas.rendered, initial: true) { _, rendered in
+        .bitChordOnChange(of: model.canvas.rendered, initial: true) { _, rendered in
             model.hero.settle(artworkLoaded: model.artwork.loaded, canvasRendered: rendered)
         }
 
