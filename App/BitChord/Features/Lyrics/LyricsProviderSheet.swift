@@ -95,7 +95,7 @@ struct LyricsProviderSheet: View {
         .environment(\.colorScheme, .dark)
         .presentationDragIndicator(.visible)
         .presentationBackground { PlayerDrawerBackground() }
-        .onChange(of: session.source) { _, source in
+        .bitChordOnChange(of: session.source) { _, source in
             if let requested, source == requested { dismiss() }
         }
         // A container: without this the identifier lands on every child and hides theirs.
