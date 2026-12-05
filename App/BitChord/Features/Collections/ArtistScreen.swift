@@ -43,7 +43,7 @@ struct ArtistScreen: View {
             // Outside the scroll view, so the header's reading moves as the page scrolls.
             .coordinateSpace(name: "artist")
             .background(ArtworkWash(palette: palette))
-            .navigationDestination(item: $activeShelf) { shelf in
+            .bitChordNavigationDestination(item: $activeShelf) { shelf in
                 ArtistShelfGridPage(shelf: shelf, palette: palette, onOpen: open, onLongPress: longPress)
                     .navigationTitle(shelf.title)
             }
@@ -194,7 +194,7 @@ struct ArtistScreen: View {
                 .bitChordScrollTargetLayout()
                 .padding(.horizontal, CollectionsMetrics.gutter)
             }
-            .scrollTargetBehavior(BitChordScrollTargetBehavior.viewAligned)
+            .bitChordScrollTargetBehavior(BitChordScrollTargetBehavior.viewAligned)
             .accessibilityIdentifier("artist.topSongs")
         }
     }
