@@ -729,7 +729,7 @@ private struct Docked: ViewModifier {
                 .offset(placed.offset)
                 .position(x: rect.midX - origin.x, y: rect.midY - origin.y)
                 #if DEBUG
-                .onChange(of: rect, initial: true) { _, rect in
+                .bitChordOnChange(of: rect, initial: true) { _, rect in
                     dock.probeArt[shape.role] = rect
                     dock.probeOpen[shape.role] = window
                 }
@@ -742,7 +742,7 @@ private struct Docked: ViewModifier {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onChange(of: open, initial: true) { dock.layoutDidChange() }
+        .bitChordOnChange(of: open, initial: true) { dock.layoutDidChange() }
 
         }
     }
