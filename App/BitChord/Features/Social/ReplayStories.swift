@@ -146,9 +146,9 @@ struct ReplayStories: View {
         .preferredColorScheme(.dark)
         .environment(\.colorScheme, .dark)
         .task { await runClock() }
-        .onChange(of: share) { player.paused = share != nil }
-        .onChange(of: scenePhase, initial: true) { updateSuspension() }
-        .onChange(of: voiceOver, initial: true) { updateSuspension() }
+        .bitChordOnChange(of: share) { player.paused = share != nil }
+        .bitChordOnChange(of: scenePhase, initial: true) { updateSuspension() }
+        .bitChordOnChange(of: voiceOver, initial: true) { updateSuspension() }
         .sheet(item: $share) { request in
             ReplayShareSheet(summary: summary, periodLabel: periodLabel, holder: holder,
                              memberSince: memberSince, page: request.page)
