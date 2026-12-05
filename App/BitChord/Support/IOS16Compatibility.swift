@@ -99,8 +99,7 @@ extension View {
         _ animation: Animation?,
         @ViewBuilder body: (Self) -> Transformed
     ) -> some View {
-        if #available(iOS 17.0, *) { self.animation(animation, body: body) }
-        else { body(self).animation(animation) }
+        body(self).animation(animation)
     }
 
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
@@ -192,7 +191,7 @@ extension View {
     func bitChordSensoryFeedback<Value: Equatable>(_ feedback: BitChordFeedback, trigger: Value) -> some View {
         if #available(iOS 17.0, *) {
             switch feedback { case .selection: sensoryFeedback(.selection, trigger: trigger) }
-        } else { onChange(of: trigger) { _, _ in UISelectionFeedbackGenerator().selectionChanged() } }
+        } else { onChange(of: trigger) { _ in UISelectionFeedbackGenerator().selectionChanged() } }
     }
     @ViewBuilder
     func bitChordSymbolEffect(_ effect: BitChordSymbolEffect, isActive: Bool = true, repeating: Bool = false) -> some View {
