@@ -122,7 +122,7 @@ struct MiniPlayer: View {
             router.nowPlaying.open()
         }
         .gesture(drag)
-        .onChange(of: dragging) { _, now in
+        .bitChordOnChange(of: dragging) { _, now in
             guard !now, let cancelled = axis else { return }
             cancelDrag(cancelled)
         }
