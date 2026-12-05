@@ -25,7 +25,7 @@ final class QueueHistoryVerifyTests: XCTestCase {
         // The setting persists, so restore it off whatever happens: even an assertion on the
         // condition this drive exists to check must not leave it on for a rerun.
         addTeardownBlock {
-            openSettings(app)
+            self.openSettings(app)
             let row = app.switches.matching(NSPredicate(format: "label CONTAINS %@", "Show queue history")).firstMatch
             var swipes = 0
             while !row.exists && swipes < 14 {
