@@ -68,6 +68,12 @@ The LGPL-2.1 lets you replace these libraries with a modified version. The full 
 - Licence: MIT; see [LICENSES/MIT-swift-perception.txt](LICENSES/MIT-swift-perception.txt).
 - Used in: the Swift model modules and tests, plus the iOS app and unit tests, to backport Swift Observation to iOS 16.
 
+### swift-issue-reporting
+
+- Project: [swift-issue-reporting](https://github.com/pointfreeco/swift-issue-reporting) 2.1.2 by Point-Free.
+- Licence: MIT; see [LICENSES/MIT-swift-issue-reporting.txt](LICENSES/MIT-swift-issue-reporting.txt).
+- Used by swift-perception for iOS 16 runtime issue reporting.
+
 ### ONNX Runtime
 
 - Project: [onnxruntime-swift-package-manager](https://github.com/microsoft/onnxruntime-swift-package-manager) 1.24.2 by Microsoft. The SwiftPM manifest is fetched from the [tryAGI archival mirror](https://github.com/tryAGI/onnxruntime-swift-package-manager), which retains Microsoft's signed upstream source commit and points to byte-identical binary archives verified against Microsoft's original SHA-256 checksums.
