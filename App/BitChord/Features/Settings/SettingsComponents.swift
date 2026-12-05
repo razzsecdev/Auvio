@@ -479,7 +479,7 @@ extension View {
     /// (carried by the group headers) and its 52 pt minimum row height.
     func settingsGroupList() -> some View {
         listStyle(.insetGrouped)
-            .listSectionSpacing(0)
+            .bitChordListSectionSpacing(0)
             .environment(\.defaultMinListRowHeight, 0)
     }
 }
