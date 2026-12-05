@@ -108,7 +108,7 @@ public final class PlaybackQualityCeiling: Perceptible, @unchecked Sendable {
     /// (re-reading after every change to any of them). Holds the ceiling weakly.
     @MainActor
     public func follow(_ settings: AppSettings) {
-        withObservationTracking {
+        withPerceptionTracking {
             setCeilings(wifi: settings.audioQualityWifi, cellular: settings.audioQualityCellular)
             lock.withLock { directSource = settings.directSourceStream }
         } onChange: { [weak self, weak settings] in
