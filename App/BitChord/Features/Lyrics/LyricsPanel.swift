@@ -526,10 +526,15 @@ private struct LyricsList: View {
         let run = fan.run + 1
         let span = LyricHandover.spanMs(durationMs: durationMs)
         fan = LyricFan(run: run, delta: top - LyricsPanelMetrics.followTop, durationMs: durationMs, elapsedMs: 0)
-        withAnimation(.linear(duration: span / 1_000), completionCriteria: .logicallyComplete) {
-            fan.elapsedMs = span
-        } completion: {
-            endFan(run: run)
+        if #available(iOS 17.0, *) {
+            withAnimation(.linear(duration: span / 1_000), completionCriteria: .logicallyComplete) {
+                fan.elapsedMs = span
+            } completion: {
+                endFan(run: run)
+            }
+        } else {
+            withAnimation(.linear(duration: span / 1_000)) { fan.elapsedMs = span }
+            DispatchQueue.main.asyncAfter(deadline: .now() + span / 1_000) { endFan(run: run) }
         }
     }
 
@@ -985,7 +990,7 @@ private struct LyricGapRow: View {
         // Only the brightness rides the row's own clock. The size and fade of opening are
         // `openGap`'s transaction's: a second curve on them fought it when `open` and `active`
         // flipped together (first placement, a seek).
-        .animation(LyricMotion.easing(milliseconds: active ? 400 : 350, reduceMotion: systemReduceMotion)) { row in
+        .bitChordAnimation(LyricMotion.easing(milliseconds: active ? 400 : 350, reduceMotion: systemReduceMotion)) { row in
             row.opacity(alpha).blur(radius: blur)
         }
         .scaleEffect(metrics.gapRestScale + (1 - metrics.gapRestScale) * swell, anchor: .leading)
