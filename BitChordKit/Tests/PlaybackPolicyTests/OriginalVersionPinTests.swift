@@ -91,7 +91,7 @@ final class OriginalVersionPinTests: XCTestCase {
     func testPinningIsObservable() {
         let pins = OriginalVersion(defaults: nil)
         let changed = expectation(description: "pinned changed")
-        withObservationTracking {
+        withPerceptionTracking {
             _ = pins.pinned
         } onChange: {
             changed.fulfill()
