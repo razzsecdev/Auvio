@@ -52,7 +52,7 @@ enum L10n {
     static var addToQueue: String { tr("add_to_queue") }
     /// Added to %1$lld playlist
     static func addedToPlaylistsNotice(_ count: Int) -> String { String(format: tr("added_to_playlists_notice"), locale: LanguageBundle.locale, count) }
-    /// Paste the addon’s URL — either its root or its manifest.json. BitChord reads what it can search and 
+    /// Paste the addon’s URL — either its root or its manifest.json. BitChord reads what it can search and
     static var addonUrlDescription: String { tr("addon_url_description") }
     /// Advanced & experimental options
     static var advancedOptions: String { tr("advanced_options") }
@@ -352,7 +352,7 @@ enum L10n {
     static var discordAccount: String { tr("discord_account") }
     /// {song_name}, {artist_name} and {album_name} are replaced with the current track.
     static var discordButtonVariables: String { tr("discord_button_variables") }
-    /// {song_name}, {artist_name} and {album_name} are replaced with the track. The first button opens the 
+    /// {song_name}, {artist_name} and {album_name} are replaced with the track. The first button opens the
     static var discordButtonsFooter: String { tr("discord_buttons_footer") }
     /// The card updates when the track, position or playback state changes. It clears when playback stops.
     static var discordPresenceFooter: String { tr("discord_presence_footer") }
@@ -818,7 +818,7 @@ enum L10n {
     static var listenTogetherJoinQuestionUnnamed: String { tr("listen_together_join_question_unnamed") }
     /// Joining…
     static var listenTogetherJoining: String { tr("listen_together_joining") }
-    /// Because music sounds better together. Invite friends to listen and add songs in real time, wherever 
+    /// Because music sounds better together. Invite friends to listen and add songs in real time, wherever
     static var listenTogetherLandingSubtitle: String { tr("listen_together_landing_subtitle") }
     /// Start a party
     static var listenTogetherLandingTitle: String { tr("listen_together_landing_title") }
@@ -1072,7 +1072,7 @@ enum L10n {
     static var noLanguagesMatch: String { tr("no_languages_match") }
     /// no listening history
     static var noListeningHistory: String { tr("no_listening_history") }
-    /// Nothing here belongs to an album or playlist yet. Download a complete album or playlist and it will 
+    /// Nothing here belongs to an album or playlist yet. Download a complete album or playlist and it will
     static var noLocalAlbums: String { tr("no_local_albums") }
     /// No audio files found on this device
     static var noLocalAudioFound: String { tr("no_local_audio_found") }
@@ -1328,19 +1328,19 @@ enum L10n {
     static var repeatOne: String { tr("repeat_one") }
     /// Replay
     static var replay: String { tr("replay") }
-    ///  across 
+    ///  across
     static var replayAcross: String { tr("replay_across") }
     ///  held your attention.
     static var replayAlbumEnd: String { tr("replay_album_end") }
     /// One album
     static var replayAlbumFocus: String { tr("replay_album_focus") }
-    /// This time, 
+    /// This time,
     static var replayAlbumStart: String { tr("replay_album_start") }
     ///  kept coming back.
     static var replayArtistEnd: String { tr("replay_artist_end") }
     /// One artist
     static var replayArtistFocus: String { tr("replay_artist_focus") }
-    /// All month, 
+    /// All month,
     static var replayArtistStart: String { tr("replay_artist_start") }
     /// Listen a little more and BitChord will turn your history into a Replay.
     static var replayEmptyDescription: String { tr("replay_empty_description") }
@@ -1348,25 +1348,25 @@ enum L10n {
     static var replayGenreEnd: String { tr("replay_genre_end") }
     /// Your genres
     static var replayGenreFocus: String { tr("replay_genre_focus") }
-    /// Together, 
+    /// Together,
     static var replayGenreStart: String { tr("replay_genre_start") }
     /// The Replay genre chart stays hidden while this is off
     static var replayGenresDisabledSubtitle: String { tr("replay_genres_disabled_subtitle") }
     /// Asks Last.fm for an artist’s genres. Only the artist name is sent.
     static var replayGenresEnabledSubtitle: String { tr("replay_genres_enabled_subtitle") }
-    ///  from 
+    ///  from
     static var replayHabitsMiddle: String { tr("replay_habits_middle") }
-    /// You explored 
+    /// You explored
     static var replayHabitsStart: String { tr("replay_habits_start") }
     /// %1$s hours
     static func replayHoursAcross(_ count: Int, formatted: String) -> String { String(format: tr("replay_hours_across"), locale: LanguageBundle.locale, formatted, count) }
     ///  is ready.
     static var replayIntroEnd: String { tr("replay_intro_end") }
-    /// Your 
+    /// Your
     static var replayIntroStart: String { tr("replay_intro_start") }
     ///  with music.
     static var replayMinutesEnd: String { tr("replay_minutes_end") }
-    /// You spent 
+    /// You spent
     static var replayMinutesStart: String { tr("replay_minutes_start") }
     /// %1$s
     static func replayMinutesValue(_ count: Int, formatted: String) -> String { String(format: tr("replay_minutes_value"), locale: LanguageBundle.locale, formatted, count) }
@@ -1380,11 +1380,11 @@ enum L10n {
     static var replayShareSummaryDescription: String { tr("replay_share_summary_description") }
     ///  filled your month.
     static var replaySongsEnd: String { tr("replay_songs_end") }
-    /// In total, 
+    /// In total,
     static var replaySongsStart: String { tr("replay_songs_start") }
     /// Your top songs, artists, albums and genres
     static var replaySubtitle: String { tr("replay_subtitle") }
-    /// Your listening had a 
+    /// Your listening had a
     static var replaySummaryStart: String { tr("replay_summary_start") }
     /// Reset to default
     static var resetToDefault: String { tr("reset_to_default") }

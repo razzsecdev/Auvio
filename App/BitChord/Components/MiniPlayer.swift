@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 // Ports ui/components/MiniPlayer.kt: the frosted bar above the tab bar. Play/pause, next, a
 // horizontal swipe to change track, and a tap that opens Now Playing.
@@ -32,9 +33,9 @@ enum MiniPlayerSwipe: Hashable {
 struct MiniPlayer: View {
     let tab: AppTab
 
-    @Environment(PlayerController.self) private var player
-    @Environment(AppRouter.self) private var router
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     @State private var dragOffset: CGFloat = 0
     /// How far a pull has raised the bar (a rubber band on the finger's travel).
@@ -46,8 +47,12 @@ struct MiniPlayer: View {
     @GestureState private var dragging = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         if let song = player.currentSong {
             content(song)
+        }
+
         }
     }
 
@@ -117,7 +122,7 @@ struct MiniPlayer: View {
             router.nowPlaying.open()
         }
         .gesture(drag)
-        .onChange(of: dragging) { _, now in
+        .bitChordOnChange(of: dragging) { _, now in
             guard !now, let cancelled = axis else { return }
             cancelDrag(cancelled)
         }
@@ -176,7 +181,7 @@ struct MiniPlayer: View {
                 defer { axis = nil; slop = nil }
                 switch axis {
                 case .swipe:
-                    withAnimation(.spring(duration: 0.25)) { dragOffset = 0 }
+                    withAnimation(BitChordAnimations.spring(duration: 0.25)) { dragOffset = 0 }
                     perform(MiniPlayerSwipe.action(
                         forTranslation: value.translation.width,
                         verticalTranslation: value.translation.height,
@@ -199,7 +204,7 @@ struct MiniPlayer: View {
             withAnimation(PlayerDockMotion.liftSpringBack) { lift = 0 }
             router.nowPlaying.abandonHold()
         case .swipe:
-            withAnimation(.spring(duration: 0.25)) { dragOffset = 0 }
+            withAnimation(BitChordAnimations.spring(duration: 0.25)) { dragOffset = 0 }
         case .scroll:
             break
         }
@@ -249,9 +254,11 @@ struct MiniPlayer: View {
 /// The thin progress line along the bottom of the mini player. Its own view so the four-times-a-
 /// second position only redraws this, not the bar (PlayerConnection.kt's `PlaybackPosition`).
 private struct MiniPlayerProgress: View {
-    @Environment(PlayerController.self) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     var body: some View {
+        WithPerceptionTracking {
+
         let duration = player.duration
         let position = player.position
         let fraction = duration > 0 ? min(max(position / duration, 0), 1) : 0
@@ -265,5 +272,7 @@ private struct MiniPlayerProgress: View {
         .accessibilityIdentifier("miniPlayer.progress")
         .accessibilityLabel(L10n.nowPlaying)
         .accessibilityValue(String(format: "%.1f", position))
+
+        }
     }
 }

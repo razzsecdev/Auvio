@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 // Ports the song row of ui/components/Common.kt (SongRow, ExplicitSongTitle) and the swipe-to-
 // queue plumbing MainActivity.kt gave every list.
@@ -17,10 +18,12 @@ struct SongRow: View {
     var swipeToQueue = true
     let onTap: () -> Void
 
-    @Environment(PlayerController.self) private var player
-    @Environment(AppRouter.self) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
 
     var body: some View {
+        WithPerceptionTracking {
+
         let isCurrent = player.currentSong?.isSameTrackAs(song) == true
         HStack(spacing: 12) {
             leading(isCurrent: isCurrent)
@@ -67,6 +70,8 @@ struct SongRow: View {
         .accessibilityAction(named: Text(player.settings.swipeToPlayNext ? L10n.playNext : L10n.addToQueue)) {
             player.queueFromSwipe(song)
         }
+
+        }
     }
 
     @ViewBuilder
@@ -75,7 +80,7 @@ struct SongRow: View {
             ZStack {
                 if isCurrent {
                     Image(systemName: "waveform")
-                        .symbolEffect(.variableColor.iterative, isActive: player.isPlaying)
+                        .bitChordSymbolEffect(.variableColorIterative, isActive: player.isPlaying)
                         .foregroundStyle(Color.accentColor)
                 } else {
                     Text("\(number)")
@@ -92,7 +97,7 @@ struct SongRow: View {
                         RoundedRectangle(cornerRadius: AppTheme.artCorner, style: .continuous).fill(.black.opacity(0.35))
                         Image(systemName: "waveform")
                             .foregroundStyle(.white)
-                            .symbolEffect(.variableColor.iterative, isActive: player.isPlaying)
+                            .bitChordSymbolEffect(.variableColorIterative, isActive: player.isPlaying)
                     }
                 }
         }
@@ -107,6 +112,8 @@ struct ExplicitSongTitle: View {
     var color: Color = .primary
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 4) {
             Text(song.title)
                 .font(font)
@@ -118,6 +125,8 @@ struct ExplicitSongTitle: View {
                     .foregroundStyle(.secondary)
                     .accessibilityLabel("Explicit")
             }
+        }
+
         }
     }
 }
@@ -135,6 +144,8 @@ struct SwipeToQueue: ViewModifier {
     @State private var armed = false
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         if enabled {
             content
                 .offset(x: offset)
@@ -165,11 +176,13 @@ struct SwipeToQueue: ViewModifier {
                                 action()
                             }
                             armed = false
-                            withAnimation(.spring(duration: 0.3)) { offset = 0 }
+                            withAnimation(BitChordAnimations.spring(duration: 0.3)) { offset = 0 }
                         }
                 )
         } else {
             content
+        }
+
         }
     }
 }

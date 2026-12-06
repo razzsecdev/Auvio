@@ -3,6 +3,7 @@ import InnerTube
 import PlaybackQueue
 import SwiftUI
 import Theming
+import Perception
 
 /// An artist page (ports ui/screens/DetailScreen.kt's artist half, placed the way MainActivity.kt
 /// places it).
@@ -15,9 +16,9 @@ struct ArtistScreen: View {
     let browseId: String
     let seed: BrowseItem?
 
-    @Environment(AppModel.self) private var model
-    @Environment(PlayerController.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var opened = false
     @State private var scrolled = false
     @State private var activeShelf: HomeShelf?
@@ -32,6 +33,8 @@ struct ArtistScreen: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let page = page
         ArtworkPaletteReader(artwork: page.thumbnailUrl) { palette in
             GeometryReader { proxy in
@@ -40,7 +43,7 @@ struct ArtistScreen: View {
             // Outside the scroll view, so the header's reading moves as the page scrolls.
             .coordinateSpace(name: "artist")
             .background(ArtworkWash(palette: palette))
-            .navigationDestination(item: $activeShelf) { shelf in
+            .bitChordNavigationDestination(item: $activeShelf) { shelf in
                 ArtistShelfGridPage(shelf: shelf, palette: palette, onOpen: open, onLongPress: longPress)
                     .navigationTitle(shelf.title)
             }
@@ -55,6 +58,8 @@ struct ArtistScreen: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.artist")
+
+        }
     }
 
     @ViewBuilder
@@ -186,10 +191,10 @@ struct ArtistScreen: View {
                         .frame(width: columnWidth)
                     }
                 }
-                .scrollTargetLayout()
+                .bitChordScrollTargetLayout()
                 .padding(.horizontal, CollectionsMetrics.gutter)
             }
-            .scrollTargetBehavior(.viewAligned)
+            .bitChordScrollTargetBehavior(BitChordScrollTargetBehavior.viewAligned)
             .accessibilityIdentifier("artist.topSongs")
         }
     }
@@ -245,6 +250,8 @@ private struct StatChip: View {
     let palette: ArtworkPalette
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 6) {
             Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
             Text(text).font(CollectionsType.label).lineLimit(1).minimumScaleFactor(0.75)
@@ -254,6 +261,8 @@ private struct StatChip: View {
         .padding(.vertical, 6)
         .background(.ultraThinMaterial, in: Capsule())
         .accessibilityElement(children: .combine)
+
+        }
     }
 }
 
@@ -266,6 +275,8 @@ struct ArtistShelfGridPage: View {
     let onLongPress: (ShelfItem) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { proxy in
             let available = proxy.size.width - CollectionsMetrics.gutter * 2
             let count = CollectionsMetrics.gridColumns(available: available)
@@ -287,5 +298,7 @@ struct ArtistShelfGridPage: View {
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.artistShelf")
+
+        }
     }
 }

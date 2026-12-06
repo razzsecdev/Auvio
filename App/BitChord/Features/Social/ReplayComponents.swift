@@ -2,6 +2,7 @@ import BitChordCore
 import Replay
 import SwiftUI
 import Theming
+import Perception
 
 // The pieces Replay's page, stories and cards share: the player's blob mesh held still
 // (MeshGradientBackground with `animated = false`), the wallet card (ReplayCard.kt's
@@ -25,6 +26,8 @@ struct ReplayMeshBackground: View {
     private var url: URL? { artwork.flatMap(URL.init(string:)) }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let palette = model.currentPalette(for: url).rotated(degrees: Float(hue))
         GeometryReader { proxy in
             ReplayBlobLayer(colors: MeshGradientColors(palette: palette))
@@ -40,6 +43,8 @@ struct ReplayMeshBackground: View {
         .accessibilityHidden(true)
         .allowsHitTesting(false)
         .task(id: url) { await model.load(url, artPixels: artPixels) }
+
+        }
     }
 }
 
@@ -48,6 +53,8 @@ private struct ReplayBlobLayer: View {
     let colors: MeshGradientColors
 
     var body: some View {
+        WithPerceptionTracking {
+
         Canvas { context, size in
             for blob in MeshGradientLayout.blobs(colors: colors, phase: 0, in: size) {
                 let rect = CGRect(x: blob.center.x - blob.radius, y: blob.center.y - blob.radius,
@@ -59,6 +66,8 @@ private struct ReplayBlobLayer: View {
             }
         }
         .background(colors.base.color)
+
+        }
     }
 }
 
@@ -74,6 +83,8 @@ struct ReplayWalletCard: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             ZStack {
                 ReplayMeshBackground(artwork: card.artworkUrl, blurRadius: 34)
@@ -96,6 +107,8 @@ struct ReplayWalletCard: View {
         .accessibilityValue(card.detail ?? "")
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("replayCard")
+
+        }
     }
 
     private var face: some View {
@@ -153,11 +166,15 @@ struct ReplayLogo: View {
     var height: CGFloat
 
     var body: some View {
+        WithPerceptionTracking {
+
         Image(systemName: ReplayLogo.symbol)
             .font(.system(size: height * 0.9, weight: .semibold))
             .foregroundStyle(.white)
             .frame(height: height)
             .accessibilityHidden(true)
+
+        }
     }
 
     nonisolated static let symbol = "waveform.circle.fill"
@@ -179,12 +196,16 @@ struct ReplayEmbossed: View {
     let size: CGFloat
 
     var body: some View {
+        WithPerceptionTracking {
+
         Text(text)
             .font(.system(size: size, weight: .semibold, design: .monospaced))
             .tracking(1.6)
             .foregroundStyle(ReplayInk.polished)
             .shadow(color: .black.opacity(0.6), radius: 2, y: 1.2)
             .lineLimit(1)
+
+        }
     }
 }
 
@@ -198,11 +219,15 @@ struct ReplayRankBadge: View {
     var quiet: Color = .white.opacity(0.45)
 
     var body: some View {
+        WithPerceptionTracking {
+
         Text("\(rank)")
             .font(rank == 1 ? .title3.weight(.heavy) : .headline.weight(.heavy))
             .foregroundStyle(rank == 1 ? AppTheme.accentRed : quiet)
             .frame(width: 28, alignment: .leading)
             .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -214,6 +239,8 @@ struct ReplayInitialTile<S: Shape>: View {
     let shape: S
 
     var body: some View {
+        WithPerceptionTracking {
+
         let color = Color(replayHue: replayInitialTileHue(for: text) / 360, saturation: 0.55, lightness: 0.45)
         ZStack {
             LinearGradient(colors: [color, color.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -224,6 +251,8 @@ struct ReplayInitialTile<S: Shape>: View {
         .frame(width: size, height: size)
         .clipShape(shape)
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -237,6 +266,8 @@ struct ReplayCover<S: Shape>: View {
     var elevated = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         Group {
             if let url {
                 ArtworkImage(url, pixels: pixels, cornerRadius: 0)
@@ -250,6 +281,8 @@ struct ReplayCover<S: Shape>: View {
         }
         .shadow(color: .black.opacity(elevated ? 0.35 : 0), radius: elevated ? 12 : 0, y: elevated ? 6 : 0)
         .accessibilityHidden(true)
+
+        }
     }
 }
 

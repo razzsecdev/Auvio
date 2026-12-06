@@ -31,6 +31,8 @@ let core: Target.Dependency = "BitChordCore"
 // A static xcframework with iOS, iOS Simulator and macOS slices, so the package
 // tests still run on the Mac host.
 let onnxRuntime: Target.Dependency = .product(name: "onnxruntime", package: "onnxruntime-swift-package-manager")
+let perception: Target.Dependency = .product(name: "Perception", package: "swift-perception")
+let issueReporting: Target.Dependency = .product(name: "IssueReporting", package: "swift-issue-reporting")
 
 let modules: [(name: String, dependencies: [Target.Dependency])] = [
     ("BitChordCore", []),
@@ -76,18 +78,20 @@ let moduleResources: [String: [Resource]] = [
 let package = Package(
     name: "BitChordKit",
     defaultLocalization: "en",
-    platforms: [.iOS(.v17), .macOS(.v14)],
+    platforms: [.iOS(.v16), .macOS(.v14)],
     products: [
         .library(name: "BitChordKit", targets: modules.map(\.name)),
     ],
-    // NetworkLibrary streams SMB shares through AMSMB2 (LGPL-2.1, wraps libsmb2);
-    // every other module stays dependency-free.
+    // NetworkLibrary streams SMB shares through AMSMB2 (LGPL-2.1, wraps libsmb2).
+    // Perception backports Observation for every module to the iOS 16 deployment target.
     dependencies: [
         .package(url: "https://github.com/amosavian/AMSMB2.git", from: "4.0.0"),
-        .package(url: "https://github.com/microsoft/onnxruntime-swift-package-manager", exact: "1.24.2"),
+        .package(url: "https://github.com/tryAGI/onnxruntime-swift-package-manager", exact: "1.24.2"),
+        .package(url: "https://github.com/pointfreeco/swift-perception", from: "2.0.12"),
+        .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.1.0"),
     ],
     targets: modules.map { module in
-        .target(name: module.name, dependencies: module.dependencies, resources: moduleResources[module.name])
+        .target(name: module.name, dependencies: module.dependencies + [perception, issueReporting], resources: moduleResources[module.name])
     } + [
         // The Automix native analyzer (native/analyzer/*.cpp, C++17, AGPLv3) behind a
         // plain C header, so Swift imports it without C++ interop on any dependent.
@@ -102,7 +106,7 @@ let package = Package(
         let extra = extraTestDependencies[module.name] ?? []
         return .testTarget(
             name: "\(module.name)Tests",
-            dependencies: [.target(name: module.name), "BitChordTestSupport"] + extra.map { Target.Dependency.target(name: $0) },
+            dependencies: [.target(name: module.name), "BitChordTestSupport", perception, issueReporting] + extra.map { Target.Dependency.target(name: $0) },
             resources: [.copy("Fixtures")],
             swiftSettings: extra.map { SwiftSetting.define("TEST_DEPENDENCY_\($0.uppercased())") }
         )

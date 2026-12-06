@@ -2,7 +2,7 @@ import AVFoundation
 import BitChordCore
 import Canvas
 import CoreImage
-import Observation
+import Perception
 import SwiftUI
 import Theming
 import UIKit
@@ -34,7 +34,7 @@ extension CanvasRepository: PlayerCanvasLookup {
 /// The looping clip some releases publish alongside their cover, for the playing track, or nil —
 /// a miss is the normal answer.
 @MainActor
-@Observable
+@Perceptible
 final class PlayerCanvasModel {
     /// How long a lookup waits for the track's album name before going without it: long enough to
     /// cover the album lookup on a normal connection, short enough not to be noticed.
@@ -49,8 +49,8 @@ final class PlayerCanvasModel {
     /// The identity a clip is kept across: title and artist, not the video id. A version switch
     /// swaps the video id for another cut of the same song, and a canvas is searched for by title
     /// and artist — resetting on the id threw a playing clip out mid-loop.
-    @ObservationIgnored private var identity: String?
-    @ObservationIgnored private let albumSettle: TimeInterval
+    @PerceptionIgnored private var identity: String?
+    @PerceptionIgnored private let albumSettle: TimeInterval
 
     init(albumSettle: TimeInterval = PlayerCanvasModel.albumSettle) {
         self.albumSettle = albumSettle
@@ -169,12 +169,14 @@ struct PlayerCanvasView: View {
     /// re-tints around it; never a black or empty one. Nil when nothing wants one.
     var onFrame: ((ArtworkPixels) -> Void)?
 
-    @Environment(AppModel.self) private var app
+    @RequiredEnvironment(\.bitChordAppModel) private var app
     @State private var rendered = false
     @State private var source: URL?
     @State private var poster: UIImage?
 
     var body: some View {
+        WithPerceptionTracking {
+
         PlayerCanvasClipView(
             url: source,
             fallback: canvas.fallbackUrl.flatMap(URL.init(string:)),
@@ -216,6 +218,8 @@ struct PlayerCanvasView: View {
             if poster == nil { await showPoster() }
         }
         .onDisappear { onRenderedChange(false) }
+
+        }
     }
 
     private func showPoster() async {

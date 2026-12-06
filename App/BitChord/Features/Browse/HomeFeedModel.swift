@@ -1,5 +1,6 @@
 import BitChordCore
 import Foundation
+import Perception
 
 /// Home's feed (ports the home half of ui/MainViewModel.kt: `loadHome`, `refreshHome`,
 /// `loadMoreHome`, `publishHomeShelves`).
@@ -9,7 +10,7 @@ import Foundation
 /// the head of the page and has its own skeleton there. Shelves are de-duplicated by title across
 /// all of them, and a newer load (or a different listener) makes every older answer harmless.
 @MainActor
-@Observable
+@Perceptible
 final class HomeFeedModel {
     private(set) var state: LoadState<[HomeShelf]> = .loading
     /// Signed in and the history request is still out: Recents' skeleton leads the page.

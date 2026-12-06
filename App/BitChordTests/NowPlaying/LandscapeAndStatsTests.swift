@@ -36,7 +36,7 @@ final class LandscapeLayoutTests: XCTestCase {
         let size = CGSize(width: 852, height: 393)
         let host = hostAndLayOut(
             LandscapePlayer(song: try XCTUnwrap(harness.player.currentSong), model: model, size: size)
-                .environment(model.lyrics)
+                .environment(\.bitChordLyricsSession, model.lyrics)
                 .nowPlayingEnvironment(app: app, harness: harness),
             size: size
         )
@@ -186,7 +186,7 @@ final class LandscapeArtworkFitTests: XCTestCase {
                     LandscapePlayer(song: song, model: model, size: size)
                         .environment(\.horizontalSizeClass, .regular)
                         .environment(\.verticalSizeClass, .regular)
-                        .environment(model.lyrics)
+                        .environment(\.bitChordLyricsSession, model.lyrics)
                         .nowPlayingEnvironment(app: app, harness: harness),
                     size: size
                 )

@@ -1,6 +1,7 @@
 import BitChordCore
 import Integrations
 import SwiftUI
+import Perception
 
 /// Discord Rich Presence (ports ui/screens/DiscordScreen.kt and DiscordDialogHost): the account it
 /// posts as, what the card says, and a live preview of it.
@@ -15,8 +16,8 @@ import SwiftUI
 /// card); while customising, Presence (status, activity, name) and Buttons; the Preview; and
 /// Disconnect while connected.
 struct DiscordScreen: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerController.self) private var player
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
     @State private var alert: AccountAlert?
     @State private var showLogin = false
 
@@ -28,7 +29,9 @@ struct DiscordScreen: View {
     }
 
     var body: some View {
-        @Bindable var settings = settings
+        WithPerceptionTracking {
+
+        @Perception.Bindable var settings = settings
         let connected = DiscordCard.connected(settings)
         let optionsEnabled = DiscordCard.presenceOptionsEnabled(settings)
         List {
@@ -108,7 +111,7 @@ struct DiscordScreen: View {
             }
         }
         .settingsGroupList()
-        .contentMargins(.bottom, 24, for: .scrollContent)
+        .contentMargins(.bottom, 24, for: BitChordContentMarginPlacement.scrollContent)
         .navigationTitle(L10n.discord)
         .navigationBarTitleDisplayMode(.inline)
         // Refreshes the cached profile whenever the connected account changes. A failure leaves
@@ -137,6 +140,8 @@ struct DiscordScreen: View {
             if AccountDebugLaunch.take(.discordLogin) != nil { showLogin = true }
         }
         #endif
+
+        }
     }
 
     @ViewBuilder
@@ -184,9 +189,11 @@ struct DiscordScreen: View {
 /// Who this posts as. Same frame as the account card, with Discord's status dot on the photo.
 private struct DiscordAccountCard: View {
     let onConnect: () -> Void
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     var body: some View {
+        WithPerceptionTracking {
+
         let connected = DiscordCard.connected(settings)
         let content = HStack(spacing: 14) {
             ZStack(alignment: .bottomTrailing) {
@@ -227,6 +234,8 @@ private struct DiscordAccountCard: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("discord.card")
         }
+
+        }
     }
 
     /// Android paints primary / tertiary / error. This app's accent is red, which would make
@@ -247,6 +256,8 @@ private struct DiscordNoticeCard: View {
     let onDismiss: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Section {
             VStack(alignment: .trailing, spacing: 0) {
                 Text(text)
@@ -264,6 +275,8 @@ private struct DiscordNoticeCard: View {
             Color.clear.frame(height: 0)
                 .listRowInsets(EdgeInsets(top: 26, leading: 0, bottom: 0, trailing: 0))
         }
+
+        }
     }
 }
 
@@ -272,11 +285,13 @@ private struct DiscordNoticeCard: View {
 /// app's own row pieces — it is a picture of another app's UI. The buttons work, so it doubles as a
 /// way to check the links land.
 private struct RichPresencePreview: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerController.self) private var player
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
     @Environment(\.openURL) private var openURL
 
     var body: some View {
+        WithPerceptionTracking {
+
         let song = player.currentSong
         let useDetails = settings.discordUseDetails
         let quality = DiscordCard.audioQualityLine(player.stats, enabled: settings.discordShowAudioQuality)
@@ -328,15 +343,19 @@ private struct RichPresencePreview: View {
             }
         }
         .accessibilityElement(children: .contain)
+
+        }
     }
 }
 
 /// Elapsed and total either side of a plain 4 pt track, like Discord's own bar. Its own view so
 /// the position's four-a-second ticks redraw only this.
 private struct DiscordProgressLine: View {
-    @Environment(PlayerController.self) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     var body: some View {
+        WithPerceptionTracking {
+
         let positionMs = Int64(player.position * 1000)
         let durationMs = Int64(player.duration * 1000)
         VStack(spacing: 4) {
@@ -359,6 +378,8 @@ private struct DiscordProgressLine: View {
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(DiscordCard.clock(positionMs)) / \(DiscordCard.clock(durationMs))")
+
+        }
     }
 }
 
@@ -369,6 +390,8 @@ private struct PresenceButton: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             Text(label)
                 .font(.footnote)
@@ -381,5 +404,7 @@ private struct PresenceButton: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
+
+        }
     }
 }

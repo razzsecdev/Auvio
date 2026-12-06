@@ -1,6 +1,7 @@
 import BitChordCore
 import Lyrics
 import SwiftUI
+import Perception
 
 /// The full lyrics, inside Now Playing (ports `LyricsPanel` and its translate / romanize discs
 /// from ui/player/PlayerLyrics.kt and NowPlayingScreen.kt).
@@ -16,12 +17,12 @@ import SwiftUI
 /// ``LyricsTranslationController`` when the player provides one, so the status line and the strip
 /// agree with the panel; otherwise the panel keeps its own.
 struct LyricsPanel: View {
-    @Environment(AppModel.self) private var app: AppModel?
-    @Environment(PlayerController.self) private var player: PlayerController?
-    @Environment(AppSettings.self) private var settings
-    @Environment(LyricsSession.self) private var injectedSession: LyricsSession?
-    @Environment(LyricsTranslationController.self) private var injectedTranslation: LyricsTranslationController?
-    @Environment(LyricsShareController.self) private var share: LyricsShareController?
+    @Environment(\.bitChordOptionalAppModel) private var app: AppModel?
+    @Environment(\.bitChordOptionalPlayer) private var player: PlayerController?
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @Environment(\.bitChordLyricsSession) private var injectedSession: LyricsSession?
+    @Environment(\.bitChordLyricsTranslation) private var injectedTranslation: LyricsTranslationController?
+    @Environment(\.bitChordLyricsShare) private var share: LyricsShareController?
     @Environment(\.lyricsPanelChrome) private var chrome
     @Environment(\.scenePhase) private var scenePhase
 
@@ -34,6 +35,8 @@ struct LyricsPanel: View {
     private var trackKey: String { player?.currentSong?.videoId ?? "" }
 
     var body: some View {
+        WithPerceptionTracking {
+
         LyricsPanelContent(
             lines: session?.lines ?? [],
             subLines: translation.subLines,
@@ -55,7 +58,7 @@ struct LyricsPanel: View {
             }
         }
         .task(id: ownLookupKey) { loadOwnLookup() }
-        .onChange(of: translationKey, initial: true) {
+        .bitChordOnChange(of: translationKey, initial: true) {
             translation.configure(
                 trackId: trackKey,
                 lines: session?.lines,
@@ -63,11 +66,11 @@ struct LyricsPanel: View {
                 appLanguageTag: LanguageBundle.override ?? LyricsTranslationTarget.appLanguageTag
             )
         }
-        .onChange(of: runnable, initial: true) { clock.isRunnable = runnable }
+        .bitChordOnChange(of: runnable, initial: true) { clock.isRunnable = runnable }
         // The panel's own lines, and the player's sleeve, for the card: the pick indexes into these
         // and the sheet draws them, so a new track or a re-fetched verse starts the pick over rather
         // than leaving stale indices behind.
-        .onChange(of: shareKey, initial: true) {
+        .bitChordOnChange(of: shareKey, initial: true) {
             share?.configure(song: player?.currentSong, trackKey: trackKey, lines: session?.lines ?? [],
                              subLines: translation.subLines,
                              artworkUrl: player?.currentSong?.thumbnailUrl)
@@ -79,11 +82,13 @@ struct LyricsPanel: View {
             clock.isRunnable = runnable
             clock.resume()
         }
-        .onChange(of: translation.notice) { _, notice in
+        .bitChordOnChange(of: translation.notice) { _, notice in
             guard let notice else { return }
             player?.notice = QueueNotice(message: LyricsStatus.message(for: notice.kind), symbol: nil)
         }
         .onDisappear { clock.stop() }
+
+        }
     }
 
     private var runnable: Bool {
@@ -158,21 +163,25 @@ struct LyricClockFeed: View {
     let trackKey: String
 
     var body: some View {
+        WithPerceptionTracking {
+
         let position = LyricsOffset.adjustedPosition(positionMs: Int(player.position * 1_000), offsetMs: offsetMs)
         let playing = player.isPlaying
         Color.clear
-            .onChange(of: trackKey, initial: true) {
+            .bitChordOnChange(of: trackKey, initial: true) {
                 connect()
                 clock.reset(positionMs: position, isPlaying: playing)
             }
-            .onChange(of: position) { clock.report(positionMs: position, isPlaying: playing) }
-            .onChange(of: playing) { clock.report(positionMs: position, isPlaying: playing) }
-            .onChange(of: offsetMs) {
+            .bitChordOnChange(of: position) { clock.report(positionMs: position, isPlaying: playing) }
+            .bitChordOnChange(of: playing) { clock.report(positionMs: position, isPlaying: playing) }
+            .bitChordOnChange(of: offsetMs) {
                 connect()
                 clock.reset(positionMs: position, isPlaying: playing)
             }
             .onAppear { connect() }
             .accessibilityHidden(true)
+
+        }
     }
 
     private func connect() {
@@ -198,14 +207,16 @@ struct LyricsPanelContent: View {
     let translation: LyricsTranslationController
     let onSeek: (Int) -> Void
 
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.lyricsPanelChrome) private var chrome
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    @Environment(LyricsShareController.self) private var share: LyricsShareController?
-    @Environment(PlayerController.self) private var player: PlayerController?
+    @Environment(\.bitChordLyricsShare) private var share: LyricsShareController?
+    @Environment(\.bitChordOptionalPlayer) private var player: PlayerController?
     @State private var model = LyricsPanelModel()
 
     var body: some View {
+        WithPerceptionTracking {
+
         let picking = share?.picking ?? false
         ZStack(alignment: .bottom) {
             if lines.isEmpty {
@@ -241,7 +252,7 @@ struct LyricsPanelContent: View {
                               onShare: { share.share() })
             }
         }
-        .onChange(of: lines, initial: true) {
+        .bitChordOnChange(of: lines, initial: true) {
             model.setLines(lines)
             model.update(positionMs: clock.positionMs)
         }
@@ -253,6 +264,8 @@ struct LyricsPanelContent: View {
         // A container: without this the identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lyrics.panel")
+
+        }
     }
 
     /// Either setting turns off the glow, the particles and the sub-lyric reveal. Only iOS's own
@@ -343,6 +356,8 @@ private struct LyricsList: View {
     private static let space = "lyrics.list"
 
     var body: some View {
+        WithPerceptionTracking {
+
         ScrollViewReader { proxy in
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -371,9 +386,9 @@ private struct LyricsList: View {
                 .padding(.bottom, viewportHeight * 0.8)
                 .animation(reduceMotion ? nil : LyricMotion.easing(milliseconds: 460), value: subLines == nil)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
             // The followed line rests at this margin, whatever its height: see followAnchor.
-            .contentMargins(.top, LyricsPanelMetrics.followTop, for: .scrollContent)
+            .contentMargins(.top, LyricsPanelMetrics.followTop, for: BitChordContentMarginPlacement.scrollContent)
             .coordinateSpace(name: Self.space)
             // Masked before bleeding out: a mask applied after the negative padding is sized to the
             // panel's own column, which shaved the bloom and every start-aligned line's first
@@ -391,8 +406,8 @@ private struct LyricsList: View {
                 tapRevealedAt = Date()
                 chrome.onRevealControls()
             })
-            .onChange(of: followKey, initial: true) { follow(proxy) }
-            .onChange(of: model.isScrolling) { _, scrolling in chrome.onScrollingChange(scrolling) }
+            .bitChordOnChange(of: followKey, initial: true) { follow(proxy) }
+            .bitChordOnChange(of: model.isScrolling) { _, scrolling in chrome.onScrollingChange(scrolling) }
             .task(id: catchUpAt) {
                 guard let wake = catchUpAt else { return }
                 do { try await Task.sleep(for: .seconds(max(wake.timeIntervalSinceNow, 0))) } catch { return }
@@ -410,6 +425,8 @@ private struct LyricsList: View {
                 try? await Task.sleep(for: .seconds(5))
                 if !Task.isCancelled { model.browsing = false }
             }
+        }
+
         }
     }
 
@@ -509,10 +526,15 @@ private struct LyricsList: View {
         let run = fan.run + 1
         let span = LyricHandover.spanMs(durationMs: durationMs)
         fan = LyricFan(run: run, delta: top - LyricsPanelMetrics.followTop, durationMs: durationMs, elapsedMs: 0)
-        withAnimation(.linear(duration: span / 1_000), completionCriteria: .logicallyComplete) {
-            fan.elapsedMs = span
-        } completion: {
-            endFan(run: run)
+        if #available(iOS 17.0, *) {
+            withAnimation(.linear(duration: span / 1_000), completionCriteria: .logicallyComplete) {
+                fan.elapsedMs = span
+            } completion: {
+                endFan(run: run)
+            }
+        } else {
+            withAnimation(.linear(duration: span / 1_000)) { fan.elapsedMs = span }
+            DispatchQueue.main.asyncAfter(deadline: .now() + span / 1_000) { endFan(run: run) }
         }
     }
 
@@ -633,6 +655,8 @@ private struct ScrollInteractionTracking: ViewModifier {
     @State private var lastDrag: CGFloat?
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         if #available(iOS 18.0, *) {
             content
                 .onScrollPhaseChange { _, phase in
@@ -662,6 +686,8 @@ private struct ScrollInteractionTracking: ViewModifier {
                         model.isScrolling = false
                     }
             )
+        }
+
         }
     }
 }
@@ -746,10 +772,14 @@ private struct LyricPickGesture: ViewModifier {
     let action: () -> Void
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         content.highPriorityGesture(
             LongPressGesture(minimumDuration: 0.5).onEnded { _ in action() },
             including: enabled ? .all : .none
         )
+
+        }
     }
 }
 
@@ -785,6 +815,8 @@ private struct LyricRow: View {
     let onToggle: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         let room = LyricsPanelMetrics.glowRoom
         let lead = synced ? LyricTypeface.synced : LyricTypeface.plain
         Button {
@@ -845,6 +877,8 @@ private struct LyricRow: View {
         // A chosen line is announced as chosen. The trait is taken by the line being sung, so the
         // pick says it in the value instead of sharing a word with playback.
         .accessibilityValue(picked ? L10n.selected : "")
+
+        }
     }
 
     private var rowFill: Color {
@@ -897,10 +931,14 @@ private struct ScaledLyricVoice: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        WithPerceptionTracking {
+
         var scaled = style
         scaled.typeface = style.typeface.scaled(for: UIContentSizeCategory(dynamicTypeSize))
         return LyricVoice(line: line, style: scaled, dimAlpha: dimAlpha, glowAlpha: glowAlpha, clock: clock,
                           particleTrigger: particleTrigger)
+
+        }
     }
 }
 
@@ -927,6 +965,8 @@ private struct LyricGapRow: View {
     let onTap: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         let swell: CGFloat = open ? 1 : 0
         let metrics = LyricsPanelMetrics.self
         Button(action: onTap) {
@@ -950,7 +990,7 @@ private struct LyricGapRow: View {
         // Only the brightness rides the row's own clock. The size and fade of opening are
         // `openGap`'s transaction's: a second curve on them fought it when `open` and `active`
         // flipped together (first placement, a seek).
-        .animation(LyricMotion.easing(milliseconds: active ? 400 : 350, reduceMotion: systemReduceMotion)) { row in
+        .bitChordAnimation(LyricMotion.easing(milliseconds: active ? 400 : 350, reduceMotion: systemReduceMotion)) { row in
             row.opacity(alpha).blur(radius: blur)
         }
         .scaleEffect(metrics.gapRestScale + (1 - metrics.gapRestScale) * swell, anchor: .leading)
@@ -961,6 +1001,8 @@ private struct LyricGapRow: View {
         .accessibilityLabel(L10n.instrumental)
         // Open, not active: the row is laid out a run-up before the break starts.
         .accessibilityHidden(!open)
+
+        }
     }
 }
 
@@ -970,6 +1012,8 @@ private struct LyricSectionHeader: View {
     let first: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         let title = text.trimmingCharacters(in: CharacterSet(charactersIn: "[]")).trimmingCharacters(in: .whitespaces)
         Text(title.uppercased())
             .font(.system(size: 11.5, weight: .bold))
@@ -982,6 +1026,8 @@ private struct LyricSectionHeader: View {
             .padding(.top, first ? 6 : 24)
             .padding(.bottom, 8)
             .accessibilityAddTraits(.isHeader)
+
+        }
     }
 }
 
@@ -999,6 +1045,8 @@ private struct LyricsSkeleton: View {
     private static let period: TimeInterval = 1.4
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { geometry in
             let column = geometry.size.width
             TimelineView(.animation) { timeline in
@@ -1025,6 +1073,8 @@ private struct LyricsSkeleton: View {
                 LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: LyricsPanelMetrics.edgeFade)
             }
+        }
+
         }
     }
 
@@ -1055,6 +1105,8 @@ private struct LyricsTranslationDiscs: View {
     let shown: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack {
             LyricsTranslationDisc(
                 kind: .romanize,
@@ -1073,8 +1125,10 @@ private struct LyricsTranslationDiscs: View {
         .opacity(shown ? 1 : 0)
         .animation(.easeOut(duration: shown ? 0.22 : 0.16), value: shown)
         .allowsHitTesting(shown)
-        .onChange(of: readyCount) { old, new in
+        .bitChordOnChange(of: readyCount) { old, new in
             if new > old { Haptics.shared.play(.toggleOn) }
+        }
+
         }
     }
 
@@ -1109,6 +1163,8 @@ struct LyricsTranslationDisc: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         let loading = state == .loading
         let active = showing || loading
         let tint: Double = (!enabled || state == .sameLanguage) ? 0.42 : (active ? 1 : 0.78)
@@ -1134,6 +1190,8 @@ struct LyricsTranslationDisc: View {
         .disabled(!enabled)
         .accessibilityLabel(label)
         .accessibilityIdentifier(kind == .translate ? "lyrics.translate" : "lyrics.romanize")
+
+        }
     }
 
     private var label: String {

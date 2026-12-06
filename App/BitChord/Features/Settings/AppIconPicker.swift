@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Perception
 
 // Ports AppIcon.kt and the "App icon" row of ui/screens/SettingsSheet.kt (Advanced group).
 //
@@ -50,7 +51,12 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 struct AppIconPickerRow: View {
     @State private var selected = AppIconChoice(alternateName: UIApplication.shared.alternateIconName)
 
+    @State private var changeError: String?
+    @State private var changing = false
+
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 8) {
             SettingsRow(symbol: "square.grid.2x2", title: L10n.appIcon)
             ScrollView(.horizontal) {
@@ -59,8 +65,12 @@ struct AppIconPickerRow: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .disabled(changing)
+            if let changeError { Text(changeError).font(.footnote) }
         }
         .padding(.bottom, 6)
+
+        }
     }
 
     private func tile(_ choice: AppIconChoice) -> some View {
@@ -95,10 +105,16 @@ struct AppIconPickerRow: View {
     /// alert. Whatever comes back, and in whatever order quick taps come back, the tile marked
     /// afterwards is the icon the system now shows.
     private func choose(_ choice: AppIconChoice) {
-        guard choice != selected else { return }
-        selected = choice
+        guard choice != selected, !changing else { return }
+        changing = true
+        changeError = nil
         Task {
-            try? await UIApplication.shared.setAlternateIconName(choice.alternateName)
+            defer { changing = false }
+            do {
+                try await UIApplication.shared.setAlternateIconName(choice.alternateName)
+            } catch {
+                changeError = error.localizedDescription
+            }
             selected = AppIconChoice(alternateName: UIApplication.shared.alternateIconName)
         }
     }

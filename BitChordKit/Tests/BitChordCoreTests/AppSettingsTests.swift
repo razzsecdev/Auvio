@@ -1,5 +1,6 @@
 import XCTest
 import BitChordTestSupport
+import Perception
 @testable import BitChordCore
 
 @MainActor
@@ -581,7 +582,7 @@ final class AppSettingsTests: XCTestCase {
     func testAssigningASettingNotifiesObservers() {
         let s = makeSettings()
         let changed = expectation(description: "observer notified")
-        withObservationTracking {
+        withPerceptionTracking {
             _ = s.crossfadeSeconds
         } onChange: {
             changed.fulfill()

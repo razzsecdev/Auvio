@@ -1,6 +1,6 @@
 import Foundation
 import Lyrics
-import Observation
+import Perception
 import SwiftUI
 
 /// The panel's line-level state: which rows are being sung, which one the page is heading for,
@@ -8,7 +8,7 @@ import SwiftUI
 /// PlayerLyrics.kt). Updated from the frame clock, but only *published* when a value changes, so a
 /// frame costs a comparison and the SwiftUI list re-renders a few times per line, not per frame.
 @MainActor
-@Observable
+@Perceptible
 final class LyricsPanelModel {
     private(set) var lines: [LyricLine] = []
     /// Whether the source stamps its lines at all. Plain lyrics don't follow the song.
@@ -188,7 +188,18 @@ enum LyricFollow: Equatable {
 enum LyricHandover {
     static let steps = 3
     static let fraction = 0.06
-    private static let curve = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.41, y: 0), endControlPoint: UnitPoint(x: 0.12, y: 0.99))
+    private static func curveValue(_ progress: Double) -> Double {
+        let x1 = 0.41, y1 = 0.0, x2 = 0.12, y2 = 0.99
+        var low = 0.0
+        var high = 1.0
+        for _ in 0..<16 {
+            let t = (low + high) / 2
+            let x = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t
+            if x < progress { low = t } else { high = t }
+        }
+        let t = (low + high) / 2
+        return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t
+    }
 
     /// The last row to arrive does so this long after the page sets off.
     static func spanMs(durationMs: Int) -> Double { Double(durationMs) * (1 + fraction * Double(steps)) }
@@ -208,7 +219,7 @@ enum LyricHandover {
     /// is held back, `elapsedMs` into a move of `delta` points over `durationMs`.
     static func shift(delta: CGFloat, elapsedMs: Double, durationMs: Int, delayMs: Double) -> CGFloat {
         guard delayMs > 0, durationMs > 0 else { return 0 }
-        func eased(_ ms: Double) -> Double { curve.value(at: min(max(ms / Double(durationMs), 0), 1)) }
+        func eased(_ ms: Double) -> Double { curveValue(min(max(ms / Double(durationMs), 0), 1)) }
         return delta * CGFloat(eased(elapsedMs) - eased(elapsedMs - delayMs))
     }
 }

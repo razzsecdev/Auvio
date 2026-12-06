@@ -1,6 +1,7 @@
 import BitChordCore
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// The player in a landscape window — a phone on its side, or a tablet (ports
 /// ui/player/LandscapePlayer.kt).
@@ -15,10 +16,10 @@ struct LandscapePlayer: View {
     let model: NowPlayingModel
     let size: CGSize
 
-    @Environment(PlayerController.self) private var player
-    @Environment(AppRouter.self) private var router
-    @Environment(AppModel.self) private var app
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.layoutDirection) private var layoutDirection
     /// True while the player's drag is alive. SwiftUI resets it even when the system cancels the
     /// drag and `onEnded` never runs.
@@ -29,6 +30,8 @@ struct LandscapePlayer: View {
     static let maxWidth: CGFloat = 1100
 
     var body: some View {
+        WithPerceptionTracking {
+
         let compact = size.height < NowPlayingLayout.landscapeCompactHeight
         let gutter: CGFloat = compact ? 20 : NowPlayingLayout.gutter
         ZStack(alignment: .top) {
@@ -111,11 +114,13 @@ struct LandscapePlayer: View {
                     }
                 }
         )
-        .onChange(of: dragging) { _, now in
+        .bitChordOnChange(of: dragging) { _, now in
             if !now { router.nowPlaying.abandonHold(settlingOpen: true) }
         }
-        .onChange(of: swiping) { _, now in
+        .bitChordOnChange(of: swiping) { _, now in
             if !now { withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { model.swipeTranslation = 0 } }
+        }
+
         }
     }
 

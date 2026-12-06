@@ -2,6 +2,7 @@ import BitChordCore
 import Downloads
 import NetworkLibrary
 import SwiftUI
+import Perception
 
 // The rows and cards of ui/screens/LocalMusicScreen.kt (SongGridCard, ArtistRow, ArtistGridCard,
 // AlbumRow, AlbumGridCard, CollectionArtwork, SectionHeader) and the SongRow variant it drew
@@ -46,6 +47,8 @@ struct LocalArtwork: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         Group {
             if let song, Self.needsResolver(song) {
                 ArtworkImage(url: resolved ?? Self.known[song.videoId], pixels: pixels, cornerRadius: cornerRadius,
@@ -61,6 +64,8 @@ struct LocalArtwork: View {
             }
         }
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -72,6 +77,8 @@ struct LocalSectionHeader: View {
     let title: String
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 8) {
             Image(systemName: symbol)
                 .font(.caption.weight(.semibold))
@@ -83,6 +90,8 @@ struct LocalSectionHeader: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+
+        }
     }
 }
 
@@ -91,6 +100,8 @@ struct LocalMessageState: View {
     let message: String
 
     var body: some View {
+        WithPerceptionTracking {
+
         Text(message)
             .font(.body)
             .foregroundStyle(.secondary)
@@ -99,6 +110,8 @@ struct LocalMessageState: View {
             .padding(.vertical, 48)
             .frame(maxWidth: .infinity)
             .accessibilityIdentifier("downloads.message")
+
+        }
     }
 }
 
@@ -108,11 +121,15 @@ private struct NowPlayingGlyph: View {
     var size: CGFloat = 20
 
     var body: some View {
+        WithPerceptionTracking {
+
         Image(systemName: isPlaying ? "waveform" : "play.fill")
             .font(.system(size: size * 0.8, weight: .semibold))
-            .symbolEffect(.variableColor.iterative, isActive: isPlaying)
+            .bitChordSymbolEffect(.variableColorIterative, isActive: isPlaying)
             .foregroundStyle(Color.accentColor)
             .accessibilityLabel(L10n.nowPlaying)
+
+        }
     }
 }
 
@@ -122,6 +139,8 @@ private struct TapAndHold: ViewModifier {
     let onHold: (() -> Void)?
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         content
             .contentShape(Rectangle())
             .onTapGesture(perform: onTap)
@@ -130,6 +149,8 @@ private struct TapAndHold: ViewModifier {
                 Haptics.shared.play(.tap)
                 onHold()
             }
+
+        }
     }
 }
 
@@ -148,9 +169,11 @@ struct LocalSongRow: View {
     let onMore: () -> Void
     let onSwipe: () -> Void
 
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 14) {
             leading
             VStack(alignment: .leading, spacing: 2) {
@@ -174,6 +197,8 @@ struct LocalSongRow: View {
         .accessibilityAction(named: Text(L10n.more), onMore)
         .accessibilityAction(named: Text(settings.swipeToPlayNext ? L10n.playNext : L10n.addToQueue), onSwipe)
         .accessibilityIdentifier("songRow")
+
+        }
     }
 
     /// "Artist · FLAC" — the credit, then the saved file's format badge.
@@ -249,6 +274,8 @@ struct LocalSongCard: View {
     let onHold: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             LocalArtwork(song: song, pixels: ArtworkSize.card, cornerRadius: 12)
                 .aspectRatio(1, contentMode: .fit)
@@ -272,6 +299,8 @@ struct LocalSongCard: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("songCard")
+
+        }
     }
 }
 
@@ -283,6 +312,8 @@ private struct ArtistAvatar: View {
     var glyphSize: CGFloat
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack {
             Circle().fill(Color.accentColor.opacity(0.18))
             Image(systemName: "person.fill")
@@ -295,6 +326,8 @@ private struct ArtistAvatar: View {
             }
         }
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -304,6 +337,8 @@ struct LocalArtistRow: View {
     let onHold: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 14) {
             ArtistAvatar(song: artist.songs.first { $0.thumbnailUrl != nil }, glyphSize: 22)
                 .frame(width: 48, height: 48)
@@ -327,6 +362,8 @@ struct LocalArtistRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("artistRow")
+
+        }
     }
 }
 
@@ -336,6 +373,8 @@ struct LocalArtistCard: View {
     let onHold: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             ArtistAvatar(song: artist.songs.first { $0.thumbnailUrl != nil }, glyphSize: 40)
                 .aspectRatio(1, contentMode: .fit)
@@ -355,6 +394,8 @@ struct LocalArtistCard: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("artistCard")
+
+        }
     }
 }
 
@@ -379,6 +420,8 @@ struct CollectionArtwork: View {
     var pixels = ArtworkSize.row
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .fill(Color.secondary.opacity(0.18))
@@ -394,6 +437,8 @@ struct CollectionArtwork: View {
             }
         }
         .accessibilityHidden(true)
+
+        }
     }
 
     private func isRemote(_ song: Song) -> Bool {
@@ -408,6 +453,8 @@ struct LocalAlbumRow: View {
     let onHold: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 14) {
             CollectionArtwork(album: album)
                 .frame(width: 48, height: 48)
@@ -434,6 +481,8 @@ struct LocalAlbumRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("albumRow")
+
+        }
     }
 }
 
@@ -444,6 +493,8 @@ struct LocalAlbumCard: View {
     let onHold: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             CollectionArtwork(album: album, cornerRadius: 12, glyphSize: 36, pixels: ArtworkSize.card)
                 .aspectRatio(1, contentMode: .fit)
@@ -462,5 +513,7 @@ struct LocalAlbumCard: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("albumCard")
+
+        }
     }
 }

@@ -2,6 +2,7 @@ import BitChordCore
 import Downloads
 import InnerTube
 import SwiftUI
+import Perception
 
 // The trailing items of MainActivity.kt's FrostedTopBar (the `actions` block, ~lines 3090–3200),
 // placed by RootTabView on every page of every tab: the History clock (Library's own page only),
@@ -62,9 +63,11 @@ extension View {
 
 private struct AppTopBarItems: ViewModifier {
     let placement: TopBarPlacement
-    @Environment(AppRouter.self) private var router
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         content.toolbar {
             if placement.showsItems {
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -87,6 +90,8 @@ private struct AppTopBarItems: ViewModifier {
                 }
             }
         }
+
+        }
     }
 }
 
@@ -100,14 +105,16 @@ private struct AppTopBarItems: ViewModifier {
 /// account lives. A vertical swipe on it steps to the next (down) or previous (up) profile; at
 /// either end it nudges and springs back. VoiceOver reaches the same through adjustable actions.
 struct TopBarAccountButton: View {
-    @Environment(AppModel.self) private var model
-    @Environment(AppRouter.self) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
     @State private var nudge: CGFloat = 0
 
     /// Android `AVATAR_SIZE`.
     static let avatarSize: CGFloat = 28
 
     var body: some View {
+        WithPerceptionTracking {
+
         let identity = AccountIdentity(model.accounts)
         AccountAvatar(url: identity.signedIn ? identity.account?.thumbnailUrl : nil, size: Self.avatarSize)
             .frame(width: 44, height: 44)
@@ -133,6 +140,8 @@ struct TopBarAccountButton: View {
                 }
             }
             .accessibilityIdentifier("topBar.account")
+
+        }
     }
 
     private func tap(signedIn: Bool) {
@@ -182,16 +191,20 @@ enum AvatarSwipe {
 /// It waits for the app to have opened the download manager itself (a moment after launch, off the
 /// first frame) rather than opening it early to ask.
 struct TopBarDownloadButton: View {
-    @Environment(AppModel.self) private var model
-    @Environment(AppRouter.self) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
     @Environment(\.downloadsReady) private var downloadsReady
 
     var body: some View {
+        WithPerceptionTracking {
+
         if downloadsReady {
             DownloadBatchIndicator(state: model.downloads.session.state) {
                 Haptics.shared.play(.select)
                 router.present(.downloadManager)
             }
+        }
+
         }
     }
 }
@@ -202,6 +215,8 @@ struct DownloadBatchIndicator: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         if state.visible {
             let failed = state.failed > 0
             let tint: Color = failed ? .red : .accentColor
@@ -225,6 +240,8 @@ struct DownloadBatchIndicator: View {
             .accessibilityLabel(DownloadBatchIndicator.accessibilityLabel(for: state))
             .accessibilityIdentifier("topBar.downloads")
             .transition(.opacity.combined(with: .scale))
+        }
+
         }
     }
 

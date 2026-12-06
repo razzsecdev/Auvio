@@ -1,6 +1,7 @@
 import BitChordCore
 import Lyrics
 import SwiftUI
+import Perception
 
 /// The lyrics offset's controls, apart from the view so the rules are testable (Android:
 /// LyricsOffsetSheet.kt writing `AppSettings.lyricsOffsetMs`). Positive values delay the lyrics:
@@ -34,12 +35,14 @@ struct LyricsOffsetControl {
 /// is that control on iOS, so the handle is the sheet's drag indicator. Like every player drawer
 /// it is dark whatever the app theme — it rises over the player.
 struct LyricsOffsetSheet: View {
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     /// 19 sp on Android, so it grows with the reader's text size like the rest of the drawer.
     @ScaledMetric(relativeTo: .title3) private var titleSize: CGFloat = 19
 
     var body: some View {
+        WithPerceptionTracking {
+
         let control = LyricsOffsetControl(settings: settings)
         VStack(spacing: 0) {
             Text(L10n.lyricsOffset)
@@ -60,8 +63,8 @@ struct LyricsOffsetSheet: View {
                 Text(control.readout)
                     .font(.system(.title, design: .default, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
-                    .contentTransition(.numericText(value: Double(control.offsetMs)))
-                    .animation(.snappy, value: control.offsetMs)
+                    .bitChordNumericTextTransition(value: Double(control.offsetMs))
+                    .animation(BitChordAnimations.snappy(duration: 0.35), value: control.offsetMs)
                     .accessibilityIdentifier("lyricsOffset.readout")
                 HStack(spacing: 8) {
                     OffsetStepButton(label: "−", accessibility: L10n.decreaseLyricsOffset, enabled: control.canDecrease) {
@@ -108,10 +111,12 @@ struct LyricsOffsetSheet: View {
         .frame(maxWidth: 640)
         .environment(\.colorScheme, .dark)
         .presentationDragIndicator(.visible)
-        .presentationBackground { PlayerDrawerBackground() }
+        .bitChordPresentationBackground { PlayerDrawerBackground() }
         // A container: without this the identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lyrics.offsetSheet")
+
+        }
     }
 }
 
@@ -122,6 +127,8 @@ private struct OffsetStepButton: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             Text(label)
                 .font(.title2.weight(.regular))
@@ -132,15 +139,19 @@ private struct OffsetStepButton: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .accessibilityLabel(accessibility)
+
+        }
     }
 }
 
 /// The dark frosted ground every player drawer stands on (Android: HazeMaterials.regular over
 /// #141414, then #121212 at 90 %; solid #121212 with Reduce dynamic blur).
 struct PlayerDrawerBackground: View {
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack {
             if settings.reduceDynamicBlur {
                 Color(red: 0x12 / 255, green: 0x12 / 255, blue: 0x12 / 255)
@@ -151,5 +162,7 @@ struct PlayerDrawerBackground: View {
         }
         .environment(\.colorScheme, .dark)
         .ignoresSafeArea()
+
+        }
     }
 }

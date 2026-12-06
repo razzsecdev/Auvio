@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 // The two sort controls of MainActivity.kt's top bar: the track-list sort on an album or playlist
 // page (FrostedSortMenu) and the Library "Show all" grid's sort (a DropdownMenu).
@@ -44,10 +45,12 @@ extension LibrarySort {
 struct SongSortButton: View {
     let browseId: String
 
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var open = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button {
             Haptics.shared.play(.tap)
             open = true
@@ -63,7 +66,9 @@ struct SongSortButton: View {
             } onFlipDate: {
                 settings.setDetailSongSort(settings.detailSongSort(for: browseId).flippedDateDirection, for: browseId)
             }
-            .presentationCompactAdaptation(.popover)
+            .bitChordPresentationCompactAdaptation(BitChordPresentationAdaptation.popover)
+        }
+
         }
     }
 }
@@ -76,6 +81,8 @@ struct SongSortPanel: View {
     let onFlipDate: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             Button {
                 Haptics.shared.play(.tick)
@@ -108,6 +115,8 @@ struct SongSortPanel: View {
         .padding(.vertical, 8)
         .frame(minWidth: 240)
         .accessibilityIdentifier("detail.sortMenu")
+
+        }
     }
 
     private func row(_ title: String, @ViewBuilder trailing: () -> some View) -> some View {
@@ -125,10 +134,12 @@ struct SongSortPanel: View {
 /// The Library grid's sort (MainActivity's DropdownMenu over `LibrarySort`): a native menu with a
 /// tick on the current order.
 struct LibrarySortButton: View {
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     var body: some View {
-        @Bindable var settings = settings
+        WithPerceptionTracking {
+
+        @Perception.Bindable var settings = settings
         Menu {
             Picker(L10n.sortLibrary, selection: $settings.librarySort) {
                 ForEach(LibrarySort.allCases, id: \.self) { option in
@@ -140,5 +151,7 @@ struct LibrarySortButton: View {
         }
         .accessibilityLabel(L10n.sortLibrary)
         .accessibilityIdentifier("library.sort")
+
+        }
     }
 }

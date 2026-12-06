@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 /// The window's root: builds the app once and hands it to every view through the environment.
 ///
@@ -17,10 +18,14 @@ struct RootView: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         if let model {
             AppShell(model: model)
         } else {
             Color(.systemBackground)
+        }
+
         }
     }
 }
@@ -32,14 +37,18 @@ struct AppShell: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        WithPerceptionTracking {
+
         RootTabView()
             .id(model.languageRevision)
-            .environment(model)
-            .environment(model.router)
-            .environment(model.player)
-            .environment(model.settings)
-            .environment(model.likeState)
-            .environment(model.searchHistory)
+            .environment(\.bitChordAppModel, model)
+            .environment(\.bitChordOptionalAppModel, model)
+            .environment(\.bitChordOptionalPlayer, model.player)
+            .environment(\.bitChordAppRouter, model.router)
+            .environment(\.bitChordPlayer, model.player)
+            .environment(\.bitChordSettings, model.settings)
+            .environment(\.bitChordLikeState, model.likeState)
+            .environment(\.bitChordSearchHistory, model.searchHistory)
             // Theme.kt: System follows the device; Light and Dark force it on every screen,
             // presented sheets included.
             .preferredColorScheme(model.settings.themeMode.colorScheme)
@@ -50,9 +59,11 @@ struct AppShell: View {
             .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                 if let url = activity.webpageURL { model.open(url) }
             }
-            .onChange(of: scenePhase) { _, phase in
+            .bitChordOnChange(of: scenePhase) { _, phase in
                 model.scenePhaseChanged(phase)
             }
             .task { model.start() }
+
+        }
     }
 }

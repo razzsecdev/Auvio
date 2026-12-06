@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import WidgetKit
+import Perception
 
 extension AppDelegate {
     /// Process start: serve a share the Share Extension couldn't open the app for, whenever the
@@ -138,6 +139,8 @@ struct SystemWidgetGallery: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 18) {
@@ -156,6 +159,8 @@ struct SystemWidgetGallery: View {
             LinearGradient(colors: [Color(red: 0.16, green: 0.3, blue: 0.55), Color(red: 0.45, green: 0.2, blue: 0.5)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
         )
+
+        }
     }
 }
 #endif

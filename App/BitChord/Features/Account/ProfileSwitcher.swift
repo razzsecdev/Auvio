@@ -1,6 +1,7 @@
 import BitChordCore
 import InnerTube
 import SwiftUI
+import Perception
 
 /// The account and profile selector opened from the top bar's avatar and from "Listen as" (ports
 /// ui/components/AccountProfileSelector.kt and its host in MainActivity.kt).
@@ -10,11 +11,13 @@ import SwiftUI
 /// email with its Personal and Brand profiles (a tick on the active one), then Add account, Manage
 /// accounts (which turns every profile row into a red "Sign out" for its account) and Settings.
 struct ProfileSwitcher: View {
-    @Environment(AppModel.self) private var model
-    @Environment(AppRouter.self) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        WithPerceptionTracking {
+
         let identity = AccountIdentity(model.accounts)
         AccountProfileSelector(
             accounts: identity.accounts,
@@ -35,9 +38,11 @@ struct ProfileSwitcher: View {
             },
             onOpenSettings: { Self.openSettings(router) }
         )
-        .presentationBackground(model.settings.reduceDynamicBlur ? AnyShapeStyle(Color(.systemBackground))
+        .bitChordPresentationBackground(model.settings.reduceDynamicBlur ? AnyShapeStyle(Color(.systemBackground))
                                                                   : AnyShapeStyle(.thinMaterial))
         .presentationDragIndicator(.visible)
+
+        }
     }
 }
 
@@ -63,6 +68,8 @@ struct AccountProfileSelector: View {
     @State private var managing = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 Text(L10n.switchAccount)
@@ -93,7 +100,9 @@ struct AccountProfileSelector: View {
             }
             .padding(.bottom, 12)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
+
+        }
     }
 }
 
@@ -121,6 +130,8 @@ private struct ProfileRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 12) {
                 AccountAvatar(url: profile.avatar, size: 38)
@@ -156,6 +167,8 @@ private struct ProfileRow: View {
         .accessibilityHint(managing ? L10n.signOut : (selected ? L10n.selectedAccount : L10n.switchAccount))
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("profiles.row")
+
+        }
     }
 }
 
@@ -166,6 +179,8 @@ private struct SelectorAction: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 16) {
                 Image(systemName: symbol)
@@ -181,6 +196,8 @@ private struct SelectorAction: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SelectorRowStyle())
+
+        }
     }
 }
 

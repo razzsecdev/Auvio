@@ -2,6 +2,7 @@ import BitChordCore
 import InnerTube
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// Search (ports ui/screens/SearchScreen.kt and its wiring in MainActivity.kt).
 ///
@@ -19,13 +20,15 @@ import SwiftUI
 /// opens the song menu. An album, playlist or artist opens its page; holding an album or playlist
 /// opens its menu.
 struct SearchScreen: View {
-    @Environment(AppModel.self) private var model
-    @Environment(SearchHistory.self) private var history
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordSearchHistory) private var history
     @State private var search = SearchModel()
     @State private var pendingPlay: String?
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 SearchField(text: queryBinding, focus: $fieldFocused) { search.submit() }
@@ -39,13 +42,15 @@ struct SearchScreen: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     Color.clear.frame(height: 0).id(Self.topAnchor)
-                    content
-                        .padding(.bottom, 16)
+                    WithPerceptionTracking {
+                        content
+                            .padding(.bottom, 16)
+                    }
                 }
                 // Android keeps the keyboard up while the list under it changes (recent searches
                 // give way to completions as you type); it never drops on a scroll or a content
                 // swap, so neither does this.
-                .onChange(of: search.scrollResetTrigger) { _, _ in proxy.scrollTo(Self.topAnchor, anchor: .top) }
+                .bitChordOnChange(of: search.scrollResetTrigger) { _, _ in proxy.scrollTo(Self.topAnchor, anchor: .top) }
             }
         }
         // Search has no big in-list heading to hand its title to — the field takes that space —
@@ -64,16 +69,18 @@ struct SearchScreen: View {
         // first tap: the screen is created in the same update, so the request looked unchanged.
         .task(id: model.router.searchFocusRequest) { fieldFocused = true }
         .task(id: model.router.pendingSearch) { consumePendingSearch() }
-        .onChange(of: search.results) { _, _ in playPendingIfReady() }
+        .bitChordOnChange(of: search.results) { _, _ in playPendingIfReady() }
         // The real answer can be the very rows already up as a preview, so `results` doesn't change.
-        .onChange(of: search.resultsAreFinal) { _, _ in playPendingIfReady() }
+        .bitChordOnChange(of: search.resultsAreFinal) { _, _ in playPendingIfReady() }
         // A play handed over for a query is dropped once the field moves to another.
-        .onChange(of: search.query) { _, query in
+        .bitChordOnChange(of: search.query) { _, query in
             if pendingPlay != query { pendingPlay = nil }
         }
         // A container: without this the screen identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.search")
+
+        }
     }
 
     private static let topAnchor = "search.top"
@@ -109,9 +116,22 @@ struct SearchScreen: View {
     }
 
     private var suggestionList: some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
+        let terms = search.visibleSuggestions
+        let rows = search.typeahead
+        let query = search.query
+        return LazyVStack(alignment: .leading, spacing: 0) {
             Spacer().frame(height: 8)
-            ForEach(search.visibleSuggestions, id: \.self) { term in
+            if terms.isEmpty && rows.isEmpty {
+                Button {
+                    fieldFocused = false
+                    search.submit()
+                } label: {
+                    Label(query, systemImage: "magnifyingglass")
+                }
+                .padding(.horizontal, BrowseMetrics.gutter)
+                .padding(.vertical, 10)
+            }
+            ForEach(terms, id: \.self) { term in
                 SuggestionRow(term: term) {
                     // Picking one is done typing: the keyboard comes down with it.
                     fieldFocused = false
@@ -120,10 +140,10 @@ struct SearchScreen: View {
                     search.onQueryChange(term)
                 }
             }
-            if search.showsTypeahead {
+            if !rows.isEmpty {
                 Divider()
                     .padding(.horizontal, BrowseMetrics.gutter)
-                ForEach(search.typeahead) { row in
+                ForEach(rows) { row in
                     switch row {
                     case .topTrack(let song), .track(let song):
                         TypeaheadSongRow(song: song) { playSong(song) } onMenu: {

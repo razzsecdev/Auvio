@@ -1,6 +1,7 @@
 import BitChordCore
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 // Ports the shelf pieces of ui/components/Common.kt: section headers, horizontally scrolling
 // shelves of cards, and the card itself.
@@ -13,6 +14,8 @@ struct SectionHeader: View {
     var action: (() -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 if let subtitle, !subtitle.isEmpty {
@@ -43,6 +46,8 @@ struct SectionHeader: View {
             }
         }
         .padding(.horizontal, AppTheme.gutter)
+
+        }
     }
 }
 
@@ -81,6 +86,8 @@ struct ShelfCard: View {
     var width: CGFloat = 150
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 6) {
             ArtworkImage(artwork, pixels: ArtworkSize.card, cornerRadius: isCircular ? width / 2 : 10)
                 .frame(width: width, height: width)
@@ -98,6 +105,8 @@ struct ShelfCard: View {
         }
         .frame(width: width)
         .multilineTextAlignment(isCircular ? .center : .leading)
+
+        }
     }
 }
 
@@ -108,10 +117,12 @@ struct ShelfCarousel: View {
     var source: PlaybackSourceType = .home
     var onShowAll: (() -> Void)?
 
-    @Environment(PlayerController.self) private var player
-    @Environment(AppRouter.self) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(title: shelf.title, subtitle: shelf.subtitle, action: onShowAll)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -122,7 +133,9 @@ struct ShelfCarousel: View {
                 }
                 .padding(.horizontal, AppTheme.gutter)
             }
-            .scrollClipDisabled()
+            .bitChordScrollClipDisabled()
+        }
+
         }
     }
 

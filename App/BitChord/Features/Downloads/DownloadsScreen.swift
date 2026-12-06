@@ -3,6 +3,7 @@ import Downloads
 import NetworkLibrary
 import SwiftUI
 import UniformTypeIdentifiers
+import Perception
 
 /// The Downloads folder (and the Local Music folder): ports ui/screens/LocalMusicScreen.kt as
 /// MainActivity.kt placed it for `local:downloads` and `local:all`.
@@ -18,7 +19,7 @@ struct DownloadsScreen: View {
         self.folder = folder
     }
 
-    @Environment(AppModel.self) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
     @State private var songs: [Song] = []
     @State private var collections: [DownloadedCollection] = []
     @State private var loaded = false
@@ -26,6 +27,8 @@ struct DownloadsScreen: View {
     @State private var askedToImport = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         let context = DownloadsContext.shared(for: model)
         let service = context.service
         let isDownloads = folder == .downloads
@@ -68,6 +71,8 @@ struct DownloadsScreen: View {
         // A container: without this the screen identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.downloads.\(folder.rawValue)")
+
+        }
     }
 
     #if DEBUG
@@ -98,9 +103,11 @@ extension View {
 
 private struct LocalMusicFileImporter: ViewModifier {
     @Binding var isPresented: Bool
-    @Environment(AppModel.self) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         content.fileImporter(isPresented: $isPresented, allowedContentTypes: [.audio, .folder], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result, !urls.isEmpty else { return }
             let context = DownloadsContext.shared(for: model)
@@ -112,13 +119,17 @@ private struct LocalMusicFileImporter: ViewModifier {
                 }
             }
         }
+
+        }
     }
 }
 
 private struct WebDavConflictPromptModifier: ViewModifier {
-    @Bindable var context: DownloadsContext
+    @Perception.Bindable var context: DownloadsContext
 
     func body(content: Content) -> some View {
+        WithPerceptionTracking {
+
         content.sheet(isPresented: Binding(
             get: { context.conflict != nil },
             // Dismissing without an answer is a skip, as the Android dialog's dismiss was.
@@ -133,6 +144,8 @@ private struct WebDavConflictPromptModifier: ViewModifier {
                     .presentationDragIndicator(.visible)
             }
         }
+
+        }
     }
 }
 
@@ -145,6 +158,8 @@ struct WebDavConflictPrompt: View {
     let onChoose: (WebDavUploads.Choice) -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text(L10n.webdavConflictTitle(fileName))
@@ -175,6 +190,8 @@ struct WebDavConflictPrompt: View {
             Spacer(minLength: 0)
         }
         .environment(\.layoutDirection, LanguageBundle.layoutDirection)
+
+        }
     }
 
     private func choice(_ label: String, emphasised: Bool = false, identifier: String, action: @escaping () -> Void) -> some View {

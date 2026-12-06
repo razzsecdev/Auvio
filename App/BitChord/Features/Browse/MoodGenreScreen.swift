@@ -2,6 +2,7 @@ import BitChordCore
 import InnerTube
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// A mood or genre's playlists (ports `MoodGenrePlaylistsScreen` in ui/screens/ExploreScreen.kt
 /// and its `onItemClick` in MainActivity.kt).
@@ -12,10 +13,12 @@ import SwiftUI
 struct MoodGenreScreen: View {
     let moodGenre: MoodGenre
 
-    @Environment(AppModel.self) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
     @State private var page = MoodGenreModel()
 
     var body: some View {
+        WithPerceptionTracking {
+
         let state = page.state
         GeometryReader { proxy in
             ScrollView {
@@ -46,6 +49,8 @@ struct MoodGenreScreen: View {
         // A container: without this the screen identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.moodGenre")
+
+        }
     }
 
     private func reload() {

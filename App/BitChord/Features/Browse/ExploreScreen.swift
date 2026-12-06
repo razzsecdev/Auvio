@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 /// Explore (ports ui/screens/ExploreScreen.kt and its place on the Explore tab in MainActivity.kt).
 ///
@@ -7,10 +8,12 @@ import SwiftUI
 /// over a two-column grid of coloured tiles, a tilted cover tucked into each tile's corner. Tapping
 /// a tile opens its playlists (``MoodGenreScreen``). Pull to refresh.
 struct ExploreScreen: View {
-    @Environment(AppModel.self) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
     @State private var explore = ExploreModel()
 
     var body: some View {
+        WithPerceptionTracking {
+
         let state = explore.state
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -33,7 +36,7 @@ struct ExploreScreen: View {
         }
         .refreshable { await explore.refresh(model.repository) }
         #if DEBUG
-        .onChange(of: explore.state.value?.first?.items.first) { _, first in
+        .bitChordOnChange(of: explore.state.value?.first?.items.first) { _, first in
             if let first, BrowseDebugLaunch.take("moodGenre") != nil { model.router.open(.moodGenre(first)) }
         }
         #endif
@@ -46,6 +49,8 @@ struct ExploreScreen: View {
         // A container: without this the screen identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.explore")
+
+        }
     }
 
     private func reload() {
@@ -65,6 +70,8 @@ private struct MoodGenreGrid: View {
     private static let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 2)
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             BrowseSectionHeader(title: section.title)
             LazyVGrid(columns: Self.columns, spacing: 12) {
@@ -75,6 +82,8 @@ private struct MoodGenreGrid: View {
             .padding(.horizontal, BrowseMetrics.gutter)
         }
         .padding(.bottom, 22)
+
+        }
     }
 }
 
@@ -87,6 +96,8 @@ struct MoodGenreTile: View {
     @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
+        WithPerceptionTracking {
+
         let color = MoodColor.color(for: item.title)
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         Button(action: onTap) {
@@ -120,6 +131,8 @@ struct MoodGenreTile: View {
         .buttonStyle(.plain)
         .accessibilityLabel(item.title)
         .accessibilityIdentifier("moodGenreTile")
+
+        }
     }
 }
 
@@ -156,6 +169,8 @@ private extension Color {
 /// `ExploreSkeleton`: five rows of two placeholder tiles.
 private struct ExploreSkeleton: View {
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 12) {
             ForEach(0..<5, id: \.self) { _ in
                 HStack(spacing: 12) {
@@ -170,5 +185,7 @@ private struct ExploreSkeleton: View {
         .padding(.horizontal, BrowseMetrics.gutter)
         .padding(.top, 10)
         .accessibilityHidden(true)
+
+        }
     }
 }

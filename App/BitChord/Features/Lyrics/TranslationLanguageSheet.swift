@@ -1,6 +1,7 @@
 import BitChordCore
 import Lyrics
 import SwiftUI
+import Perception
 
 /// The picker's rows and filter (TranslationLanguageDialog.kt), apart from the view.
 struct TranslationLanguageChoices {
@@ -57,12 +58,14 @@ struct TranslationLanguageChoices {
 /// sheet laid out the same way — title and explanation, the filter, the list, Done pinned under it.
 struct TranslationLanguageSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var query = ""
     @State private var choices = TranslationLanguageChoices(locale: LanguageBundle.locale)
     @FocusState private var searchFocused: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             VStack(spacing: 4) {
                 Text(L10n.translationLanguage)
@@ -133,13 +136,15 @@ struct TranslationLanguageSheet: View {
                 .accessibilityIdentifier("translationLanguage.done")
         }
         .presentationDetents([.large])
-        .presentationBackground(.regularMaterial)
-        .onChange(of: LanguageBundle.locale.identifier) { _, _ in
+        .bitChordPresentationBackground(.regularMaterial)
+        .bitChordOnChange(of: LanguageBundle.locale.identifier) { _, _ in
             choices = TranslationLanguageChoices(locale: LanguageBundle.locale)
         }
         // A container: without this the identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lyrics.translationLanguageSheet")
+
+        }
     }
 
     private func choose(_ code: String) {

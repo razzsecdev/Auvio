@@ -1,6 +1,7 @@
 import BitChordCore
 import InnerTube
 import SwiftUI
+import Perception
 
 /// Account & integrations (ports ui/screens/AccountAndScrobblingScreen.kt and how MainActivity.kt
 /// hosts it: the bar says "Account & scrobbling", the page leads with its own large
@@ -11,12 +12,14 @@ import SwiftUI
 /// Scrobbling — ListenBrainz and Last.fm, each with a switch, their sub-switches while connected,
 /// and Last.fm's timing sliders. The ListenBrainz token and Last.fm sign-in are frosted alerts.
 struct AccountScreen: View {
-    @Environment(AppModel.self) private var model
-    @Environment(AppSettings.self) private var settings
-    @Environment(AppRouter.self) private var router
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
     @State private var alert: AccountAlert?
 
     var body: some View {
+        WithPerceptionTracking {
+
         let identity = AccountIdentity(model.accounts)
         List {
             Section {
@@ -70,7 +73,7 @@ struct AccountScreen: View {
             }
         }
         .settingsGroupList()
-        .contentMargins(.bottom, 24, for: .scrollContent)
+        .contentMargins(.bottom, 24, for: BitChordContentMarginPlacement.scrollContent)
         .navigationTitle(L10n.accountScrobbling)
         .navigationBarTitleDisplayMode(.inline)
         .accountAlert($alert) { which in
@@ -89,11 +92,13 @@ struct AccountScreen: View {
             }
         }
         #endif
+
+        }
     }
 
     @ViewBuilder
     private var scrobblingGroups: some View {
-        @Bindable var settings = settings
+        @Perception.Bindable var settings = settings
         let lbConnected = AccountScrobbling.listenBrainzConnected(settings)
         let lastfmActive = AccountScrobbling.lastfmActive(settings)
         SettingsGroup(header: L10n.scrobbling, footer: L10n.scrobblingFooter) {
@@ -187,6 +192,8 @@ struct AccountCard: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let content = HStack(spacing: 14) {
             AccountAvatar(url: account?.thumbnailUrl, size: 52)
             VStack(alignment: .leading, spacing: 2) {
@@ -217,6 +224,8 @@ struct AccountCard: View {
         } else {
             content.accessibilityElement(children: .combine)
         }
+
+        }
     }
 }
 
@@ -228,6 +237,8 @@ struct AccountAvatar: View {
     var placeholderSymbol = "person.fill"
 
     var body: some View {
+        WithPerceptionTracking {
+
         Group {
             if let url, let parsed = URL(string: url) {
                 ArtworkImage(url: parsed, cornerRadius: 0, placeholderSymbol: placeholderSymbol)
@@ -244,6 +255,8 @@ struct AccountAvatar: View {
         .clipShape(Circle())
         .overlay(Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -258,6 +271,8 @@ struct AccountSwitchRow: View {
     let onTap: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 0) {
             Button(action: onTap) {
                 HStack(spacing: 0) {
@@ -274,8 +289,10 @@ struct AccountSwitchRow: View {
             Toggle(title, isOn: $isOn)
                 .labelsHidden()
                 .tint(Color.accentColor)
-                .sensoryFeedback(.selection, trigger: isOn)
+                .bitChordSensoryFeedback(.selection, trigger: isOn)
         }
         .frame(minHeight: 28)
+
+        }
     }
 }

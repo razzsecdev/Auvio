@@ -1,7 +1,7 @@
 import BitChordCore
 import InnerTube
 import ListenTogether
-import Observation
+import Perception
 import Replay
 import SwiftUI
 import XCTest
@@ -11,7 +11,7 @@ import XCTest
 // Replay data, and a window to lay a screen out in.
 
 @MainActor
-@Observable
+@Perceptible
 final class FakePartyService: ListenTogetherService {
     var state = PartySessionState()
     var activity: [PartyActivity] = []
@@ -133,11 +133,11 @@ extension View {
     @MainActor
     func socialEnvironment(_ app: AppModel) -> some View {
         environment(app)
-            .environment(app.player)
-            .environment(app.router)
-            .environment(app.settings)
-            .environment(app.likeState)
-            .environment(app.searchHistory)
+            .environment(\.bitChordPlayer, app.player)
+            .environment(\.bitChordAppRouter, app.router)
+            .environment(\.bitChordSettings, app.settings)
+            .environment(\.bitChordLikeState, app.likeState)
+            .environment(\.bitChordSearchHistory, app.searchHistory)
     }
 }
 

@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 // Ports the shelf composables of ui/screens/HomeScreen.kt: SectionHeader, RecentShelf (with its
 // list / grid toggle), HeroShelf + HeroCard, Shelf + ShelfCard. Explore's mood pages reuse
@@ -13,6 +14,8 @@ struct BrowseSectionHeader: View {
     var trailing: AnyView?
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(ShelfLocalization.title(title))
@@ -33,6 +36,8 @@ struct BrowseSectionHeader: View {
         }
         .padding(.horizontal, BrowseMetrics.gutter)
         .padding(.vertical, 10)
+
+        }
     }
 }
 
@@ -44,6 +49,8 @@ struct HomeShelfRow: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             BrowseSectionHeader(title: shelf.title, subtitle: shelf.subtitle)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -56,9 +63,11 @@ struct HomeShelfRow: View {
                 }
                 .padding(.horizontal, BrowseMetrics.gutter)
             }
-            .scrollClipDisabled()
+            .bitChordScrollClipDisabled()
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
+
+        }
     }
 }
 
@@ -77,6 +86,8 @@ struct HomeShelfCard: View {
     let item: ShelfItem
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.card, width: BrowseMetrics.shelfCardWidth, cornerRadius: 12)
             Text(item.title)
@@ -93,6 +104,8 @@ struct HomeShelfCard: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("shelfCard")
+
+        }
     }
 }
 
@@ -104,11 +117,15 @@ struct HeroShelf: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             BrowseSectionHeader(title: shelf.title, subtitle: shelf.subtitle)
             HeroCardsRow(items: shelf.items, width: width, onOpen: onOpen, onMenu: onMenu)
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
+
+        }
     }
 }
 
@@ -119,6 +136,8 @@ private struct HeroCardsRow: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         let cardWidth = BrowseMetrics.heroCardWidth(width)
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: BrowseMetrics.cardSpacing) {
@@ -130,7 +149,9 @@ private struct HeroCardsRow: View {
             }
             .padding(.horizontal, BrowseMetrics.gutter)
         }
-        .scrollClipDisabled()
+        .bitChordScrollClipDisabled()
+
+        }
     }
 }
 
@@ -140,6 +161,8 @@ struct HeroCard: View {
     let width: CGFloat
 
     var body: some View {
+        WithPerceptionTracking {
+
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         // The artwork is square and the card isn't: it fills the card's own frame and is cropped
         // to it, rather than sizing the card.
@@ -153,6 +176,8 @@ struct HeroCard: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("heroCard")
+
+        }
     }
 
     private var caption: some View {
@@ -185,10 +210,12 @@ struct RecentShelf: View {
     let onOpen: (ShelfItem) -> Void
     var onMenu: ((ShelfItem) -> Void)?
 
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     private static let tracksPerColumn = 4
 
     var body: some View {
+        WithPerceptionTracking {
+
         let isList = settings.homeRecentsViewType == .list
         VStack(alignment: .leading, spacing: 0) {
             BrowseSectionHeader(title: shelf.title, subtitle: shelf.subtitle, trailing: AnyView(toggle(isList: isList)))
@@ -208,12 +235,14 @@ struct RecentShelf: View {
                     .padding(.horizontal, BrowseMetrics.gutter)
                 }
                 // A free-scrolling row, as HomeScreen.kt's plain LazyRow (no snapping).
-                .scrollClipDisabled()
+                .bitChordScrollClipDisabled()
             } else {
                 HeroCardsRow(items: shelf.items, width: width, onOpen: onOpen, onMenu: onMenu)
             }
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
+
+        }
     }
 
     private var columns: [[ShelfItem]] {
@@ -246,6 +275,8 @@ private struct RecentTrackRow: View {
     var onMenu: ((ShelfItem) -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 12) {
             CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.row, width: 48, cornerRadius: 7)
             VStack(alignment: .leading, spacing: 0) {
@@ -286,6 +317,8 @@ private struct RecentTrackRow: View {
             }
         }
         .accessibilityIdentifier("recentTrack")
+
+        }
     }
 }
 

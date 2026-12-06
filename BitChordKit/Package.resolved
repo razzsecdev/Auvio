@@ -1,24 +1,33 @@
 {
-  "originHash" : "fe1a9f6a1a2e198412b536d90cb9b97dff4aa896d430cac46f9e4e0ce798295f",
-  "pins" : [
+  "originHash": "fe1a9f6a1a2e198412b536d90cb9b97dff4aa896d430cac46f9e4e0ce798295f",
+  "pins": [
     {
-      "identity" : "amsmb2",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/amosavian/AMSMB2.git",
-      "state" : {
-        "revision" : "1726aaaf7adf63d7d1d2a0c5d1b0e635028215c0",
-        "version" : "4.0.3"
+      "identity": "amsmb2",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/amosavian/AMSMB2.git",
+      "state": {
+        "revision": "1726aaaf7adf63d7d1d2a0c5d1b0e635028215c0",
+        "version": "4.0.3"
       }
     },
     {
-      "identity" : "onnxruntime-swift-package-manager",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/microsoft/onnxruntime-swift-package-manager",
-      "state" : {
-        "revision" : "b7fb7f7dea8a2469e6335d95a61b8f36d0dc83b2",
-        "version" : "1.24.2"
+      "identity": "onnxruntime-swift-package-manager",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/tryAGI/onnxruntime-swift-package-manager",
+      "state": {
+        "revision": "39ec45a96a53b3cacbef38a6fbf0fb27fa6d5369",
+        "version": "1.24.2"
+      }
+    },
+    {
+      "identity": "swift-perception",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/pointfreeco/swift-perception",
+      "state": {
+        "revision": "597afd46249f4a71885b95d26b26cc5b893daf32",
+        "version": "2.0.12"
       }
     }
   ],
-  "version" : 3
+  "version": 3
 }

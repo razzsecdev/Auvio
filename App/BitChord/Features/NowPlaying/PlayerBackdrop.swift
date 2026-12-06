@@ -1,6 +1,7 @@
 import BitChordCore
 import SwiftUI
 import Theming
+import Perception
 
 // Ports ui/player/PlayerMeshBackdrop.kt (the artwork's own colours reduced to a mesh, hung from
 // where the sleeve stops), its PlayerArtworkBlurBackdrop (one pre-blurred cover for the lyrics and
@@ -29,6 +30,8 @@ struct PlayerMeshBackdrop: View {
     @State private var fade = PlayerMeshFade()
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { proxy in
             let fraction = proxy.size.height > 0 ? min(max(seam / proxy.size.height, 0), 1) : 0
             TimelineView(.animation(minimumInterval: nil, paused: fade.incoming == nil)) { timeline in
@@ -45,7 +48,7 @@ struct PlayerMeshBackdrop: View {
             .overlay(PlayerScrimGradient(stops: ArtworkMeshBackdropStyle.scrimStops))
         }
         .accessibilityHidden(true)
-        .onChange(of: mesh, initial: true) { _, next in
+        .bitChordOnChange(of: mesh, initial: true) { _, next in
             fade.receive(next, at: Date.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion)
         }
         .task(id: fade.incoming?.id) {
@@ -54,6 +57,8 @@ struct PlayerMeshBackdrop: View {
             try? await Task.sleep(for: .seconds(PlayerMeshFade.duration + 0.05))
             guard !Task.isCancelled else { return }
             fade.settle(at: Date.timeIntervalSinceReferenceDate)
+        }
+
         }
     }
 }
@@ -64,10 +69,14 @@ private struct MeshLayerView: View {
     let seamFraction: Double
 
     var body: some View {
+        WithPerceptionTracking {
+
         if #available(iOS 18.0, *) {
             mesh.gridLayout(seamFraction: seamFraction).meshGradient()
         } else {
             MeshTextureLayer(mesh: mesh, seamFraction: seamFraction)
+        }
+
         }
     }
 }
@@ -79,6 +88,8 @@ private struct MeshTextureLayer: View {
     let seamFraction: Double
 
     var body: some View {
+        WithPerceptionTracking {
+
         Canvas { context, size in
             let regions = ArtworkMesh.textureRegions(in: size, seam: size.height * seamFraction)
             if regions.held.height > 0, let row = mesh.seamRowImage() {
@@ -88,6 +99,8 @@ private struct MeshTextureLayer: View {
                 context.draw(Image(decorative: texture, scale: 1).interpolation(.medium).resizable(), in: regions.body)
             }
         }
+
+        }
     }
 }
 
@@ -96,8 +109,12 @@ struct PlayerScrimGradient: View {
     let stops: [ThemeGradientStop]
 
     var body: some View {
+        WithPerceptionTracking {
+
         LinearGradient(stops: stops.map { Gradient.Stop(color: $0.color.color, location: $0.location) }, startPoint: .top, endPoint: .bottom)
             .allowsHitTesting(false)
+
+        }
     }
 }
 
@@ -124,6 +141,8 @@ struct PlayerArtworkBlurBackdrop: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         // The cover hangs in an overlay of the flexible base colour: a filled image laid out
         // directly would size the surface to the picture (wider than a portrait window) and push
         // everything beside it off screen.
@@ -160,6 +179,8 @@ struct PlayerArtworkBlurBackdrop: View {
             image = made
             shownURL = url
         }
+
+        }
     }
 }
 
@@ -177,6 +198,8 @@ struct PlayerLegacyMeshBackdrop: View {
     @State private var phase: Double = 0
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { proxy in
             ZStack {
                 BlobLayer(colors: MeshGradientColors(palette: palette), phase: phase)
@@ -191,11 +214,13 @@ struct PlayerLegacyMeshBackdrop: View {
         .overlay(PlayerScrimGradient(stops: MeshGradientLayout.scrimStops))
         .animation(reduceMotion ? nil : .easeInOut(duration: MeshGradientMotion.colorFadeDuration), value: palette)
         .accessibilityHidden(true)
-        .onChange(of: trackKey, initial: true) {
+        .bitChordOnChange(of: trackKey, initial: true) {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: MeshGradientMotion.defaultDriftDuration)) {
                 phase += MeshGradientMotion.driftRadians
             }
+        }
+
         }
     }
 }
@@ -211,6 +236,8 @@ private struct BlobLayer: View, Animatable {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         Canvas { context, size in
             for blob in MeshGradientLayout.blobs(colors: colors, phase: phase, in: size) {
                 let rect = CGRect(x: blob.center.x - blob.radius, y: blob.center.y - blob.radius, width: blob.radius * 2, height: blob.radius * 2)
@@ -224,5 +251,7 @@ private struct BlobLayer: View, Animatable {
             }
         }
         .background(colors.base.color)
+
+        }
     }
 }

@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 /// Where a track goes: one of the account's playlists, or a new one (ports
 /// ui/components/PlaylistPickerSheet.kt, with the callbacks MainActivity.kt wires into it).
@@ -14,7 +15,7 @@ import SwiftUI
 struct PlaylistPickerSheet: View {
     let songs: [Song]
 
-    @Environment(AppModel.self) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var creating: Bool
     @State private var selection = PlaylistPickerSelection()
@@ -27,6 +28,8 @@ struct PlaylistPickerSheet: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         Group {
             if creating {
                 NewPlaylistForm(onBack: songs.isEmpty ? nil : { creating = false }) { title, privacy in
@@ -43,6 +46,8 @@ struct PlaylistPickerSheet: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("sheet.playlistPicker")
         .inAppLayoutDirection()
+
+        }
     }
 
     private var picker: some View {
@@ -91,7 +96,7 @@ struct PlaylistPickerSheet: View {
             .padding(.top, 12)
             .padding(.bottom, 24)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
     }
 
     /// One line for the whole batch, saying the outcome that matters most (MainActivity's `onAdd`).
@@ -151,6 +156,8 @@ private struct PlaylistRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 16) {
                 ArtworkImage(playlist.thumbnailUrl, pixels: ArtworkSize.row, cornerRadius: 7)
@@ -178,6 +185,8 @@ private struct PlaylistRow: View {
         .buttonStyle(SheetRowButtonStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("picker.playlist")
+
+        }
     }
 }
 
@@ -193,6 +202,8 @@ struct NewPlaylistForm: View {
     @FocusState private var focused: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         ScrollView {
             VStack(spacing: 0) {
                 SheetPanelHeader(title: L10n.newPlaylist, subtitle: L10n.savedToYoutubeMusicAccount, onBack: onBack)
@@ -221,11 +232,13 @@ struct NewPlaylistForm: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
         // Opened to be typed into: the keyboard comes up with it.
         .onAppear { focused = true }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("sheet.newPlaylist")
+
+        }
     }
 
     private func submit() {
@@ -250,6 +263,8 @@ private struct PrivacyPill: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button {
             Haptics.shared.play(.select)
             action()
@@ -268,5 +283,7 @@ private struct PrivacyPill: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("privacy.\(option.rawValue)")
+
+        }
     }
 }

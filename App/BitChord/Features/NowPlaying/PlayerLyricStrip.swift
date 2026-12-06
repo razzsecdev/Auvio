@@ -1,6 +1,7 @@
 import BitChordCore
 import Lyrics
 import SwiftUI
+import Perception
 
 // Ports the two lyric lines the player itself draws, from ui/player/PlayerLyrics.kt:
 // CurrentLyricStrip (the current line, one line, directly above the scrubber) and
@@ -15,10 +16,12 @@ struct PlayerLyricStrip: View {
     let session: LyricsSession
     var onOpen: () -> Void
 
-    @Environment(PlayerController.self) private var player
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordSettings) private var settings
 
     var body: some View {
+        WithPerceptionTracking {
+
         Group {
             if settings.syncedLyrics {
                 content
@@ -35,6 +38,8 @@ struct PlayerLyricStrip: View {
         // off it than it is; nudged down into that dead space (CurrentLyricStrip's offset).
         .offset(y: 6)
         .accessibilityIdentifier("nowPlaying.lyricStrip")
+
+        }
     }
 
     @ViewBuilder
@@ -59,7 +64,7 @@ struct PlayerLyricStrip: View {
             Image(systemName: AppSymbol.musicNote)
                 .font(.footnote)
                 .foregroundStyle(.white.opacity(0.4))
-                .symbolEffect(.pulse, options: .repeating)
+                .bitChordSymbolEffect(.pulse, repeating: true)
                 .accessibilityHidden(true)
         }
     }
@@ -76,6 +81,8 @@ struct LyricStripRow<Words: View>: View {
     @ViewBuilder let words: () -> Words
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button {
             Haptics.shared.play(.tap)
             onOpen()
@@ -105,6 +112,8 @@ struct LyricStripRow<Words: View>: View {
         .buttonStyle(LyricStripPressStyle())
         .clipShape(RoundedRectangle(cornerRadius: LyricStripMetrics.cornerRadius))
         .accessibilityHint(L10n.openLyrics)
+
+        }
     }
 }
 
@@ -141,10 +150,10 @@ enum LyricStripMetrics {
 /// Which line the strip is on, updated from the frame clock only when it changes — the clock
 /// ticks every frame and must not invalidate the strip's body that often.
 @MainActor
-@Observable
+@Perceptible
 final class LyricStripTracker {
     private(set) var index = -1
-    @ObservationIgnored var lines: [LyricLine] = []
+    @PerceptionIgnored var lines: [LyricLine] = []
 
     func update(positionMs: Int) {
         let next = lines.lastIndex { $0.timeMs <= positionMs } ?? -1
@@ -182,7 +191,7 @@ private struct SyncedLyricStripLine: View {
     let offsetMs: Int
     let onOpen: () -> Void
 
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -190,6 +199,8 @@ private struct SyncedLyricStripLine: View {
     @State private var tracker = LyricStripTracker()
 
     var body: some View {
+        WithPerceptionTracking {
+
         let item = LyricStripItem(lines: lines, index: tracker.index)
         let reduceMotion = settings.reduceAnimation || systemReduceMotion
         LyricStripRow(instrumental: item.instrumental, onOpen: onOpen) {
@@ -205,7 +216,7 @@ private struct SyncedLyricStripLine: View {
         .background {
             LyricClockFeed(player: player, clock: clock, offsetMs: offsetMs, trackKey: player.currentSong?.videoId ?? "")
         }
-        .onChange(of: lines, initial: true) {
+        .bitChordOnChange(of: lines, initial: true) {
             tracker.lines = lines
             tracker.update(positionMs: clock.positionMs)
         }
@@ -215,8 +226,10 @@ private struct SyncedLyricStripLine: View {
             clock.resume()
             tracker.update(positionMs: clock.positionMs)
         }
-        .onChange(of: scenePhase == .active, initial: true) { _, active in clock.isRunnable = active }
+        .bitChordOnChange(of: scenePhase == .active, initial: true) { _, active in clock.isRunnable = active }
         .onDisappear { clock.stop() }
+
+        }
     }
 
     @ViewBuilder
@@ -306,6 +319,8 @@ struct PlayerLyricsStatus: View {
     var onChange: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 8) {
             let status = Self.status(session)
             if !status.isEmpty {
@@ -331,6 +346,8 @@ struct PlayerLyricsStatus: View {
         .font(.headline)
         .frame(height: 26)
         .offset(y: 6)
+
+        }
     }
 
     /// Android's status line without the translation states (the translation lives with the
@@ -355,6 +372,8 @@ private struct LyricsUnavailableLine: View {
     @State private var visible = true
 
     var body: some View {
+        WithPerceptionTracking {
+
         Text(L10n.lyricsNotAvailable)
             .foregroundStyle(.white.opacity(0.55))
             .opacity(visible ? 1 : 0)
@@ -364,6 +383,8 @@ private struct LyricsUnavailableLine: View {
                 guard !Task.isCancelled else { return }
                 withAnimation(.easeInOut(duration: Self.fade)) { visible = false }
             }
+
+        }
     }
 }
 

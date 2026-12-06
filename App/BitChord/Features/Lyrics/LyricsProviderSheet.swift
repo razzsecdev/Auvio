@@ -1,6 +1,7 @@
 import BitChordCore
 import Lyrics
 import SwiftUI
+import Perception
 
 /// What one provider row says and whether it can be tapped (LyricsProviderRow's rules).
 struct LyricsProviderRowState: Equatable {
@@ -51,8 +52,8 @@ struct LyricsProviderRowState: Equatable {
 /// supplies the handle and the drag to dismiss.
 struct LyricsProviderSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(AppSettings.self) private var settings
-    @Environment(LyricsSession.self) private var injectedSession: LyricsSession?
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @Environment(\.bitChordLyricsSession) private var injectedSession: LyricsSession?
     /// Only reached when nothing injected the player's session: every row then reads "not
     /// fetched" and taps are inert, since there is no track to look up.
     @State private var detachedSession = LyricsSession()
@@ -63,6 +64,8 @@ struct LyricsProviderSheet: View {
     private var session: LyricsSession { injectedSession ?? detachedSession }
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             Text(L10n.chooseLyricsProvider)
                 .font(.system(size: titleSize, weight: .bold))
@@ -86,18 +89,20 @@ struct LyricsProviderSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 20)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
         }
         .frame(maxWidth: 640)
         .environment(\.colorScheme, .dark)
         .presentationDragIndicator(.visible)
-        .presentationBackground { PlayerDrawerBackground() }
-        .onChange(of: session.source) { _, source in
+        .bitChordPresentationBackground { PlayerDrawerBackground() }
+        .bitChordOnChange(of: session.source) { _, source in
             if let requested, source == requested { dismiss() }
         }
         // A container: without this the identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lyrics.providerSheet")
+
+        }
     }
 
     private func select(_ row: LyricsProviderRowState) {
@@ -113,6 +118,8 @@ private struct LyricsProviderRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button {
             // Not `.disabled`: that would wash the row out on top of the row's own alphas.
             guard row.enabled else { return }
@@ -163,5 +170,7 @@ private struct LyricsProviderRow: View {
         .accessibilityRemoveTraits(row.enabled ? [] : .isButton)
         .accessibilityAddTraits(row.current ? .isSelected : [])
         .accessibilityIdentifier("lyricsProvider.\(row.source.rawValue)")
+
+        }
     }
 }

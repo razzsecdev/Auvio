@@ -2,6 +2,7 @@ import BitChordCore
 import Foundation
 import InnerTube
 import SwiftUI
+import Perception
 
 // Shared plumbing for the Browse screens (Home, Explore, a mood/genre page, Search): the slice of
 // YTMusicRepository they call, Android's `friendly()` error text, the page metrics of
@@ -172,6 +173,8 @@ struct CroppedArtwork: View {
     var placeholderSymbol: String = AppSymbol.musicNote
 
     var body: some View {
+        WithPerceptionTracking {
+
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         Color.clear
             .frame(width: width, height: height ?? width)
@@ -179,5 +182,7 @@ struct CroppedArtwork: View {
             .clipShape(shape)
             .overlay(shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
             .accessibilityHidden(true)
+
+        }
     }
 }

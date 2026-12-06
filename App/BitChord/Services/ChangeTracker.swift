@@ -1,7 +1,7 @@
 import Foundation
-import Observation
+import Perception
 
-/// Re-runs `apply` whenever what `read` observes changes, for wiring one `@Observable` object's
+/// Re-runs `apply` whenever what `read` observes changes, for wiring one `@Perceptible` object's
 /// state into another (settings into the engine, the queue into the engine's look-ahead).
 ///
 /// `withObservationTracking` fires once per registration; this re-arms after every change and
@@ -29,7 +29,7 @@ final class ChangeTracker {
 
     private func arm<Value: Equatable>(read: @escaping @MainActor () -> Value, last: Value, apply: @escaping @MainActor (Value) -> Void) {
         guard !cancelled else { return }
-        withObservationTracking {
+        withPerceptionTracking {
             _ = read()
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in

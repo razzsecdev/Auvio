@@ -5,6 +5,7 @@ import os
 import SwiftUI
 import Theming
 import UIKit
+import Perception
 
 // Ports ui/components/RemoteArtwork.kt and the image loader BitChordApplication.kt configured for
 // Coil: a memory cache sized to a share of RAM under an absolute ceiling, a 100 MB disk cache
@@ -380,6 +381,8 @@ struct ArtworkImage: View {
     @State private var keepsImage = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         // The plate sets the size; everything else is an overlay proposed that same size.
         Rectangle()
@@ -411,6 +414,8 @@ struct ArtworkImage: View {
                     loadedURL = url
                 }
             }
+
+        }
     }
 
     /// The loaded image, or one already in memory so a reused row never flashes its placeholder.

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 // Ports the parts of ui/components/Skeletons.kt the Browse screens use: grey stand-ins laid out
 // to the same metrics as the real rows and cards, so nothing jumps when the data lands.
@@ -19,6 +20,8 @@ struct ShimmerBlock<S: Shape>: View {
     private static var period: Double { 1.4 }
 
     var body: some View {
+        WithPerceptionTracking {
+
         if reduceMotion {
             shape.fill(Color(.secondarySystemFill))
         } else {
@@ -42,6 +45,8 @@ struct ShimmerBlock<S: Shape>: View {
                     }
             }
         }
+
+        }
     }
 }
 
@@ -57,10 +62,14 @@ private struct SkeletonLine: View {
     let height: CGFloat
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { proxy in
             ShimmerBlock(cornerRadius: 4).frame(width: proxy.size.width * fraction, height: height)
         }
         .frame(height: height)
+
+        }
     }
 }
 
@@ -69,9 +78,13 @@ private struct SectionHeaderSkeleton: View {
     var index = 0
 
     var body: some View {
+        WithPerceptionTracking {
+
         SkeletonLine(fraction: titleWidths[index % titleWidths.count] * 0.7, height: 18)
             .padding(.horizontal, BrowseMetrics.gutter)
             .padding(.vertical, 10)
+
+        }
     }
 }
 
@@ -81,6 +94,8 @@ struct BrowseRowSkeleton: View {
     var circular = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 14) {
             Group {
                 if circular { ShimmerBlock(shape: Circle()) } else { ShimmerBlock(cornerRadius: 8) }
@@ -94,6 +109,8 @@ struct BrowseRowSkeleton: View {
         .padding(.horizontal, BrowseMetrics.gutter)
         .padding(.vertical, 8)
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -102,6 +119,8 @@ struct ShelfCardsSkeleton: View {
     var index = 0
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             SectionHeaderSkeleton(index: index)
             HStack(alignment: .top, spacing: BrowseMetrics.cardSpacing) {
@@ -121,6 +140,8 @@ struct ShelfCardsSkeleton: View {
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -129,11 +150,15 @@ private struct HeroShelfSkeleton: View {
     let width: CGFloat
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             SectionHeaderSkeleton()
             heroCards(width: width)
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
+
+        }
     }
 }
 
@@ -156,6 +181,8 @@ struct RecentsSkeleton: View {
     let width: CGFloat
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 SkeletonLine(fraction: titleWidths[0] * 0.7, height: 18)
@@ -184,6 +211,8 @@ struct RecentsSkeleton: View {
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -194,6 +223,8 @@ struct FeedSkeleton: View {
     let width: CGFloat
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             if firstIsHero {
                 HeroShelfSkeleton(width: width)
@@ -203,5 +234,7 @@ struct FeedSkeleton: View {
             }
         }
         .accessibilityHidden(true)
+
+        }
     }
 }

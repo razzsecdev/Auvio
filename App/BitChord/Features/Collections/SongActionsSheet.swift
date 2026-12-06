@@ -5,6 +5,7 @@ import Playback
 import PlaybackPolicy
 import SwiftUI
 import Theming
+import Perception
 
 /// The song menu (ports ui/components/SongActionsSheet.kt, with the callbacks MainActivity.kt wires
 /// into it).
@@ -19,8 +20,8 @@ import Theming
 struct SongActionsSheet: View {
     let song: Song
 
-    @Environment(AppModel.self) private var model
-    @Environment(PlayerController.self) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordPlayer) private var player
     @Environment(\.dismiss) private var dismiss
     @State private var pickingSleepTimer = false
     @State private var links: Song?
@@ -42,6 +43,8 @@ struct SongActionsSheet: View {
     private var artistId: String? { nonEmpty(song.artistId) ?? nonEmpty(links?.artistId) }
 
     var body: some View {
+        WithPerceptionTracking {
+
         ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
             ScrollView {
                 VStack(spacing: 0) {
@@ -54,8 +57,8 @@ struct SongActionsSheet: View {
                 .padding(.top, 12)
                 .padding(.bottom, 24)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .presentationBackground { TintedSheetBackground(artwork: song.thumbnailUrl, palette: palette) }
+            .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
+            .bitChordPresentationBackground { TintedSheetBackground(artwork: song.thumbnailUrl, palette: palette) }
             .presentationDragIndicator(.visible)
             .tint(palette.accentColor)
         }
@@ -71,6 +74,8 @@ struct SongActionsSheet: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("sheet.songActions")
         .inAppLayoutDirection()
+
+        }
     }
 
     @ViewBuilder
@@ -268,9 +273,11 @@ struct SongDownloadRow: View {
     let isOffline: Bool
     let accent: Color
 
-    @Environment(AppModel.self) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
 
     var body: some View {
+        WithPerceptionTracking {
+
         let store = CollectionsStore.shared(for: model)
         let service = store.service
         switch service.downloadState(song.videoId) {
@@ -308,6 +315,8 @@ struct SongDownloadRow: View {
                 }
             }
         }
+
+        }
     }
 }
 
@@ -318,9 +327,11 @@ struct SleepTimerPicker: View {
     let divider: Color
     let onBack: () -> Void
 
-    @Environment(PlayerController.self) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     var body: some View {
+        WithPerceptionTracking {
+
         let timer = player.sleepTimer
         VStack(spacing: 0) {
             TimelineView(.periodic(from: .now, by: 1)) { _ in
@@ -342,6 +353,8 @@ struct SleepTimerPicker: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("sheet.sleepTimer")
+
+        }
     }
 
     private func subtitle(_ timer: SleepTimerState?) -> String {

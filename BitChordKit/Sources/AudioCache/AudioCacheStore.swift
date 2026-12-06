@@ -146,7 +146,6 @@ actor AudioCacheStore {
     }
 
     nonisolated let directory: URL
-    private let executorQueue: DispatchSerialQueue
     private let configuration: Configuration
     private var entries: [AudioCacheKey: Entry] = [:]
     private var evictor: AudioCacheEvictor
@@ -161,14 +160,9 @@ actor AudioCacheStore {
     /// public method awaits it before touching state, so nobody sees a half-loaded index.
     private var loadTask: Task<Void, Never>? = nil
 
-    nonisolated var unownedExecutor: UnownedSerialExecutor {
-        executorQueue.asUnownedSerialExecutor()
-    }
-
     init(configuration: Configuration) throws {
         self.configuration = configuration
         self.directory = configuration.directory
-        self.executorQueue = DispatchSerialQueue(label: "com.music.bitchord.AudioCache", qos: .utility)
         self.limitBytes = configuration.limitBytes
         self.evictor = AudioCacheEvictor(
             maxBytes: configuration.limitBytes,

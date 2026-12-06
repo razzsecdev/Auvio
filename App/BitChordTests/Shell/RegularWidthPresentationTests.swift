@@ -10,7 +10,11 @@ final class RegularWidthPresentationTests: XCTestCase {
     private func regularShell() -> (host: UIViewController, router: AppRouter) {
         let app = makeAppModel(self)
         let host = hostInScene(AppShell(model: app), test: self, size: CGSize(width: 1024, height: 768))
-        host.traitOverrides.horizontalSizeClass = .regular
+        if #available(iOS 17.0, *) {
+            host.traitOverrides.horizontalSizeClass = .regular
+        } else {
+            host.view.frame = CGRect(x: 0, y: 0, width: 1024, height: 768)
+        }
         return (host, app.router)
     }
 

@@ -3,7 +3,7 @@ import AudioCache
 import Automix
 import BitChordCore
 import Foundation
-import Observation
+import Perception
 import ListenTogether
 import Playback
 import PlaybackPolicy
@@ -821,7 +821,7 @@ final class RequestCounter: @unchecked Sendable {
 }
 
 /// A connection a test flips, readable inside an observation like the real monitor's status.
-@MainActor @Observable
+@MainActor @Perceptible
 final class FlippableConnection {
     var unmetered = true
 }

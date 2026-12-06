@@ -174,7 +174,9 @@ extension PlayableItem.Source {
             // Not exported as a constant, but the documented-by-convention key AVFoundation reads.
             options["AVURLAssetHTTPHeaderFieldsKey"] = stream.headers
         }
-        if let mime = stream.mimeType?.split(separator: ";").first.map(String.init), !mime.isEmpty {
+        if #available(iOS 17.0, *),
+           let mime = stream.mimeType?.split(separator: ";").first.map(String.init),
+           !mime.isEmpty {
             options[AVURLAssetOverrideMIMETypeKey] = mime
         }
         return AVURLAsset(url: stream.url, options: options)

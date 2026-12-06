@@ -1,6 +1,7 @@
 import BitChordCore
 import Downloads
 import SwiftUI
+import Perception
 
 /// Ports ui/components/DownloadManagerSheet.kt: every track asked for this sitting, what became of
 /// it, and a way out of the ones still going.
@@ -10,10 +11,12 @@ import SwiftUI
 /// batch download is precisely when a user can't tell from a name whether the right thing is being
 /// fetched. Closing the sheet marks the batch seen, which is what takes the top-bar indicator down.
 struct DownloadManagerSheet: View {
-    @Environment(AppModel.self) private var model
+    @RequiredEnvironment(\.bitChordAppModel) private var model
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        WithPerceptionTracking {
+
         let context = DownloadsContext.shared(for: model)
         DownloadManagerList(session: context.service.session,
                             waitingForWiFi: context.service.isWaitingForWiFi,
@@ -21,6 +24,8 @@ struct DownloadManagerSheet: View {
                             onRetry: { context.service.retryDownload($0) },
                             onClose: { dismiss() })
             .onDisappear { context.service.session.markSeen() }
+
+        }
     }
 }
 
@@ -33,6 +38,8 @@ struct DownloadManagerList: View {
     let onClose: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         let state = session.state
         // Newest ask last, the order the queue will actually reach them in.
         let items = state.items.sorted { $0.sequence < $1.sequence }
@@ -65,6 +72,8 @@ struct DownloadManagerList: View {
         .presentationDragIndicator(.visible)
         .environment(\.layoutDirection, LanguageBundle.layoutDirection)
         .accessibilityIdentifier("sheet.downloadManager")
+
+        }
     }
 
     private func header(_ state: DownloadSession.State, items: [DownloadSession.Item]) -> some View {
@@ -144,6 +153,8 @@ struct DownloadManagerRow: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 14) {
             ZStack {
                 ArtworkImage(song: item.song, pixels: ArtworkSize.row)
@@ -176,6 +187,8 @@ struct DownloadManagerRow: View {
         .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("downloadManager.row")
+
+        }
     }
 
     /// The release is worth naming where there is one: in forty rows off three albums, the credit

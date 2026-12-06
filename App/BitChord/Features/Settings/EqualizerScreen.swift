@@ -1,6 +1,7 @@
 import AudioDSP
 import BitChordCore
 import SwiftUI
+import Perception
 
 // Ports ui/screens/EqualizerScreen.kt.
 //
@@ -14,12 +15,14 @@ import SwiftUI
 
 /// The app's own equaliser (`AppRoute.equalizer`, from Settings › Playback › Equalizer).
 struct EqualizerScreen: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(PlayerController.self) private var player
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordPlayer) private var player
     @State private var pickingPreset = false
 
     var body: some View {
-        @Bindable var settings = settings
+        WithPerceptionTracking {
+
+        @Perception.Bindable var settings = settings
         let enabled = settings.equalizerEnabled
         List {
             SettingsGroup(footer: L10n.equalizerFooter, topSpacing: 8) {
@@ -46,7 +49,7 @@ struct EqualizerScreen: View {
                     .labelsHidden()
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
-                    .sensoryFeedback(.selection, trigger: settings.equalizerMode)
+                    .bitChordSensoryFeedback(.selection, trigger: settings.equalizerMode)
                 }
 
                 switch settings.equalizerMode {
@@ -78,13 +81,15 @@ struct EqualizerScreen: View {
         .navigationTitle(L10n.equalizer)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $pickingPreset) { presetSheet }
+
+        }
     }
 
     // MARK: Dynamic
 
     @ViewBuilder
     private var dynamicSections: some View {
-        @Bindable var settings = settings
+        @Perception.Bindable var settings = settings
         SettingsGroup(header: L10n.equalizerTone,
                       footer: settings.equalizerFocused ? L10n.equalizerFocusedFooter : L10n.equalizerBroadFooter) {
             TonePad(x: settings.equalizerToneX, y: settings.equalizerToneY) { x, y in
@@ -107,7 +112,7 @@ struct EqualizerScreen: View {
 
     @ViewBuilder
     private var manualSections: some View {
-        @Bindable var settings = settings
+        @Perception.Bindable var settings = settings
         SettingsGroup {
             SettingsRow(symbol: "waveform", title: L10n.equalizerPreset,
                         value: EqualizerMath.preset(of: settings.equalizerBands).settingsLabel) {
@@ -153,6 +158,8 @@ private struct TonePad: View {
     private let dotRadius: CGFloat = 2.5
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { proxy in
             let size = proxy.size
             ZStack(alignment: .topLeading) {
@@ -209,6 +216,8 @@ private struct TonePad: View {
         }
         .accessibilityAction(named: Text("\(L10n.equalizerContour) +")) { onChange(x, min(y + 1, steps)) }
         .accessibilityAction(named: Text("\(L10n.equalizerContour) −")) { onChange(x, max(y - 1, -steps)) }
+
+        }
     }
 
     private func puckCenter(in size: CGSize) -> CGPoint {
@@ -226,6 +235,8 @@ private struct ToneReadout: View {
     let y: Int
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 8) {
             Image(systemName: "water.waves")
                 .accessibilityLabel(L10n.equalizerTilt)
@@ -238,6 +249,8 @@ private struct ToneReadout: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+
+        }
     }
 }
 
@@ -248,6 +261,8 @@ private struct EqualizerChoiceRow: View {
     let onSelect: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button {
             guard !selected else { return }
             Haptics.shared.play(.select)
@@ -269,6 +284,8 @@ private struct EqualizerChoiceRow: View {
         // Android's RowDivider starts at the text inset even under these glyph-less rows.
         .alignmentGuide(.listRowSeparatorLeading) { _ in SettingsMetrics.textInset }
         .accessibilityAddTraits(selected ? .isSelected : [])
+
+        }
     }
 }
 
@@ -280,6 +297,8 @@ private struct BandSliders: View {
     @Binding var bands: [Float]
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 0) {
             ForEach(Array(EqualizerMath.bandsHz.enumerated()), id: \.offset) { index, hz in
                 let value = index < bands.count ? bands[index] : 0
@@ -306,6 +325,8 @@ private struct BandSliders: View {
         .padding(.vertical, 10)
         // Low to high, left to right, whatever the reading direction.
         .environment(\.layoutDirection, .leftToRight)
+
+        }
     }
 }
 
@@ -320,6 +341,8 @@ private struct BandFader: View {
     private let range = EqualizerMath.rangeDb
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { proxy in
             let usable = proxy.size.height - knobRadius * 2
             let centerY = knobRadius + usable / 2
@@ -372,6 +395,8 @@ private struct BandFader: View {
             @unknown default: break
             }
         }
+
+        }
     }
 }
 
@@ -387,6 +412,8 @@ private struct BalanceControl: View {
     private let trackHeight: CGFloat = 5
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 10) {
             HStack {
                 Text(L10n.equalizerBalanceLeft)
@@ -445,5 +472,7 @@ private struct BalanceControl: View {
         }
         .environment(\.layoutDirection, .leftToRight)
         .padding(.vertical, 6)
+
+        }
     }
 }

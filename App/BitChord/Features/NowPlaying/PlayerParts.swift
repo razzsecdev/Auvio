@@ -3,6 +3,7 @@ import Playback
 import PlaybackPolicy
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 // The pieces both layouts of the player share: the "Playing from" strip, the credits with the like
 // and menu discs, the menu itself, and the deck of controls under the artwork.
@@ -29,6 +30,8 @@ struct PlayerTopStrip: View {
     var onClose: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         ZStack(alignment: .top) {
             Button(action: onClose) {
                 Capsule()
@@ -58,6 +61,8 @@ struct PlayerTopStrip: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 34, alignment: .top)
+
+        }
     }
 }
 
@@ -90,12 +95,14 @@ struct PlayerCredits: View {
     /// The collapsed header over the lyrics or the queue: smaller, and it doesn't crawl.
     var compact = false
 
-    @Environment(PlayerController.self) private var player
-    @Environment(AppModel.self) private var app
-    @Environment(AppRouter.self) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
     @State private var titleOverflowing = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: compact ? 0 : 1) {
                 HStack(spacing: 6) {
@@ -138,6 +145,8 @@ struct PlayerCredits: View {
             PlayerMenuButton(model: model)
         }
         .frame(height: compact ? NowPlayingLayout.thumbSize : NowPlayingLayout.headerHeight)
+
+        }
     }
 
     private func open(_ browseId: String?) {
@@ -194,7 +203,7 @@ struct PlayerMenuEntry: Equatable {
 /// with `menuFromPlayer` — and, while the lyrics are up, the way into and out of the pick mode.
 struct PlayerMenuButton: View {
     let model: NowPlayingModel
-    @Environment(LyricsShareController.self) private var share: LyricsShareController?
+    @Environment(\.bitChordLyricsShare) private var share: LyricsShareController?
 
     /// Android's `lyricsShareGlyphVisible`: the page has to be the lyrics, there has to be a card
     /// to make here, and the panel has to hold something to pick.
@@ -210,6 +219,8 @@ struct PlayerMenuButton: View {
     }
 
     var body: some View {
+        WithPerceptionTracking {
+
         let entry = self.entry
         Button {
             Haptics.shared.play(entry.haptic)
@@ -226,6 +237,8 @@ struct PlayerMenuButton: View {
         // says which of the three it is.
         .accessibilityLabel(entry.label)
         .accessibilityIdentifier("nowPlaying.more")
+
+        }
     }
 }
 
@@ -242,12 +255,14 @@ struct PlayerDeck: View {
     var showsActions = true
     var compact = false
 
-    @Environment(PlayerController.self) private var player
-    @Environment(AppModel.self) private var app
-    @Environment(AppSettings.self) private var settings
-    @Environment(AppRouter.self) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 0) {
             if model.panes.lyricsOpen {
                 PlayerLyricsStatus(session: model.lyrics) { model.sheet = .lyricsProvider }
@@ -271,6 +286,8 @@ struct PlayerDeck: View {
                 PlayerActions(song: song, model: model)
             }
         }
+
+        }
     }
 }
 
@@ -279,9 +296,11 @@ struct PlayerDeck: View {
 struct PlayerTransport: View {
     var compact = false
 
-    @Environment(PlayerController.self) private var player
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     var body: some View {
+        WithPerceptionTracking {
+
         let locked = player.controlsLocked
         PlayerTransportRow(
             isPlaying: player.playWhenReady,
@@ -293,6 +312,8 @@ struct PlayerTransport: View {
             onPlayPause: { player.togglePlayPause() },
             onNext: { player.next() }
         )
+
+        }
     }
 }
 
@@ -301,11 +322,13 @@ struct PlayerActions: View {
     let song: Song
     let model: NowPlayingModel
 
-    @Environment(PlayerController.self) private var player
-    @Environment(AppModel.self) private var app
-    @Environment(AppRouter.self) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
 
     var body: some View {
+        WithPerceptionTracking {
+
         let output = AudioOutputStatus.shared.current
         let accountName = app.accounts.activeProfile?.name
         VStack(spacing: 12) {
@@ -333,6 +356,8 @@ struct PlayerActions: View {
                 ),
                 action: { if model.party.inParty { openListenTogether() } else { model.sheet = .output } }
             )
+        }
+
         }
     }
 

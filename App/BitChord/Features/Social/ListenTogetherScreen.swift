@@ -2,6 +2,7 @@ import BitChordCore
 import ListenTogether
 import SwiftUI
 import UIKit
+import Perception
 
 // Ports ui/screens/ListenTogetherScreen.kt and the part of MainActivity.kt that places it: the
 // page under a top bar titled "Listen together" whose trailing slot reads the party server's round
@@ -15,10 +16,14 @@ import UIKit
 
 /// One party, one code, up to ten signed-in devices.
 struct ListenTogetherScreen: View {
-    @Environment(AppModel.self) private var app
+    @RequiredEnvironment(\.bitChordAppModel) private var app
 
     var body: some View {
+        WithPerceptionTracking {
+
         ListenTogetherPage(service: service)
+
+        }
     }
 
     private var service: ListenTogetherService {
@@ -31,8 +36,8 @@ struct ListenTogetherScreen: View {
 
 /// The page over any ``ListenTogetherService`` (the live one, or a fake in tests).
 struct ListenTogetherPage: View {
-    @Environment(AppRouter.self) private var router
-    @Environment(PlayerController.self) private var player
+    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.bitChordPlayer) private var player
 
     @State private var model: ListenTogetherModel
     @State private var editingServer = false
@@ -45,7 +50,9 @@ struct ListenTogetherPage: View {
     }
 
     var body: some View {
-        @Bindable var model = model
+        WithPerceptionTracking {
+
+        @Perception.Bindable var model = model
         List {
             if !model.signedIn {
                 Section {
@@ -121,7 +128,7 @@ struct ListenTogetherPage: View {
                 if let toast { player.notice = QueueNotice(message: toast, symbol: nil) }
                 Task { await model.refreshServer() }
             }
-            .presentationBackground(.clear)
+            .bitChordPresentationBackground(.clear)
         }
         .task {
             await model.appeared()
@@ -138,7 +145,7 @@ struct ListenTogetherPage: View {
         #endif
         // Runs on appearing too, so this is also where an invite that opened the page is taken.
         .task(id: model.signedIn) { await takeInvite() }
-        .onChange(of: router.pendingPartyInvite) { Task { await takeInvite() } }
+        .bitChordOnChange(of: router.pendingPartyInvite) { Task { await takeInvite() } }
         .task {
             // The top bar's ping line stays current while the page is looked at: every 10 s, the
             // interval Android's health monitor uses while this screen is active.
@@ -146,6 +153,8 @@ struct ListenTogetherPage: View {
                 try? await Task.sleep(for: .seconds(10))
                 await model.refreshServer()
             }
+        }
+
         }
     }
 
@@ -268,10 +277,12 @@ struct ListenTogetherPage: View {
 
 /// The code, what is playing, who is in, and the way out.
 private struct InAPartySections: View {
-    @Bindable var model: ListenTogetherModel
+    @Perception.Bindable var model: ListenTogetherModel
     let onCopy: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         let state = model.state
         Section {
             // Wide tracking: a string read out loud and typed by somebody else, not a word.
@@ -339,6 +350,8 @@ private struct InAPartySections: View {
             }
             .accessibilityIdentifier("party.leave")
         }
+
+        }
     }
 }
 
@@ -349,6 +362,8 @@ private struct PartyNowPlayingSection: View {
     @State private var positionMs: Int64 = 0
 
     var body: some View {
+        WithPerceptionTracking {
+
         let state = model.state
         let track = state.playback.track
         Section(L10n.listenTogetherNowPlaying) {
@@ -371,6 +386,8 @@ private struct PartyNowPlayingSection: View {
                 try? await Task.sleep(for: .milliseconds(250))
             }
         }
+
+        }
     }
 }
 
@@ -383,6 +400,8 @@ private struct PartyMemberRow: View {
     let onKick: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 8) {
             // The member is one VoiceOver element; Remove stays a separate one. Combined into the
             // row, Remove became the row's default action, so double-tapping a name to hear it
@@ -419,6 +438,8 @@ private struct PartyMemberRow: View {
             }
         }
         .frame(minHeight: 36)
+
+        }
     }
 }
 
@@ -427,12 +448,16 @@ struct PartyBadge: View {
     let text: String
 
     var body: some View {
+        WithPerceptionTracking {
+
         Text(text)
             .font(.caption.weight(.semibold))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
             .background(Color(.tertiarySystemFill), in: Capsule())
+
+        }
     }
 }
 
@@ -441,6 +466,8 @@ private struct PartyActivitySection: View {
     let entries: [PartyActivity]
 
     var body: some View {
+        WithPerceptionTracking {
+
         Section {
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
@@ -461,6 +488,8 @@ private struct PartyActivitySection: View {
         } footer: {
             Text(L10n.listenTogetherActivityFooter)
         }
+
+        }
     }
 }
 
@@ -474,6 +503,8 @@ struct PartyRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 14) {
                 PartyRowIcon(symbol: symbol)
@@ -490,6 +521,8 @@ struct PartyRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+
+        }
     }
 }
 
@@ -497,11 +530,15 @@ struct PartyRowIcon: View {
     let symbol: String
 
     var body: some View {
+        WithPerceptionTracking {
+
         Image(systemName: symbol)
             .font(.body)
             .foregroundStyle(Color.accentColor)
             .frame(width: 26)
             .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -511,6 +548,8 @@ private struct ServerConnectionLine: View {
     let connection: PartyServerConnectionState
 
     var body: some View {
+        WithPerceptionTracking {
+
         switch connection {
         case .checking:
             line(nil, L10n.listenTogetherServerChecking, .secondary, spinner: true)
@@ -522,6 +561,8 @@ private struct ServerConnectionLine: View {
             line("icloud.slash", L10n.listenTogetherStatusAllOffline, .red)
         case .defaultOnline:
             EmptyView()
+        }
+
         }
     }
 
@@ -545,6 +586,8 @@ struct ServerPing: View {
     let connection: PartyServerConnectionState
 
     var body: some View {
+        WithPerceptionTracking {
+
         Group {
             switch connection {
             case .customFallback(let ms):
@@ -565,5 +608,7 @@ struct ServerPing: View {
         .font(.footnote.weight(.medium).monospacedDigit())
         .lineLimit(1)
         .accessibilityIdentifier("party.ping")
+
+        }
     }
 }

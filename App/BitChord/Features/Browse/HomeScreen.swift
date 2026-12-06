@@ -2,6 +2,7 @@ import BitChordCore
 import InnerTube
 import PlaybackQueue
 import SwiftUI
+import Perception
 
 /// Home (ports ui/screens/HomeScreen.kt and how MainActivity.kt places it on the Home tab).
 ///
@@ -17,13 +18,15 @@ import SwiftUI
 /// the song or album/playlist menu (none for artists). There is no toolbar of its own: the shared
 /// top bar is the only chrome.
 struct HomeScreen: View {
-    @Environment(AppModel.self) private var model
-    @Environment(AppSettings.self) private var settings
+    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.bitChordSettings) private var settings
     @State private var feed = HomeFeedModel()
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
 
     var body: some View {
+        WithPerceptionTracking {
+
         let state = feed.state
         GeometryReader { proxy in
             ScrollView {
@@ -94,6 +97,8 @@ struct HomeScreen: View {
         // A container: without this the screen identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.home")
+
+        }
     }
 
     private func shelfList(_ shelves: [HomeShelf], width: CGFloat) -> some View {
@@ -118,7 +123,7 @@ struct HomeScreen: View {
                 ShelfCardsSkeleton()
             }
         }
-        .onChange(of: feed.loadingMore) { _, busy in
+        .bitChordOnChange(of: feed.loadingMore) { _, busy in
             // A page that settled with the tail still on screen asks for the next one straight
             // away (HomeScreen.kt restarts its check on `loadingMore`). Only with the tail in view:
             // asking whenever a page settled would walk the whole feed with the reader at the top.
@@ -185,6 +190,8 @@ struct SignInBanner: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        WithPerceptionTracking {
+
         // Side by side as on Android; at the accessibility text sizes the button drops under the
         // text, or the pair runs off the screen's edge.
         let layout = typeSize.isAccessibilitySize
@@ -216,6 +223,8 @@ struct SignInBanner: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onSignIn() }
         .accessibilityIdentifier("home.signInBanner")
+
+        }
     }
 }
 
@@ -226,6 +235,8 @@ struct BrowseMessage: View {
     var action: (() -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(spacing: 16) {
             Text(message)
                 .font(.body)
@@ -241,5 +252,7 @@ struct BrowseMessage: View {
         .padding(.horizontal, BrowseMetrics.gutter + 12)
         .padding(.vertical, 48)
         .accessibilityIdentifier("browse.message")
+
+        }
     }
 }

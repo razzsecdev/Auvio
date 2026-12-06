@@ -1,5 +1,6 @@
 import BitChordCore
 import SwiftUI
+import Perception
 
 // Ports the app's chrome: ui/components/{FrostedTopBar, TopFadeBlur, BottomFadeScrim,
 // SearchField, QueueActionNotice, ArtworkBackdrop}.kt. Android faked Apple's materials with a
@@ -10,10 +11,14 @@ struct FrostedBackground: View {
     var reduceBlur = false
 
     var body: some View {
+        WithPerceptionTracking {
+
         if reduceBlur {
             Rectangle().fill(Color(.systemBackground))
         } else {
             Rectangle().fill(.bar)
+        }
+
         }
     }
 }
@@ -23,6 +28,8 @@ struct BottomFadeScrim: View {
     var height: CGFloat = 120
 
     var body: some View {
+        WithPerceptionTracking {
+
         LinearGradient(
             colors: [Color(.systemBackground).opacity(0), Color(.systemBackground).opacity(0.85)],
             startPoint: .top, endPoint: .bottom
@@ -30,6 +37,8 @@ struct BottomFadeScrim: View {
         .frame(height: height)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -38,6 +47,8 @@ struct TopFadeScrim: View {
     var height: CGFloat = 60
 
     var body: some View {
+        WithPerceptionTracking {
+
         LinearGradient(
             colors: [Color(.systemBackground).opacity(0.9), Color(.systemBackground).opacity(0)],
             startPoint: .top, endPoint: .bottom
@@ -45,6 +56,8 @@ struct TopFadeScrim: View {
         .frame(height: height)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+
+        }
     }
 }
 
@@ -56,6 +69,8 @@ struct SearchField: View {
     var onSubmit: () -> Void = {}
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 8) {
             Image(systemName: AppSymbol.search).foregroundStyle(.secondary)
             TextField(prompt, text: $text)
@@ -81,6 +96,8 @@ struct SearchField: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+        }
     }
 }
 
@@ -90,6 +107,8 @@ struct QueueNoticeView: View {
     let notice: QueueNotice
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 8) {
             if let symbol = notice.symbol {
                 Image(systemName: symbol)
@@ -103,6 +122,8 @@ struct QueueNoticeView: View {
         .background(.thinMaterial, in: Capsule())
         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
         .accessibilityIdentifier("queueNotice")
+
+        }
     }
 }
 
@@ -114,6 +135,8 @@ struct ArtworkBackdrop: View {
     var dim: Double = 0.35
 
     var body: some View {
+        WithPerceptionTracking {
+
         GeometryReader { proxy in
             ArtworkImage(artwork, pixels: ArtworkSize.header, cornerRadius: 0)
                 .frame(width: proxy.size.width, height: proxy.size.height)
@@ -123,5 +146,7 @@ struct ArtworkBackdrop: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+
+        }
     }
 }

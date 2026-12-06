@@ -1,6 +1,7 @@
 import BitChordCore
 import ListenTogether
 import SwiftUI
+import Perception
 
 // Ports ui/player/ListenTogetherMembersSheet.kt: who is in the party right now, from the player's
 // party button — a drawer rather than the settings page, with a Manage row as the way through to
@@ -11,12 +12,16 @@ import SwiftUI
 // Listen Together page opens).
 
 struct ListenTogetherMembersSheet: View {
-    @Environment(AppModel.self) private var app
+    @RequiredEnvironment(\.bitChordAppModel) private var app
     /// Drills into the full Listen Together page. Defaults to closing the player and pushing it.
     var onManage: (() -> Void)?
 
     var body: some View {
+        WithPerceptionTracking {
+
         PartyMembersDrawer(session: sessionState, onManage: onManage ?? openManage)
+
+        }
     }
 
     private var sessionState: PartySessionState {
@@ -40,6 +45,8 @@ struct PartyMembersDrawer: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        WithPerceptionTracking {
+
         VStack(alignment: .leading, spacing: 0) {
             Text(L10n.listenTogether)
                 .font(.title3.weight(.bold))
@@ -62,8 +69,10 @@ struct PartyMembersDrawer: View {
         .padding(.top, 24)
         .padding(.bottom, 16)
         .fittedSheet()
-        .presentationBackground(.ultraThinMaterial)
+        .bitChordPresentationBackground(.ultraThinMaterial)
         .environment(\.colorScheme, .dark)
+
+        }
     }
 
     /// The line under a member's name: Host / You, else Away, else Host.
@@ -84,6 +93,8 @@ private struct MemberDrawerRow: View {
     let isYou: Bool
 
     var body: some View {
+        WithPerceptionTracking {
+
         HStack(spacing: 13) {
             PartyFace(url: member.avatarUrl, name: member.displayName, size: 40, background: .white.opacity(0.08))
                 .accessibilityHidden(true)
@@ -105,6 +116,8 @@ private struct MemberDrawerRow: View {
         .background(.white.opacity(isYou ? 0.10 : 0.05), in: drawerRowShape)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("partyDrawer.member")
+
+        }
     }
 }
 
@@ -114,6 +127,8 @@ private struct ManageRow: View {
     let action: () -> Void
 
     var body: some View {
+        WithPerceptionTracking {
+
         Button(action: action) {
             HStack(spacing: 13) {
                 Image(systemName: AppSymbol.settings)
@@ -145,5 +160,7 @@ private struct ManageRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("partyDrawer.manage")
+
+        }
     }
 }

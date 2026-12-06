@@ -9,6 +9,15 @@ import XCTest
 /// Streaming on a simulator sometimes never starts; the queue still moves on `next`, so the drive
 /// keeps its screenshots either way and a stall shows up in the evidence.
 final class QueueHistoryVerifyTests: XCTestCase {
+    private func openSettings(_ app: XCUIApplication) {
+        if #available(iOS 16.4, *) {
+            app.open(URL(string: "bitchord://settings")!)
+        } else {
+            app.tabBars.buttons.element(boundBy: 0).tap()
+            app.buttons["topBar.account"].tap()
+        }
+    }
+
     func testPreviouslyPlayedListedAboveNowPlaying() {
         continueAfterFailure = false
         let app = launchForVerify()
@@ -16,7 +25,7 @@ final class QueueHistoryVerifyTests: XCTestCase {
         // The setting persists, so restore it off whatever happens: even an assertion on the
         // condition this drive exists to check must not leave it on for a rerun.
         addTeardownBlock {
-            app.open(URL(string: "bitchord://settings")!)
+            self.openSettings(app)
             let row = app.switches.matching(NSPredicate(format: "label CONTAINS %@", "Show queue history")).firstMatch
             var swipes = 0
             while !row.exists && swipes < 14 {
@@ -59,7 +68,7 @@ final class QueueHistoryVerifyTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Previously played"].exists, "history is listed while the setting is off")
 
         // Settings: turn "Show queue history" on (it sits under Playback, so scroll to it).
-        app.open(URL(string: "bitchord://settings")!)
+        openSettings(app)
         let historyRow = app.switches.matching(NSPredicate(format: "label CONTAINS %@", "Show queue history")).firstMatch
         var swipes = 0
         while !historyRow.exists && swipes < 12 {

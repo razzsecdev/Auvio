@@ -117,11 +117,13 @@ struct WidgetControl<Intent: AppIntent>: View {
                 if isOn { Circle().fill(.white.opacity(0.2)).frame(width: height, height: height) }
             }
             .contentShape(Rectangle())
-        if isLive {
+        if isLive, #available(iOS 17.0, *) {
             Button(intent: intent) { icon }
                 .buttonStyle(.plain)
                 .accessibilityLabel(label)
         } else {
+            // Interactive widget buttons arrived in iOS 17. Older systems retain the visible
+            // transport controls and the widget URL still opens the player.
             icon.accessibilityLabel(label)
         }
     }
@@ -132,7 +134,11 @@ private extension View {
     func widgetBackground<Background: View>(_ canvas: WidgetCanvas, @ViewBuilder _ background: () -> Background) -> some View {
         switch canvas {
         case .widgetKit:
-            containerBackground(for: .widget) { background() }
+            if #available(iOS 17.0, *) {
+                containerBackground(for: .widget) { background() }
+            } else {
+                self.background { background() }
+            }
         case .inline:
             self.background { background() }
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
