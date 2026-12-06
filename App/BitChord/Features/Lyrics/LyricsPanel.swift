@@ -371,9 +371,11 @@ private struct LyricsList: View {
         WithPerceptionTracking {
 
         ScrollViewReader { proxy in
+            WithPerceptionTracking {
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(model.lines.enumerated()), id: \.offset) { index, line in
+                        WithPerceptionTracking {
                         row(index: index, line: line)
                             .modifier(LyricFanOut(
                                 elapsedMs: fan.elapsedMs,
@@ -391,6 +393,7 @@ private struct LyricsList: View {
                                 visibleRows.remove(index)
                                 rowTops.tops[index] = nil
                             }
+                        }
                     }
                 }
                 .padding(.horizontal, max(chrome.bleed - LyricsPanelMetrics.glowRoom, 0))
@@ -436,6 +439,7 @@ private struct LyricsList: View {
                 guard playing, model.browsing, !model.isScrolling else { return }
                 try? await Task.sleep(for: .seconds(5))
                 if !Task.isCancelled { model.browsing = false }
+            }
             }
         }
 
