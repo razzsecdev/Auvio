@@ -97,6 +97,7 @@ struct LyricsShareSheet: View {
     var body: some View {
         WithPerceptionTracking {
 
+        ScrollView {
         VStack(alignment: .leading, spacing: 0) {
             Text(L10n.lyricsShareTitle)
                 .font(.title.weight(.heavy))
@@ -164,10 +165,9 @@ struct LyricsShareSheet: View {
         .padding(.horizontal, 20)
         .padding(.top, 28)
         .padding(.bottom, 20)
+        }
         .task { await model.render() }
-        // Android's sheet wraps its column; a large detent left half the screen empty under the
-        // buttons.
-        .fittedSheet()
+        .presentationDetents([.large])
 
         }
     }
@@ -177,10 +177,9 @@ struct LyricsShareSheet: View {
     /// spare.
     private var preview: some View {
         let ratio = previewRatio
-        let share = min(max(0.72 * ratio, 0.36), 0.92)
         return Color.clear
             .aspectRatio(ratio, contentMode: .fit)
-            .bitChordContainerRelativeFrame(.horizontal) { length, _ in length * share }
+            .frame(maxWidth: model.story ? 310 : 480)
             .overlay { previewContent }
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .frame(maxWidth: .infinity)
