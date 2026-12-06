@@ -110,16 +110,17 @@ enum LyricsShareCard {
         var request: LyricsShareRequest
         var story: Bool
         var cover: UIImage?
+        var showLogo = true
     }
 
     /// Loads the sleeve the card carries, then draws the card off the main thread.
-    static func render(request: LyricsShareRequest, story: Bool,
+    static func render(request: LyricsShareRequest, story: Bool, showLogo: Bool = true,
                        loader: @escaping @Sendable (String) async -> UIImage? = ReplayPoster.loadCover) async -> UIImage {
         var cover: UIImage?
         if let url = request.artworkUrl {
             cover = await loader(url)
         }
-        let content = Content(request: request, story: story, cover: cover)
+        let content = Content(request: request, story: story, cover: cover, showLogo: showLogo)
         return await Task.detached(priority: .userInitiated) { draw(content) }.value
     }
 
@@ -146,14 +147,16 @@ enum LyricsShareCard {
             // The mark alone, at the top right — the same one the Replay carries, so two of these
             // cards still read as one family. Nothing else goes above the passage: the picture is
             // the verse, not a caption for it.
-            let brandFont = ReplayPoster.heading(46)
-            let brand = layout.brand
-            ReplayPoster.text(brand, x: layout.width - layout.margin, baseline: layout.headerBaseline,
-                              font: brandFont, color: ReplayPoster.white(0xE6), alignRight: true)
-            ReplayPoster.drawLogo(
-                right: layout.width - layout.margin - ReplayPoster.measure(brand, font: brandFont) - layout.logoGap,
-                baseline: layout.headerBaseline
-            )
+            if content.showLogo {
+                let brandFont = ReplayPoster.heading(46)
+                let brand = layout.brand
+                ReplayPoster.text(brand, x: layout.width - layout.margin, baseline: layout.headerBaseline,
+                                  font: brandFont, color: ReplayPoster.white(0xE6), alignRight: true)
+                ReplayPoster.drawLogo(
+                    right: layout.width - layout.margin - ReplayPoster.measure(brand, font: brandFont) - layout.logoGap,
+                    baseline: layout.headerBaseline
+                )
+            }
 
             // ── The passage ───────────────────────────────────────────────────────────────────
             // Every row that exists is drawn: the frame below is measured from wherever these rows
