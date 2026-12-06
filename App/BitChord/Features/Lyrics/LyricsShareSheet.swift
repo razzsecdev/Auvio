@@ -134,18 +134,24 @@ struct LyricsShareSheet: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            Picker("Format", selection: $video) {
-                Text("Video").tag(true).disabled(!timed || source == nil)
-                Text("Image").tag(false)
+            VStack(spacing: 8) {
+                Picker("Format", selection: $video) {
+                    Text("Video").tag(true).disabled(!timed || source == nil)
+                    Text("Image").tag(false)
+                }
+                .pickerStyle(.segmented)
+                Picker("Style", selection: Binding(get: { model.style }, set: { value in
+                    Task { await model.setStyle(value) }
+                })) {
+                    ForEach(LyricsCardStyle.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .disabled(!model.canToggleStory)
+
             }
-            .pickerStyle(.segmented)
-            Picker("Style", selection: Binding(get: { model.style }, set: { value in
-                Task { await model.setStyle(value) }
-            })) {
-                ForEach(LyricsCardStyle.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .disabled(!model.canToggleStory)
+            .padding(8)
+            .modifier(BitChordGlass(shape: RoundedRectangle(cornerRadius: 18, style: .continuous)))
+            .padding(.top, 12)
 
             preview
                 .padding(.top, 16)
@@ -168,6 +174,9 @@ struct LyricsShareSheet: View {
                 set: { visible in Task { await model.setLogo(visible) } }
             ))
             .disabled(!model.canToggleStory)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .modifier(BitChordGlass(shape: RoundedRectangle(cornerRadius: 16, style: .continuous)))
             .padding(.top, 12)
 
             if model.failed {
