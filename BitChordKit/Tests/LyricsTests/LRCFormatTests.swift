@@ -5,6 +5,13 @@ import XCTest
 final class LRCParsingTests: XCTestCase {
     private func words(_ lines: [LyricLine]) -> [String] { lines.sung.map(\.text) }
 
+    func testFileOffsetMovesTheLineAndItsWordTimingsTogether() throws {
+        let line = try XCTUnwrap(LRCFormat.parse("[offset:+2000]\n[00:03.00]<00:03.00>One <00:04.00>two<00:05.00>").sung.first)
+        XCTAssertEqual(line.timeMs, 1000)
+        XCTAssertEqual(line.words.map(\.startMs), [1000, 2000])
+        XCTAssertEqual(line.words.last?.endMs, 3000)
+    }
+
     func testParsesCentisecondStamps() {
         let lines = LRCFormat.parse("[00:32.07] first line\n[01:05.50] second line").sung
         XCTAssertEqual(lines.count, 2)

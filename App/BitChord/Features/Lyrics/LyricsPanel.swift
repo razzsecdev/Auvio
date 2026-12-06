@@ -1,6 +1,7 @@
 import BitChordCore
 import Lyrics
 import SwiftUI
+import UIKit
 import Perception
 
 /// The full lyrics, inside Now Playing (ports `LyricsPanel` and its translate / romanize discs
@@ -1170,7 +1171,10 @@ struct LyricsTranslationDisc: View {
         case translate
         case romanize
 
-        var symbol: String { self == .translate ? "translate" : "globe" }
+        var symbol: String {
+            if self == .romanize { return "globe" }
+            return UIImage(systemName: "translate") == nil ? "text.bubble" : "translate"
+        }
     }
 
     let kind: Kind

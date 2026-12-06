@@ -91,8 +91,12 @@ struct ReplayShareSheet: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            preview
-                .padding(.top, 16)
+            ScrollView {
+                previewContent
+                    .frame(maxWidth: 540)
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.top, 16)
 
             HStack(spacing: 12) {
                 ShareActionButton(title: model.saved ? L10n.saved : L10n.save,
@@ -118,26 +122,14 @@ struct ReplayShareSheet: View {
         .padding(.top, 28)
         .padding(.bottom, 20)
         .task { await model.render() }
-        // Android's sheet (skipPartiallyExpanded) wraps its column; a large detent left half the
-        // screen empty under the buttons.
-        .fittedSheet()
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
 
         }
     }
 
-    /// Small enough that the two buttons are on screen with it.
-    private var preview: some View {
-        Color.clear
-            .aspectRatio(9 / 16, contentMode: .fit)
-            .bitChordContainerRelativeFrame(.horizontal) { length, _ in length * 0.42 }
-            .overlay { previewContent }
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .frame(maxWidth: .infinity)
-    }
-
     private var previewContent: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(.secondarySystemFill))
             if let poster = model.poster {
                 Image(uiImage: poster)
                     .resizable()
@@ -151,7 +143,7 @@ struct ReplayShareSheet: View {
                     .multilineTextAlignment(.center)
                     .padding()
             } else {
-                ProgressView()
+                ProgressView().frame(height: 160)
             }
         }
     }

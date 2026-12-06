@@ -9,10 +9,16 @@ import Perception
 struct BitChordGlass<S: InsettableShape>: ViewModifier {
     let shape: S
     var reduceBlur = false
+    @AppStorage("appearance.liquidGlass") private var liquidGlass = true
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
+    init(shape: S, reduceBlur: Bool = false) {
+        self.shape = shape
+        self.reduceBlur = reduceBlur
+    }
+
     @ViewBuilder func body(content: Content) -> some View {
-        if reduceBlur || reduceTransparency {
+        if !liquidGlass || reduceBlur || reduceTransparency {
             content.background(Color(.secondarySystemBackground), in: shape)
         } else if #available(iOS 26, *) {
             content.glassEffect(.regular, in: shape)

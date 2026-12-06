@@ -14,18 +14,23 @@ public enum LRCFormat {
     ///
     /// Lines written by `enhancedLRC` come back word-synced, with their duet side.
     public static func parse(_ lrc: String) -> [LyricLine] {
-        let all = lrc.kLines.compactMap { line -> LyricLine? in
+        let lines = lrc.kLines
+        // Positive LRC offsets display the words earlier. Apply to both line and word stamps.
+        let offset = lines.lazy.compactMap { line in
+            offsetTag.firstMatch(in: line).flatMap { Int($0.groupValues[1]) }
+        }.first ?? 0
+        let all = lines.compactMap { line -> LyricLine? in
             guard let match = stamp.firstMatch(in: line) else { return nil }
             let body = line.kSubstring(from: match.end)
             // Detect the RTL marker that was written by `enhancedLRC`.
             let (text, alignment) = strippingAlignmentMarker(body)
             return LyricLine(
-                timeMs: milliseconds(match.groupValues[1], match.groupValues[2], match.groupValues[3]),
+                timeMs: milliseconds(match.groupValues[1], match.groupValues[2], match.groupValues[3]).advancedByLyricOffset(offset),
                 // Stripped rather than rebuilt from the runs below: the spacing and
                 // punctuation between two words belong to the line, and re-joining the words
                 // with single spaces would quietly rewrite a line that never had them.
                 text: wordStamp.replacing(in: text, with: "").kTrimmed,
-                words: wordRuns(text),
+                words: wordRuns(text, offset: offset),
                 alignment: alignment
             )
         }.kSortedBy(\.timeMs)
@@ -65,13 +70,13 @@ public enum LRCFormat {
     ///
     /// Empty for a plain line, which is what keeps `isWordSynced` honest — a line-synced
     /// source stays line-synced through this.
-    private static func wordRuns(_ body: String) -> [LyricWord] {
+    private static func wordRuns(_ body: String, offset: Int) -> [LyricWord] {
         let marks = wordStamp.allMatches(in: body)
         if marks.isEmpty { return [] }
         let runs = marks.enumerated().map { index, mark -> (Int, String) in
             let until = marks.kGet(index + 1)?.start ?? body.kLength
             return (
-                milliseconds(mark.groupValues[1], mark.groupValues[2], mark.groupValues[3]),
+                milliseconds(mark.groupValues[1], mark.groupValues[2], mark.groupValues[3]).advancedByLyricOffset(offset),
                 body.kSubstring(mark.end, until)
             )
         }
@@ -97,6 +102,7 @@ public enum LRCFormat {
 
     // Three minute digits, not two: `stampText` writes `[100:00.00]` for a line past 99 minutes
     // rather than wrapping it, and a reader that couldn't take that back would lose the line.
+    private static let offsetTag = LyricsRegex(#"^\s*\[offset:\s*([+-]?\d{1,9})\s*\]\s*$"#, caseInsensitive: true)
     private static let stamp = LyricsRegex(#"\[([0-9]{1,3}):([0-9]{2})[.:]([0-9]{2,3})\]"#)
     private static let wordStamp = LyricsRegex(#"<([0-9]{1,3}):([0-9]{2})[.:]([0-9]{2,3})>"#)
 
@@ -212,4 +218,8 @@ extension LyricLine {
         }
         return words + answer
     }
+}
+
+private extension Int {
+    func advancedByLyricOffset(_ offset: Int) -> Int { Swift.max(0, self - offset) }
 }

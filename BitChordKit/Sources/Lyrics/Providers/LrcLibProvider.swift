@@ -50,7 +50,7 @@ public struct LrcLibProvider: LyricsProvider {
     private func bestSearchHit(_ title: String, _ artist: String, _ seconds: Int) async -> String? {
         let url = LyricsURL.make(Self.base + "/search", [("track_name", title), ("artist_name", artist)])
         guard let body = await get(url) else { return nil }
-        return Self.bestSyncedLyrics(inSearchAnswer: body, seconds: seconds)
+        return Self.bestSyncedLyrics(inSearchAnswer: body, seconds: seconds, title: title, artist: artist)
     }
 
     private func get(_ url: URL?) async -> String? {
@@ -62,10 +62,16 @@ public struct LrcLibProvider: LyricsProvider {
         return object["syncedLyrics"]?.content
     }
 
-    static func bestSyncedLyrics(inSearchAnswer body: String, seconds: Int) -> String? {
+    static func bestSyncedLyrics(inSearchAnswer body: String, seconds: Int, title: String? = nil, artist: String? = nil) -> String? {
         guard let hits = LyricsJSON.parse(body)?.array else { return nil }
         let synced = hits.compactMap(\.object).filter { hit in
             guard let lyrics = hit["syncedLyrics"]?.content else { return false }
+            if let title, let artist,
+               !LyricsRecordingMatch.matches(title: title, artist: artist,
+                                             candidateTitle: hit["trackName"]?.content, candidateArtist: hit["artistName"]?.content) { return false }
+            if seconds > 0 {
+                guard let duration = hit["duration"]?.double, abs(duration - Double(seconds)) <= 5 else { return false }
+            }
             return !lyrics.kIsBlank
         }
         return synced.kMinBy { abs(($0["duration"]?.double ?? 0) - Double(seconds)) }?["syncedLyrics"]?.content
@@ -82,7 +88,7 @@ public struct LrcLibProvider: LyricsProvider {
     }
 
     private static let noise = LyricsRegex(
-        #"\((?:from|feat\.?|official|lyrical|video|audio|remix)[^)]*\)|\[[^\]]*\]|"#
+        #"\((?:from|feat\.?|official|lyrical|video|audio)[^)]*\)|\[[^\]]*\]|"#
             + #"\b(?:official (?:video|audio|music video)|lyrical|full song|4k video)\b"#,
         caseInsensitive: true
     )

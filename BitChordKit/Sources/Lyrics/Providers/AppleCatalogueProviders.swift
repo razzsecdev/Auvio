@@ -98,7 +98,7 @@ public final class BiniLyricsProvider: LyricsProvider, LyricsRecordingIdentifier
 
     public func lyrics(for request: LyricsProviderRequest) async throws -> LyricsProviderAnswer? {
         let remembered = recentHits.withLock { $0[request.withoutISRC] }
-        if let remembered, let found = await lyrics(for: remembered) { return found }
+        if let remembered, (request.isrc == nil || remembered.isrc == request.isrc), let found = await lyrics(for: remembered) { return found }
         guard let hit = await search(request) else { return nil }
         return await lyrics(for: hit)
     }
@@ -117,7 +117,16 @@ public final class BiniLyricsProvider: LyricsProvider, LyricsRecordingIdentifier
         }
         // A miss is a 404 here rather than an empty result set, which `get` turns into nil.
         guard let body = await http.get(LyricsURL.make(Self.base, query)) else { return nil }
-        return Self.firstHit(body)
+        let candidates = Self.hits(body)
+        if let isrc = request.isrc, !isrc.kIsBlank {
+            return candidates.first { $0.isrc?.caseInsensitiveCompare(isrc) == .orderedSame }
+        }
+        let matches = candidates.filter { hit in
+            LyricsRecordingMatch.matches(title: request.title, artist: request.artist,
+                                        candidateTitle: hit.trackName, candidateArtist: hit.artistName)
+                && (request.seconds <= 0 || hit.duration.map { abs(Double($0) - Double(request.seconds)) <= 5 } == true)
+        }
+        return matches.kMinBy { abs(Double($0.duration ?? 0) - Double(request.seconds)) }
     }
 
     /// The document a search already found, fetched and parsed.
@@ -130,16 +139,22 @@ public final class BiniLyricsProvider: LyricsProvider, LyricsRecordingIdentifier
     }
 
     static func firstHit(_ body: String) -> Hit? {
-        guard let root = LyricsJSON.parse(body)?.object, let first = root["results"]?.array?.first?.object else { return nil }
-        return Hit(
-            trackName: first["track_name"]?.content,
-            artistName: first["artist_name"]?.content,
-            albumName: first["album_name"]?.content,
-            duration: first["duration"]?.long,
-            isrc: first["isrc"]?.content,
-            timingType: first["timing_type"]?.content,
-            lyricsURL: first["lyricsUrl"]?.content
-        )
+        hits(body).first
+    }
+
+    private static func hits(_ body: String) -> [Hit] {
+        (LyricsJSON.parse(body)?["results"]?.array ?? []).compactMap { item in
+            guard let first = item.object else { return nil }
+            return Hit(
+                trackName: first["track_name"]?.content,
+                artistName: first["artist_name"]?.content,
+                albumName: first["album_name"]?.content,
+                duration: first["duration"]?.long,
+                isrc: first["isrc"]?.content,
+                timingType: first["timing_type"]?.content,
+                lyricsURL: first["lyricsUrl"]?.content
+            )
+        }
     }
 }
 

@@ -59,3 +59,27 @@ private enum LyricsQueryPatterns {
         LyricsRegex(javaSpace + #"*[(\[]"# + javaSpace + "*official" + javaSpace + #"*[)\]]"#, caseInsensitive: true),
     ]
 }
+
+/// Match whole names while retaining vowel marks in scripts such as Tamil and Malayalam.
+enum LyricsRecordingMatch {
+    private static func key(_ value: String) -> String {
+        let characters = CharacterSet.alphanumerics.union(.nonBaseCharacters)
+        return value.precomposedStringWithCanonicalMapping.lowercased()
+            .components(separatedBy: characters.inverted).filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    static func matches(title: String, artist: String, candidateTitle: String?, candidateArtist: String?) -> Bool {
+        guard let candidateTitle, let candidateArtist else { return false }
+        func titleKey(_ value: String) -> String {
+            key(value.forLyricsSearch.replacingOccurrences(of: #"(?i)\s*[\[(]radio edit[\])]$"#,
+                                                          with: "", options: .regularExpression))
+        }
+        let wanted = titleKey(title)
+        guard !wanted.isEmpty, wanted == titleKey(candidateTitle) else { return false }
+        let separators = CharacterSet(charactersIn: ",;&、")
+        func credits(_ value: String) -> Set<String> {
+            Set(value.components(separatedBy: separators).map { key($0.artistForLyricsSearch) }.filter { !$0.isEmpty })
+        }
+        return !credits(artist).isDisjoint(with: credits(candidateArtist))
+    }
+}

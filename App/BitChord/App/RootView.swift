@@ -39,6 +39,7 @@ struct AppShell: View {
     var body: some View {
         WithPerceptionTracking {
 
+        let collections = CollectionsStore.shared(for: model)
         RootTabView()
             .id(model.languageRevision)
             .environment(\.bitChordAppModel, model)
@@ -63,6 +64,9 @@ struct AppShell: View {
                 model.scenePhaseChanged(phase)
             }
             .task { model.start() }
+            .task(id: collections.service.listenerKey) {
+                await collections.loadLibraryIfNeeded()
+            }
 
         }
     }

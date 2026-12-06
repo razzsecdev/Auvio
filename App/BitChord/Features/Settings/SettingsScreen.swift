@@ -23,6 +23,7 @@ struct SettingsScreen: View {
     @RequiredEnvironment(\.bitChordAppRouter) private var router
     @RequiredEnvironment(\.bitChordPlayer) private var player
 
+    @AppStorage("appearance.liquidGlass") private var liquidGlass = true
     @State private var query = ""
     @State private var metered: Bool?
     @State private var picking: QualityTarget?
@@ -269,6 +270,8 @@ struct SettingsScreen: View {
         case .reduceAnimation:
             SettingsToggleRow(symbol: "circle.dashed", title: L10n.reduceAnimation,
                               subtitle: L10n.reduceAnimationSubtitle, isOn: $settings.reduceAnimation)
+        case .liquidGlass:
+            SettingsToggleRow(symbol: "drop", title: "Liquid Glass", isOn: $liquidGlass)
         case .reduceDynamicBlur:
             SettingsToggleRow(symbol: "drop.halffull", title: L10n.reduceDynamicBlur,
                               subtitle: L10n.reduceDynamicBlurSubtitle, isOn: $settings.reduceDynamicBlur)
