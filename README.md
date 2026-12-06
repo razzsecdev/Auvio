@@ -12,7 +12,7 @@
 
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fbitchord.hero154.com%2Fsource.json&query=%24.apps%5B0%5D.versions%5B0%5D.version&label=version&style=for-the-badge&labelColor=0d1117&color=e5404f)](#install)
 [![License](https://img.shields.io/github/license/maanya145/BitChord-iOS?style=for-the-badge&labelColor=0d1117)](LICENSE)
-[![Platform](https://img.shields.io/badge/iOS-17%2B-0d1117?style=for-the-badge)](#requirements)
+[![Platform](https://img.shields.io/badge/iOS-16%2B-0d1117?style=for-the-badge)](#requirements)
 
 <br/>
 
@@ -86,23 +86,16 @@ Where iOS cannot do what Android does, the port uses the closest iOS equivalent 
 
 ## Requirements
 
-- iPhone or iPad running iOS 17 or later.
+- iPhone or iPad running iOS 16.0 or later. The project targets iOS 16.0; device testing has confirmed iOS 16.7.16.
 - A sideloading tool such as AltStore or SideStore. BitChord is not on the App Store.
 
 ## Install
 
-BitChord is distributed as an IPA through a sideloading source.
+Download the latest IPA from [GitHub Releases](https://github.com/razzsecdev/BitChord-iOS/releases) when a release is available. The CI build is unsigned; install it with a sideloading tool that supports your device and iOS version (for example, TrollStore or another compatible IPA installer).
 
-1. Install AltStore, SideStore or another app that reads AltStore sources.
-2. Add this source:
+For a temporary build before a GitHub Release is published, open [Actions](https://github.com/razzsecdev/BitChord-iOS/actions), choose a successful **Unsigned IPA** run, and download its artifact. Actions artifacts expire, so use Releases for permanent downloads.
 
-   ```
-   https://bitchord.hero154.com/source.json
-   ```
-
-3. Install BitChord from the source.
-
-To update, install the new version over the old one. Downloads, library and settings carry over.
+To update, install the new version over the existing app. Downloads, library and settings carry over.
 
 ## Building from source
 
@@ -114,7 +107,7 @@ To update, install the new version over the old one. Downloads, library and sett
 ### Open the project
 
 ```sh
-git clone https://github.com/maanya145/BitChord-iOS.git bitchord-ios
+git clone --branch compat/ios-16 https://github.com/razzsecdev/BitChord-iOS.git bitchord-ios
 cd bitchord-ios
 open BitChord.xcworkspace
 ```
