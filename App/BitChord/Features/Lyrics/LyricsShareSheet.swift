@@ -18,17 +18,22 @@ import UIKit
 @Perceptible
 final class LyricsShareModel {
     private(set) var card: UIImage?
+    private(set) var showLogo = true
     private(set) var story = false
     private(set) var failed = false
     private(set) var saved = false
     private(set) var saving = false
 
-    @PerceptionIgnored private let draw: (Bool) async -> UIImage?
+    @PerceptionIgnored private let draw: (Bool, Bool) async -> UIImage?
     @PerceptionIgnored private let saver: ReplayPhotoSaver
 
-    init(story: Bool = false, draw: @escaping (Bool) async -> UIImage?, saver: @escaping ReplayPhotoSaver = ReplayPhotos.live) {
+    convenience init(story: Bool = false, draw: @escaping (Bool) async -> UIImage?, saver: @escaping ReplayPhotoSaver = ReplayPhotos.live) {
+        self.init(story: story, drawCard: { story, _ in await draw(story) }, saver: saver)
+    }
+
+    init(story: Bool = false, drawCard: @escaping (Bool, Bool) async -> UIImage?, saver: @escaping ReplayPhotoSaver = ReplayPhotos.live) {
         self.story = story
-        self.draw = draw
+        self.draw = drawCard
         self.saver = saver
     }
 
@@ -49,7 +54,7 @@ final class LyricsShareModel {
         card = nil
         failed = false
         saved = false
-        if let image = await draw(story) {
+        if let image = await draw(story, showLogo) {
             card = image
         } else {
             failed = true
@@ -61,6 +66,12 @@ final class LyricsShareModel {
     func toggleStory() async {
         guard canToggleStory else { return }
         story.toggle()
+        await render()
+    }
+
+    func setLogo(_ visible: Bool) async {
+        guard canToggleStory, showLogo != visible else { return }
+        showLogo = visible
         await render()
     }
 
@@ -78,8 +89,8 @@ struct LyricsShareSheet: View {
 
     init(request: LyricsShareRequest, saver: @escaping ReplayPhotoSaver = ReplayPhotos.live) {
         self.request = request
-        _model = State(initialValue: LyricsShareModel(draw: { story in
-            await LyricsShareCard.render(request: request, story: story)
+        _model = State(initialValue: LyricsShareModel(drawCard: { story, showLogo in
+            await LyricsShareCard.render(request: request, story: story, showLogo: showLogo)
         }, saver: saver))
     }
 
@@ -110,6 +121,13 @@ struct LyricsShareSheet: View {
             .frame(maxWidth: .infinity)
             .padding(.top, 14)
             .accessibilityIdentifier("lyricsShare.story")
+
+            Toggle("Show BitChord logo", isOn: Binding(
+                get: { model.showLogo },
+                set: { visible in Task { await model.setLogo(visible) } }
+            ))
+            .disabled(!model.canToggleStory)
+            .padding(.top, 12)
 
             if model.failed {
                 Text(L10n.couldntDrawPicture)
