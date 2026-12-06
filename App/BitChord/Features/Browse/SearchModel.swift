@@ -98,6 +98,8 @@ final class SearchModel {
             return
         }
         searchSubmitted = false
+        suggestions = [newValue]
+        typeahead = []
         requestCompletions(for: newValue)
     }
 

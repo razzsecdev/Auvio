@@ -42,8 +42,10 @@ struct SearchScreen: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     Color.clear.frame(height: 0).id(Self.topAnchor)
-                    content
-                        .padding(.bottom, 16)
+                    WithPerceptionTracking {
+                        content
+                            .padding(.bottom, 16)
+                    }
                 }
                 // Android keeps the keyboard up while the list under it changes (recent searches
                 // give way to completions as you type); it never drops on a scroll or a content
@@ -114,9 +116,22 @@ struct SearchScreen: View {
     }
 
     private var suggestionList: some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
+        let terms = search.visibleSuggestions
+        let rows = search.typeahead
+        let query = search.query
+        return LazyVStack(alignment: .leading, spacing: 0) {
             Spacer().frame(height: 8)
-            ForEach(search.visibleSuggestions, id: \.self) { term in
+            if terms.isEmpty && rows.isEmpty {
+                Button {
+                    fieldFocused = false
+                    search.submit()
+                } label: {
+                    Label(query, systemImage: "magnifyingglass")
+                }
+                .padding(.horizontal, BrowseMetrics.gutter)
+                .padding(.vertical, 10)
+            }
+            ForEach(terms, id: \.self) { term in
                 SuggestionRow(term: term) {
                     // Picking one is done typing: the keyboard comes down with it.
                     fieldFocused = false
@@ -125,10 +140,10 @@ struct SearchScreen: View {
                     search.onQueryChange(term)
                 }
             }
-            if search.showsTypeahead {
+            if !rows.isEmpty {
                 Divider()
                     .padding(.horizontal, BrowseMetrics.gutter)
-                ForEach(search.typeahead) { row in
+                ForEach(rows) { row in
                     switch row {
                     case .topTrack(let song), .track(let song):
                         TypeaheadSongRow(song: song) { playSong(song) } onMenu: {
