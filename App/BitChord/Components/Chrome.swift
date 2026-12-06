@@ -18,7 +18,15 @@ struct BitChordGlass<S: InsettableShape>: ViewModifier {
             content.glassEffect(.regular, in: shape)
         } else {
             content.background(.regularMaterial, in: shape)
-                .overlay(shape.strokeBorder(.primary.opacity(0.12), lineWidth: 1).allowsHitTesting(false))
+                .overlay {
+                    shape.strokeBorder(
+                        LinearGradient(colors: [.white.opacity(0.42), .primary.opacity(0.08), .white.opacity(0.18)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing),
+                        lineWidth: 1
+                    )
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
         }
     }
 }
