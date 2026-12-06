@@ -75,7 +75,19 @@ enum LyricsRecordingMatch {
                                                           with: "", options: .regularExpression))
         }
         let wanted = titleKey(title)
-        guard !wanted.isEmpty, wanted == titleKey(candidateTitle) else { return false }
+        guard !wanted.isEmpty else { return false }
+        if wanted != titleKey(candidateTitle) {
+            // Soundtrack singles often add (From "Film") to the album track name.
+            // Two explicit film credits must still agree.
+            func withoutFilm(_ value: String) -> String {
+                value.replacingOccurrences(of: #"(?i)\s*\(from\s+["“][^"”]+["”]\)\s*$"#,
+                                           with: "", options: .regularExpression)
+            }
+            let left = withoutFilm(title)
+            let right = withoutFilm(candidateTitle)
+            guard (left != title) != (right != candidateTitle),
+                  !titleKey(left).isEmpty, titleKey(left) == titleKey(right) else { return false }
+        }
         let separators = CharacterSet(charactersIn: ",;&、")
         func credits(_ value: String) -> Set<String> {
             Set(value.components(separatedBy: separators).map { key($0.artistForLyricsSearch) }.filter { !$0.isEmpty })

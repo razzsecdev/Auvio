@@ -180,10 +180,18 @@ final class AppleCatalogueProviderTests: XCTestCase {
 
     func testPaxSenixPicksTheAppleCandidateByTitleArtistAndLength() throws {
         let root = try XCTUnwrap(LyricsJSON.parse(Fixture.text("paxsenix-apple-search-get-lucky.json")))
-        // Title-exact album cut and length-exact radio edit tie; the first listed wins, as on Android.
-        XCTAssertEqual(PaxSenixProvider.bestCandidate(root, title: "Get Lucky", artist: "Daft Punk", durationMs: 248_000)?.id, "617154366")
+        // The album cut is two minutes longer than the playing edit.
+        XCTAssertEqual(PaxSenixProvider.bestCandidate(root, title: "Get Lucky", artist: "Daft Punk", durationMs: 248_000)?.id, "1459540658")
         XCTAssertEqual(PaxSenixProvider.bestCandidate(root, title: "Get Lucky (Radio Edit)", artist: "Daft Punk", durationMs: 248_000)?.id, "1459540658")
         XCTAssertNil(PaxSenixProvider.bestCandidate(root, title: "Something Else Entirely", artist: "Nobody", durationMs: 1_000))
+    }
+
+    func testDudeSoundtrackSearchCannotWinOnDurationOrArtistAlone() throws {
+        let root = try XCTUnwrap(LyricsJSON.parse(#"[{"id":"wrong","title":"Other Song","artistName":"Other Singer","durationMs":77080},{"id":"artist","title":"Oorum Blood","artistName":"Sai Abhyankkar","durationMs":77080}]"#))
+        let title = "Blud Is On His Way (From \"Dude\")"
+        XCTAssertNil(PaxSenixProvider.bestCandidate(root, title: title, artist: "Sai Abhyankkar", durationMs: 77080))
+        XCTAssertTrue(LyricsRecordingMatch.matches(title: title, artist: "Sai Abhyankkar",
+                                                  candidateTitle: "Blud Is On His Way", candidateArtist: "Sai Abhyankkar"))
     }
 
     func testPaxSenixAppleLyricsAreWordTimedTTML() throws {

@@ -12,7 +12,6 @@ public final class PaxSenixProvider: Sendable {
     private static let api = "https://api.paxsenix.org"
     private static let publicProxy = "https://lyrics.paxsenix.org"
     private static let appleSearch = "https://amp-api.music.apple.com/v1/catalog/us/search"
-    private static let minimumMatchScore = 10
 
     private let http: LyricsHTTP
     private let appleToken = AppleToken()
@@ -176,9 +175,12 @@ public final class PaxSenixProvider: Sendable {
     static func bestCandidate(_ root: LyricsJSON, title: String, artist: String, durationMs: Int) -> Candidate? {
         var candidates = [Candidate]()
         collectCandidates(root, into: &candidates)
-        let best = candidates.map { ($0, $0.score(title: title, artist: artist, durationMs: durationMs)) }.kMaxBy(\.1)
-        guard let best, best.1 >= minimumMatchScore else { return nil }
-        return best.0
+        let matches = candidates.filter { candidate in
+            LyricsRecordingMatch.matches(title: title, artist: artist,
+                                        candidateTitle: candidate.title, candidateArtist: candidate.artist)
+                && (durationMs <= 0 || candidate.durationMs <= 0 || abs(Double(candidate.durationMs) - Double(durationMs)) <= 5_000)
+        }
+        return matches.kMaxBy { $0.score(title: title, artist: artist, durationMs: durationMs) }
     }
 
     private static func collectCandidates(_ element: LyricsJSON, into candidates: inout [Candidate]) {
