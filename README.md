@@ -1,37 +1,16 @@
-<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/auvio-white.png">
+  <img src=".github/assets/auvio-black.png" alt="Auvio" width="120">
+</picture>
 
-<br/>
+# Auvio for iOS
 
-<img src=".github/assets/icon.png" alt="BitChord app icon" width="160" />
+Auvio is a SwiftUI music player for iPhone and iPad running iOS 16.0 or later. Browse YouTube Music, follow synced lyrics, share a lyric card or video, and save a Replay poster of your listening history.
 
-# BitChord for iOS
+[Telegram @RAZZiPA](https://t.me/RAZZiPA) · [Releases](https://github.com/razzsecdev/Auvio/releases) · [Report an issue](https://github.com/razzsecdev/Auvio/issues)
 
-### A YouTube Music client for iPhone and iPad, ported from BitChord for Android
+Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [BitChord for iOS](https://github.com/maanya145/BitChord-iOS), based on [BitChord for Android](https://github.com/kushagrasinghx/BitChord). The Auvio changes are available on the [iOS 16 development branch](https://github.com/razzsecdev/Auvio/tree/feature/ios16-glass).
 
-<br/>
-
-[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fbitchord.hero154.com%2Fsource.json&query=%24.apps%5B0%5D.versions%5B0%5D.version&label=version&style=for-the-badge&labelColor=0d1117&color=e5404f)](#install)
-[![License](https://img.shields.io/github/license/maanya145/BitChord-iOS?style=for-the-badge&labelColor=0d1117)](LICENSE)
-[![Platform](https://img.shields.io/badge/iOS-16%2B-0d1117?style=for-the-badge)](#requirements)
-
-<br/>
-
-[Install](#install) · [Features](#features) · [Building from source](#building-from-source) · [Contributing](#contributing) · [Credits](#credits) · [Disclaimer](#disclaimer-and-legal-notice)
-
-</div>
-
-> [!IMPORTANT]
-> BitChord is not affiliated with, endorsed by, or connected to YouTube, Google or Apple in any way. Use it at your own discretion.
-
----
-
-## What this is
-
-This repository holds the iOS port of [BitChord](https://github.com/kushagrasinghx/BitChord), the open-source YouTube Music client for Android by [Kushagra Singh](https://github.com/kushagrasinghx). It is a native SwiftUI app for iPhone and iPad that follows the Android app screen for screen, currently tracking BitChord for Android 1.8.
-
-Where iOS cannot do what Android does, the port uses the closest iOS equivalent or leaves the feature out. The [porting notes](docs/PORTING.md) list each feature, the Android source it comes from, and the tests that cover it. The Android app remains the upstream project. Bugs in the iOS app belong here; bugs in the Android app belong [upstream](https://github.com/kushagrasinghx/BitChord/issues).
-
-<!-- Screenshots: no iOS screenshots exist yet. Add them here once taken. -->
 
 ## Features
 
@@ -80,22 +59,18 @@ Where iOS cannot do what Android does, the port uses the closest iOS equivalent 
 
 - Lock screen and Control Center controls.
 - Three Home Screen widgets, in small and medium sizes.
-- A Share extension that opens YouTube and YouTube Music links in BitChord.
+- A Share extension that opens YouTube and YouTube Music links in Auvio.
 - App Intents for playback.
 - A CarPlay interface. It needs Apple's CarPlay audio entitlement, which the project does not carry.
 
 ## Requirements
 
 - iPhone or iPad running iOS 16.0 or later. The project targets iOS 16.0; device testing has confirmed iOS 16.7.16.
-- A sideloading tool such as AltStore or SideStore. BitChord is not on the App Store.
+- A sideloading tool such as AltStore or SideStore. Auvio is not on the App Store.
 
 ## Install
 
-Download the latest IPA from [GitHub Releases](https://github.com/razzsecdev/BitChord-iOS/releases) when a release is available. The CI build is unsigned; install it with a sideloading tool that supports your device and iOS version (for example, TrollStore or another compatible IPA installer).
-
-For a temporary build before a GitHub Release is published, open [Actions](https://github.com/razzsecdev/BitChord-iOS/actions), choose a successful **Unsigned IPA** run, and download its artifact. Actions artifacts expire, so use Releases for permanent downloads.
-
-To update, install the new version over the existing app. Downloads, library and settings carry over.
+For an Auvio development build, open the [Unsigned IPA workflow](https://github.com/razzsecdev/Auvio/actions/workflows/ipa.yml), choose a successful run for `feature/ios16-glass`, and download **Auvio-iOS16-unsigned-ipa**. Extract the ZIP and install the IPA with a sideloading tool compatible with your device. Auvio uses `com.music.auvio` and installs separately from BitChord.
 
 ## Building from source
 
@@ -107,8 +82,8 @@ To update, install the new version over the existing app. Downloads, library and
 ### Open the project
 
 ```sh
-git clone --branch compat/ios-16 https://github.com/razzsecdev/BitChord-iOS.git bitchord-ios
-cd bitchord-ios
+git clone --branch feature/ios16-glass https://github.com/razzsecdev/Auvio.git auvio-ios
+cd auvio-ios
 open BitChord.xcworkspace
 ```
 
@@ -119,8 +94,8 @@ Open the workspace, not the `.xcodeproj`. It contains the app project and the `B
 The project uses automatic signing with no team set, and the maintainer's identifiers. To run on your own device:
 
 1. Select your team under Signing & Capabilities for the `BitChord`, `BitChordWidgetExtension` and `BitChordShareExtension` targets.
-2. Change the bundle identifiers to a prefix you own. The app is `com.music.bitchord`, the widget is `com.music.bitchord.widget` and the Share extension is `com.music.bitchord.share`. The extensions must keep the app's identifier as their prefix.
-3. Change the app group `group.com.music.bitchord` in the three files under `App/Config/*.entitlements` and in `App/Shared/SharedConstants.swift`. The widget and the Share extension read the app's data through this group.
+2. Change the bundle identifiers to a prefix you own. The app is `com.music.auvio`, the widget is `com.music.auvio.widget` and the Share extension is `com.music.auvio.share`. The extensions must keep the app's identifier as their prefix.
+3. Change the app group `group.com.music.auvio` in the three files under `App/Config/*.entitlements` and in `App/Shared/SharedConstants.swift`. The widget and the Share extension read the app's data through this group.
 
 Do not commit these changes in a pull request.
 
@@ -232,13 +207,13 @@ Lyrics come from LRCLIB, Musixmatch, Genius, KuGou, PaxSenix, BetterLyrics, Bini
 
 ## Disclaimer and legal notice
 
-BitChord for iOS is an independent, community-driven third-party audio player and client. It is not associated with Google LLC, YouTube, YouTube Music, Apple Inc. or any of their parent companies.
+Auvio is an independent, community-driven third-party audio player and client. It is not associated with Google LLC, YouTube, YouTube Music, Apple Inc. or any of their parent companies.
 
-- **No media hosting.** BitChord does not host, upload or store copyrighted music. It plays files you import, files on your own network shares, and streams from public or user-authenticated APIs.
+- **No media hosting.** Auvio does not host, upload or store copyrighted music. It plays files you import, files on your own network shares, and streams from public or user-authenticated APIs.
 - **Fair use and API usage.** This software is made for personal research, education and fair use. You are responsible for making sure your use complies with your local copyright laws and the YouTube Terms of Service.
-- **No guarantee of service.** BitChord does not guarantee that any third-party platform will keep working with it.
-- **Copyleft.** BitChord is free software under GPL-3.0. Anyone may sell or redistribute copies, but every distribution must come with the corresponding source under the same license.
+- **No guarantee of service.** Auvio does not guarantee that any third-party platform will keep working with it.
+- **Copyleft.** Auvio is free software under GPL-3.0. Anyone may sell or redistribute copies, but every distribution must come with the corresponding source under the same license.
 
 ## License
 
-BitChord for iOS is licensed under the [GNU General Public License v3.0](LICENSE). It is a port of BitChord for Android, which is GPL-3.0, so the port carries the same license. The files ported from Orchard remain under the [GNU Affero General Public License v3.0](LICENSES/AGPL-3.0.txt), as their headers state. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the full list.
+Auvio is licensed under the [GNU General Public License v3.0](LICENSE). It is a port of BitChord for Android, which is GPL-3.0, so the port carries the same license. The files ported from Orchard remain under the [GNU Affero General Public License v3.0](LICENSES/AGPL-3.0.txt), as their headers state. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the full list.

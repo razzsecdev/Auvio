@@ -577,6 +577,7 @@ private struct SettingsColophon: View {
             .font(.headline)
         resource("GitHub", symbol: "chevron.left.forwardslash.chevron.right", url: "https://github.com/razzsecdev/Auvio")
         resource("razzsecdev", symbol: "person.crop.circle", url: "https://github.com/razzsecdev")
+        resource("Telegram @RAZZiPA", symbol: "paperplane.fill", url: "https://t.me/RAZZiPA")
         resource("Issues", symbol: "exclamationmark.bubble", url: "https://github.com/razzsecdev/Auvio/issues")
         resource("Original iOS project", symbol: "arrow.triangle.branch", url: "https://github.com/maanya145/BitChord-iOS")
         Text("YouTube Music & Listen Together Backend")
