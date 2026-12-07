@@ -11,7 +11,7 @@ final class DeepLinkShareTests: XCTestCase {
 
     func testASharedAlbumLinkOpensThatAlbum() throws {
         let handoff = try XCTUnwrap(SharedLinkHandoff.appURL(link: albumShare, text: nil))
-        XCTAssertEqual(handoff.scheme, "bitchord")
+        XCTAssertEqual(handoff.scheme, "auvio")
         XCTAssertEqual(DeepLink.parse(handoff), .page(browseId: "VLOLAK5uy_kVyE3BHXL4Tzp7hVUbSgcUhOZpcj2GkpY"))
     }
 

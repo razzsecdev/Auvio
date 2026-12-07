@@ -81,7 +81,6 @@ struct SettingsScreen: View {
                 if search.isBlank {
                     Section {
                         SettingsColophon()
-                            .listRowBackground(Color.clear)
                     }
                 }
             }
@@ -574,34 +573,23 @@ extension AutomixPerformanceMode {
 /// last group (not localized on Android either: names and links).
 private struct SettingsColophon: View {
     var body: some View {
-        WithPerceptionTracking {
-
-        Text(Self.text)
-            .font(.caption2)
+        Text("Auvio \(SettingsBackup.appVersion)")
+            .font(.headline)
+        resource("GitHub", symbol: "chevron.left.forwardslash.chevron.right", url: "https://github.com/razzsecdev/Auvio")
+        resource("razzsecdev", symbol: "person.crop.circle", url: "https://github.com/razzsecdev")
+        resource("Issues", symbol: "exclamationmark.bubble", url: "https://github.com/razzsecdev/Auvio/issues")
+        resource("Original iOS project", symbol: "arrow.triangle.branch", url: "https://github.com/maanya145/BitChord-iOS")
+        Text("YouTube Music & Listen Together Backend")
+            .font(.footnote)
             .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .tint(Color.accentColor)
-
-        }
     }
 
-    private static var text: AttributedString {
-        let links: [(String, String)] = [
-            ("GitHub", "https://github.com/razzsecdev/Auvio"),
-            ("razzsecdev", "https://github.com/razzsecdev"),
-            ("Issues", "https://github.com/razzsecdev/Auvio/issues"),
-            ("Original iOS project", "https://github.com/maanya145/BitChord-iOS"),
-        ]
-        var result = AttributedString("Auvio \(SettingsBackup.appVersion)")
-        for (label, url) in links {
-            result += AttributedString("  ")
-            var link = AttributedString(label)
-            link.link = URL(string: url)
-            link.underlineStyle = .single
-            result += link
+    private func resource(_ title: String, symbol: String, url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            Label(title, systemImage: symbol)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
         }
-        result += AttributedString("\n~YouTube Music & Listen Together Backend")
-        return result
+        .buttonStyle(.borderless)
     }
 }

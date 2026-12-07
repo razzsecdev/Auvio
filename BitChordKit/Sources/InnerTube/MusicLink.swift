@@ -21,7 +21,7 @@ public enum MusicLinkRequest: Hashable, Sendable {
 
 /// Reading YouTube and YouTube Music URLs, shared text and voice queries.
 ///
-/// On iOS these arrive through `onOpenURL` (universal links and the `bitchord://` scheme), a Share
+/// On iOS these arrive through `onOpenURL` (universal links and the `auvio://` scheme), a Share
 /// Extension (URLs and text), and App Intents / SiriKit for voice. Android also had to mark an
 /// intent consumed so a configuration change wouldn't replay it; `onOpenURL` fires once per open,
 /// so that guard has no counterpart here.
@@ -173,7 +173,7 @@ public final class PlayerDeepLink {
     public static let shared = PlayerDeepLink()
 
     /// The URL that asks for the player. Nothing else uses this host.
-    public nonisolated static let url = URL(string: "bitchord://player")!
+    public nonisolated static let url = URL(string: "auvio://player")!
 
     /// Whether a request is outstanding.
     public private(set) var pending = false
@@ -182,7 +182,7 @@ public final class PlayerDeepLink {
 
     /// Whether `url` asks for the player.
     public nonisolated static func isOpenPlayer(_ url: URL) -> Bool {
-        url.scheme?.lowercased() == "bitchord" && url.host()?.lowercased() == "player"
+        url.scheme?.lowercased() == "auvio" && url.host()?.lowercased() == "player"
     }
 
     /// Reads an incoming URL, and reports whether it asked for the player.

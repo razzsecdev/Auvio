@@ -49,6 +49,9 @@ jobs:
           key: spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ hashFiles('BitChordKit/Package.resolved', 'BitChord.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ github.event.repository.name }}-${{ runner.os }}-
 
+      - name: Render Auvio icon picker previews
+        run: bash scripts/render-icon-previews.sh
+
       - name: Build for testing
         run: |
           set -o pipefail

@@ -83,6 +83,7 @@ struct AppIconPickerRow: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 68, height: 68)
+                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
                 Text(choice.label)
                     .font(.caption)
                     .fontWeight(isSelected ? .bold : .regular)

@@ -16,17 +16,25 @@ struct RootTabView: View {
     @RequiredEnvironment(\.bitChordSearchHistory) private var searchHistory
     @Environment(\.locale) private var locale
     @Environment(\.layoutDirection) private var layoutDirection
+    @AppStorage("appearance.liquidGlass") private var glass = true
     @State private var downloadsReady = false
 
     var body: some View {
         WithPerceptionTracking {
 
         @Perception.Bindable var router = router
-        TabView(selection: tabSelection) {
-            ForEach(AppTab.allCases) { tab in
-                TabStack(tab: tab)
-                    .tabItem { Label(tab.title, systemImage: tab.symbol) }
-                    .tag(tab)
+        Group {
+            if glass {
+                TabStack(tab: router.selectedTab)
+                    .id(router.selectedTab)
+            } else {
+                TabView(selection: tabSelection) {
+                    ForEach(AppTab.allCases) { tab in
+                        TabStack(tab: tab)
+                            .tabItem { Label(tab.title, systemImage: tab.symbol) }
+                            .tag(tab)
+                    }
+                }
             }
         }
         .sheet(item: $router.sheet) { sheet in
@@ -137,7 +145,6 @@ struct TabStack: View {
                         .appTopBar(TopBarPlacement(tab: tab, route: route, path: router.path(for: tab)))
                 }
         }
-        .toolbar(glass ? .hidden : .automatic, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 BottomAccessory(tab: tab)

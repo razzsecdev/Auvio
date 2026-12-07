@@ -17,7 +17,7 @@ public struct ParsedPartyInvite: Hashable, Sendable {
 ///
 /// Two shapes, matching Android byte-for-byte so an invite made on one platform opens
 /// on the other:
-/// 1. `bitchord://party/<CODE>?server=<SERVER>`
+/// 1. `auvio://party/<CODE>?server=<SERVER>`
 /// 2. `https://bitchord.kushagrasingh.in/invite/<CODE>?server=<SERVER>`
 /// (Ports `JamInviteLink` in `data/listentogether/JamInviteLink.kt`. The Android
 /// `consume(Intent)` entry point is `PartyInviteInbox/consume(url:)` here — iOS delivers
@@ -26,7 +26,7 @@ public enum JamInviteLink {
     public static let origin = "https://bitchord.kushagrasingh.in"
 
     private static let host = "bitchord.kushagrasingh.in"
-    private static let customScheme = "bitchord"
+    private static let customScheme = "auvio"
     private static let customHost = "party"
 
     /// Returns the normalized party code only for the public invite URL shape.
@@ -41,8 +41,8 @@ public enum JamInviteLink {
         else { return nil }
         let server = queryParam(url, "server").flatMap(sanitizeServerUrl)
 
-        // 1. Custom scheme: bitchord://party/<CODE> or bitchord://party?code=<CODE>
-        if scheme == customScheme && host == customHost {
+        // 1. Custom scheme: auvio://party/<CODE> or auvio://party?code=<CODE>
+        if (scheme == customScheme || scheme == "bitchord") && host == customHost {
             let pathPart = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
                 .nilIfEmpty
             let candidate = pathPart ?? queryParam(url, "code") ?? ""
@@ -84,9 +84,9 @@ public enum JamInviteLink {
             // so the server parameter survives as one query value.
             let unreserved = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
             let encoded = base.addingPercentEncoding(withAllowedCharacters: unreserved) ?? base
-            return "bitchord://party/\(normalized)?server=\(encoded)"
+            return "auvio://party/\(normalized)?server=\(encoded)"
         }
-        return "bitchord://party/\(normalized)"
+        return "auvio://party/\(normalized)"
     }
 
     // MARK: - Internals
@@ -131,7 +131,7 @@ private extension String {
 ///
 /// The Android original is a `StateFlow` fed from `MainActivity`; here the app calls
 /// `consume(url:)` from its `onOpenURL` handler and the Listen Together screen observes
-/// `pending`. (PORTING.md §4: a `bitchord://` scheme plus Universal Links replace intent
+/// `pending`. (PORTING.md §4: a `auvio://` scheme plus Universal Links replace intent
 /// filters; see also open question Q13.)
 @MainActor
 @Perceptible

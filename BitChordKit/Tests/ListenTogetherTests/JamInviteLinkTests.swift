@@ -47,27 +47,27 @@ final class JamInviteLinkTests: XCTestCase {
 
     func testBuildsCustomSchemeURL() {
         XCTAssertEqual(
-            "bitchord://party/ABC123?server=https%3A%2F%2Fmy-party.onrender.com",
+            "auvio://party/ABC123?server=https%3A%2F%2Fmy-party.onrender.com",
             JamInviteLink.schemeUrl(code: "abc123", customServer: "https://my-party.onrender.com"))
         XCTAssertEqual(
-            "bitchord://party/ABC123",
+            "auvio://party/ABC123",
             JamInviteLink.schemeUrl(code: "abc123", customServer: nil))
     }
 
     func testParsesCustomSchemeInviteWithServer() {
-        let invite = JamInviteLink.parseInvite("bitchord://party/a1b2c3?server=https%3A%2F%2Fmy-party.onrender.com")
+        let invite = JamInviteLink.parseInvite("auvio://party/a1b2c3?server=https%3A%2F%2Fmy-party.onrender.com")
         XCTAssertEqual("A1B2C3", invite?.code)
         XCTAssertEqual("https://my-party.onrender.com", invite?.serverUrl)
     }
 
     func testParsesCustomSchemeInviteWithoutServer() {
-        let invite = JamInviteLink.parseInvite("bitchord://party/XYZ789")
+        let invite = JamInviteLink.parseInvite("auvio://party/XYZ789")
         XCTAssertEqual("XYZ789", invite?.code)
         XCTAssertNil(invite?.serverUrl)
     }
 
     func testParsesCustomSchemeInviteWithCodeQuery() {
-        let invite = JamInviteLink.parseInvite("bitchord://party?code=abc123")
+        let invite = JamInviteLink.parseInvite("auvio://party?code=abc123")
         XCTAssertEqual("ABC123", invite?.code)
     }
 
@@ -106,7 +106,7 @@ final class JamInviteLinkTests: XCTestCase {
         XCTAssertNil(inbox.pending)
         XCTAssertFalse(inbox.consume(url: URL(string: "https://example.com/nope")!))
         XCTAssertNil(inbox.pending)
-        XCTAssertTrue(inbox.consume(url: URL(string: "bitchord://party/ABC123")!))
+        XCTAssertTrue(inbox.consume(url: URL(string: "auvio://party/ABC123")!))
         XCTAssertEqual("ABC123", inbox.pending?.code)
         inbox.handled()
         XCTAssertNil(inbox.pending)

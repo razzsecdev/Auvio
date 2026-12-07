@@ -15,7 +15,7 @@
 			<string>com.music.auvio</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>bitchord</string>
+				<string>auvio</string>
 			</array>
 		</dict>
 	</array>
