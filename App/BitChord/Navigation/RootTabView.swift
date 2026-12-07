@@ -123,6 +123,7 @@ struct RootTabView: View {
 /// player and the queue notice inset above the tab bar so every page scrolls clear of them.
 struct TabStack: View {
     let tab: AppTab
+    @AppStorage("appearance.liquidGlass") private var glass = true
     @RequiredEnvironment(\.bitChordAppRouter) private var router
 
     var body: some View {
@@ -136,8 +137,12 @@ struct TabStack: View {
                         .appTopBar(TopBarPlacement(tab: tab, route: route, path: router.path(for: tab)))
                 }
         }
+        .toolbar(glass ? .hidden : .automatic, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomAccessory(tab: tab)
+            VStack(spacing: 0) {
+                BottomAccessory(tab: tab)
+                if glass { AuvioTabBar(selection: tab, select: router.select) }
+            }
         }
 
         }
@@ -155,6 +160,41 @@ struct TabStack: View {
         case .library: LibraryScreen()
         case .search: SearchScreen()
         }
+    }
+}
+
+private struct AuvioTabBar: View {
+    let selection: AppTab
+    let select: (AppTab) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(AppTab.allCases) { item in
+                Button { select(item) } label: {
+                    VStack(spacing: 2) {
+                        Image(systemName: item.symbol).font(.title3)
+                        Text(item.title).font(.caption2).lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 46)
+                    .background {
+                        if item == selection {
+                            Capsule().fill(Color.primary.opacity(0.14))
+                        }
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(item == selection ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .modifier(BitChordGlass(shape: Capsule()))
+        .shadow(color: .black.opacity(0.14), radius: 8, y: 3)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
+        .frame(maxWidth: 520)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 4)
     }
 }
 

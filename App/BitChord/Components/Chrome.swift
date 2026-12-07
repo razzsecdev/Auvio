@@ -23,7 +23,8 @@ struct BitChordGlass<S: InsettableShape>: ViewModifier {
         } else if #available(iOS 26, *) {
             content.glassEffect(.regular, in: shape)
         } else {
-            content.background(.regularMaterial, in: shape)
+            content.background(.ultraThinMaterial, in: shape)
+                .background { shape.fill(LinearGradient(colors: [.white.opacity(0.12), .clear, .black.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)) }
                 .overlay {
                     shape.strokeBorder(
                         LinearGradient(colors: [.white.opacity(0.42), .primary.opacity(0.08), .white.opacity(0.18)],

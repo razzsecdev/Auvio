@@ -37,7 +37,7 @@ enum LyricsShareCardLayout {
     static let contentWidth: CGFloat = width - margin * 2
 
     static let logoGap: CGFloat = 20
-    static let brand = "BitChord"
+    static let brand = "Auvio"
 
     /// Baseline of the mark at the top right, and just under it where the passage starts.
     static let headerBaseline: CGFloat = 132

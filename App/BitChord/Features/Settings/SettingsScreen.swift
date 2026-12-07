@@ -54,7 +54,7 @@ struct SettingsScreen: View {
                     SettingsGroup(header: group.header) {
                         ForEach(Array(group.rows.enumerated()), id: \.element.id) { index, spec in
                             let nextIsSub = index + 1 < group.rows.count && group.rows[index + 1].isSubRow
-                            rowView(spec.id)
+                            WithPerceptionTracking { rowView(spec.id) }
                                 .id(spec.id)
                                 .listRowSeparator(nextIsSub ? .hidden : .automatic, edges: .bottom)
                                 .listRowSeparator(spec.isSubRow && index > 0 ? .hidden : .automatic, edges: .top)
@@ -258,12 +258,23 @@ struct SettingsScreen: View {
                     Text(L10n.theme)
                         .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                 }
-                Picker(L10n.theme, selection: $settings.themeMode) {
+                let selected = settings.themeMode
+                HStack(spacing: 2) {
                     ForEach(ThemeMode.allCases) { mode in
-                        Text(mode.settingsLabel).tag(mode)
+                        Button {
+                            settings.themeMode = mode
+                        } label: {
+                            Text(mode.settingsLabel)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background {
+                                    if selected == mode { Capsule().fill(Color.primary.opacity(0.14)) }
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selected == mode ? .isSelected : [])
                     }
                 }
-                .pickerStyle(.segmented)
+                .modifier(BitChordGlass(shape: Capsule()))
                 .bitChordSensoryFeedback(.selection, trigger: settings.themeMode)
             }
             .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 14, trailing: 16))
@@ -577,12 +588,12 @@ private struct SettingsColophon: View {
 
     private static var text: AttributedString {
         let links: [(String, String)] = [
-            ("GitHub", "https://github.com/kushagrasinghx/BitChord"),
-            ("Developer", "https://github.com/kushagrasinghx"),
-            ("Discord", "https://discord.gg/pDdKfrdHY6"),
-            ("Website", "https://bitchord.kushagrasingh.in/"),
+            ("GitHub", "https://github.com/razzsecdev/Auvio"),
+            ("razzsecdev", "https://github.com/razzsecdev"),
+            ("Issues", "https://github.com/razzsecdev/Auvio/issues"),
+            ("Original iOS project", "https://github.com/maanya145/BitChord-iOS"),
         ]
-        var result = AttributedString("bitchord \(SettingsBackup.appVersion)")
+        var result = AttributedString("Auvio \(SettingsBackup.appVersion)")
         for (label, url) in links {
             result += AttributedString("  ")
             var link = AttributedString(label)

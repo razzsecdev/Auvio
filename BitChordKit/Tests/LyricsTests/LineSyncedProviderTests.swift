@@ -98,7 +98,7 @@ final class KuGouCreditStrippingTests: XCTestCase {
         let requests = StubURLProtocol.requests(id)
         XCTAssertEqual(requests.first?.query("keyword"), "Get Lucky - Daft Punk")
         XCTAssertEqual(requests[1].query("hash"), "4667d6b91ce6fe1d91809fc05f2895e1")
-        XCTAssertEqual(requests.last?.query("accesskey"), "A90EA796C11ABDAC9D1EA88BE51F8726")
+        XCTAssertEqual(requests.last?.query("accesskey"), "2D802DDF1DB7C25724DF987745842955")
     }
 }
 

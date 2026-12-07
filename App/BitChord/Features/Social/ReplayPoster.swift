@@ -136,7 +136,7 @@ enum ReplayPoster {
 
     private static func drawHeader(_ content: Content) -> CGFloat {
         text(ReplayText.title(periodLabel: content.periodLabel), x: margin, baseline: 132, font: heading(46), color: .white)
-        let brand = "BitChord"
+        let brand = "Auvio"
         let brandFont = heading(46)
         text(brand, x: width - margin, baseline: 132, font: brandFont, color: white(0xE6), alignRight: true)
         // The mark to the left of the word, as the story header and the card carry it.

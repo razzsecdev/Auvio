@@ -31,6 +31,10 @@ struct HomeScreen: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    Image("AuvioMark")
+                        .resizable().scaledToFit().frame(width: 54, height: 54)
+                        .accessibilityLabel("Auvio")
+                        .padding(.horizontal, 18).padding(.vertical, 8)
                     if !model.accounts.isSignedIn {
                         SignInBanner { model.router.present(.googleSignIn) }
                             .padding(.bottom, 8)
@@ -70,8 +74,8 @@ struct HomeScreen: View {
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
             }
         }
-        .navigationTitle(L10n.listenNow)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             #if DEBUG
             if BrowseDebugLaunch.take("explore") != nil || BrowseDebugLaunch.target == "moodGenre" {

@@ -169,7 +169,7 @@ struct LyricsShareSheet: View {
             .padding(.top, 14)
             .accessibilityIdentifier("lyricsShare.story")
 
-            Toggle("Show BitChord logo", isOn: Binding(
+            Toggle("Show Auvio logo", isOn: Binding(
                 get: { model.showLogo },
                 set: { visible in Task { await model.setLogo(visible) } }
             ))

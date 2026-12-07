@@ -21,13 +21,15 @@ public struct KuGouProvider: LyricsProvider {
     }
 
     public func lyrics(title: String, artist: String, durationMs: Int, album: String? = nil) async throws -> [LyricLine]? {
+        let instrumental = #"(?i)(?:^|[\s(\[–-])(instrumental|bgm|karaoke)(?:$|[\s)\]–-])"#
+        guard title.range(of: instrumental, options: .regularExpression) == nil else { return nil }
         let keyword = Self.keyword(title: title, artist: artist, album: album)
         let seconds = durationMs / 1000
 
         var candidate: Candidate?
         if let hashes = await searchSongs(keyword, seconds: seconds, title: title, artist: artist) {
             for hash in hashes {
-                if let first = await searchLyrics(hash: hash)?.first {
+                if let first = await searchLyrics(hash: hash, seconds: seconds, title: title, artist: artist)?.first {
                     candidate = first
                     break
                 }

@@ -87,7 +87,7 @@ enum LyricsMovie {
         try target.insertTimeRange(CMTimeRange(start: .zero, duration: duration), of: track, at: .zero)
         guard let exporter = AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetHighestQuality)
         else { throw Failure.video }
-        let output = directory.appendingPathComponent("BitChord-" + UUID().uuidString + ".mp4")
+        let output = directory.appendingPathComponent("Auvio-" + UUID().uuidString + ".mp4")
         exporter.outputURL = output
         exporter.outputFileType = .mp4
         await exporter.export()
