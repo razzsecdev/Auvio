@@ -4,6 +4,12 @@ import XCTest
 /// KuGou's header/footer credit stripping (ported from Android's `KuGouTest`), and the whole
 /// three-call KuGou chain against its recorded answers.
 final class KuGouCreditStrippingTests: XCTestCase {
+    func testInstrumentalNoticesAndLyricsFromLongerCutsAreMisses() {
+        XCTAssertNil(KuGouProvider.playableLines("[00:00.00]纯音乐，请欣赏", durationMs: 77_080))
+        XCTAssertNil(KuGouProvider.playableLines("[02:00.00]Another recording", durationMs: 77_080))
+        XCTAssertNotNil(KuGouProvider.playableLines("[00:10.00]你好", durationMs: 77_080))
+    }
+
 
     /// A live `lyrics.kugou.com/download` response for "Heartbreak Anniversary" (Giveon):
     /// an unstamped tag preamble, then the title and two credits carrying real stamps.

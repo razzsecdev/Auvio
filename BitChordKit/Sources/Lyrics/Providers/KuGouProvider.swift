@@ -39,7 +39,20 @@ public struct KuGouProvider: LyricsProvider {
             candidate = await searchLyrics(keyword: keyword, seconds: seconds, title: title, artist: artist)?.first
         }
         guard let candidate, let lrc = await download(id: candidate.id, accessKey: candidate.accessKey) else { return nil }
-        return LRCFormat.parse(lrc).nonEmpty
+        return Self.playableLines(lrc, durationMs: durationMs)
+    }
+
+    static func playableLines(_ lrc: String, durationMs: Int) -> [LyricLine]? {
+        let lines = LRCFormat.parse(lrc)
+        let sung = lines.filter { !$0.isGap }
+        guard !sung.isEmpty else { return nil }
+        // Some instrumental entries contain only a timed “instrumental, please enjoy” notice.
+        let notices: Set<String> = ["纯音乐", "純音樂", "纯音乐请欣赏", "纯音乐请您欣赏", "純音樂請欣賞",
+                                    "此歌曲为没有填词的纯音乐请您欣赏", "instrumental", "instrumentalmusic"]
+        let separators = CharacterSet.whitespacesAndNewlines.union(.punctuationCharacters)
+        guard sung.contains(where: { !notices.contains($0.text.lowercased().components(separatedBy: separators).joined()) }) else { return nil }
+        if durationMs > 0, let last = sung.last, last.timeMs - durationMs > 2_000 { return nil }
+        return lines
     }
 
     struct Candidate: Equatable {
