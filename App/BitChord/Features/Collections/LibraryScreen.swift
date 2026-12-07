@@ -65,7 +65,6 @@ struct LibraryScreen: View {
             await replay
         }
         .task(id: store.service.listenerKey) {
-            await store.loadLibraryIfNeeded()
             await store.libraryShown()
         }
         .task { await store.loadReplay() }

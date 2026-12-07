@@ -4,6 +4,12 @@ import XCTest
 /// Turning a YouTube title into a searchable one (ported from Android's `NewLyricsSourceTest`).
 final class LyricsSearchQueryTests: XCTestCase {
 
+    func testMatchingRetainsTamilVowelMarksAndChecksArtist() {
+        XCTAssertTrue(LyricsRecordingMatch.matches(title: "கால்", artist: "Singer", candidateTitle: "கால்", candidateArtist: "Singer、Guest"))
+        XCTAssertFalse(LyricsRecordingMatch.matches(title: "கால்", artist: "Singer", candidateTitle: "கல்", candidateArtist: "Singer"))
+        XCTAssertFalse(LyricsRecordingMatch.matches(title: "கால்", artist: "Singer", candidateTitle: "கால்", candidateArtist: "Other"))
+    }
+
     func testStripsTheCreditsACatalogueDoesNotFileATrackUnder() {
         // The one that sent a whole track to the wrong source.
         for title in ["Dracula (feat. JENNIE)", "Dracula (with JENNIE)", "Dracula [ft. JENNIE]", "Dracula feat. JENNIE", "Dracula featuring JENNIE"] {

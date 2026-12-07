@@ -51,7 +51,7 @@ enum SettingsRowID: String, CaseIterable, Hashable {
     case preferMusicOnly, loudnessNormalization, crossfade, automix, automixPerformance, skipSilence,
          spatialAudio, equalizer
     // Appearance
-    case theme, reduceAnimation, reduceDynamicBlur, fullScreenCoverArt, legacyMeshGradient,
+    case theme, liquidGlass, reduceAnimation, reduceDynamicBlur, fullScreenCoverArt, legacyMeshGradient,
          animatedCoverArt, animatedCoverCellular, spotifyCanvas, syncedLyrics, lyricsBlur,
          lyricsSources, translationLanguage
     // Storage
@@ -131,6 +131,7 @@ enum SettingsCatalog {
         var appearance = [
             row(.theme, L10n.theme, "dark mode", "light mode"),
             row(.reduceAnimation, L10n.reduceAnimation, "motion"),
+            row(.liquidGlass, "Liquid Glass", "appearance", "glass"),
             row(.reduceDynamicBlur, L10n.reduceDynamicBlur, "blur", "performance"),
             row(.fullScreenCoverArt, L10n.fullScreenCoverArt, "artwork", "player"),
             row(.legacyMeshGradient, L10n.legacyMeshGradient, "background", "player"),

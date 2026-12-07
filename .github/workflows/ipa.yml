@@ -28,8 +28,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .spm
-          key: spm-${{ runner.os }}-${{ hashFiles('BitChordKit/Package.resolved', 'BitChord.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-          restore-keys: spm-${{ runner.os }}-
+          key: spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ hashFiles('BitChordKit/Package.resolved', 'BitChord.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-${{ github.event.repository.name }}-${{ runner.os }}-
+
+      - name: Render Auvio icon picker previews
+        run: bash scripts/render-icon-previews.sh
 
       - name: Archive without signing
         run: |
@@ -61,15 +64,15 @@ jobs:
           done
           codesign --force --sign - --entitlements App/Config/BitChord.entitlements "$STAGED"
           for bundle in "$STAGED" "$STAGED"/PlugIns/*.appex; do
-            codesign -d --entitlements :- "$bundle" 2>/dev/null | python3 -c 'import sys, plistlib; print(plistlib.loads(sys.stdin.buffer.read())["com.apple.security.application-groups"][0])' | grep -Fx group.com.music.bitchord
+            codesign -d --entitlements :- "$bundle" 2>/dev/null | python3 -c 'import sys, plistlib; print(plistlib.loads(sys.stdin.buffer.read())["com.apple.security.application-groups"][0])' | grep -Fx group.com.music.auvio
           done
-          ditto -c -k --keepParent "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/BitChord-iOS16-unsigned.ipa"
-          unzip -Z1 "$RUNNER_TEMP/BitChord-iOS16-unsigned.ipa" | grep -Fx "Payload/BitChord.app/Info.plist"
+          ditto -c -k --keepParent "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/Auvio-iOS16-unsigned.ipa"
+          unzip -Z1 "$RUNNER_TEMP/Auvio-iOS16-unsigned.ipa" | grep -Fx "Payload/BitChord.app/Info.plist"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: BitChord-iOS16-unsigned-ipa
-          path: ${{ runner.temp }}/BitChord-iOS16-unsigned.ipa
+          name: Auvio-iOS16-unsigned-ipa
+          path: ${{ runner.temp }}/Auvio-iOS16-unsigned.ipa
           if-no-files-found: error
           retention-days: 14

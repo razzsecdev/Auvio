@@ -66,7 +66,12 @@ public final class MusixmatchProvider: LyricsProvider, Sendable {
 
     private func bestTrack(title: String, artist: String, seconds: Int) async -> Track? {
         guard let tracks = await searchTrack(title: title, artist: artist) else { return nil }
-        return tracks.kMaxBy { Self.score($0, title: title, artist: artist, seconds: seconds) }
+        let matches = tracks.filter { track in
+            LyricsRecordingMatch.matches(title: title, artist: artist,
+                                        candidateTitle: track.trackName, candidateArtist: track.artistName)
+                && (seconds <= 0 || track.trackLength.map { abs(Double($0) - Double(seconds)) <= 5 } != false)
+        }
+        return matches.kMaxBy { Self.score($0, title: title, artist: artist, seconds: seconds) }
     }
 
     static func score(_ track: Track, title: String, artist: String, seconds: Int) -> Double {

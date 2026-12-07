@@ -11,7 +11,7 @@ import XCTest
 final class QueueHistoryVerifyTests: XCTestCase {
     private func openSettings(_ app: XCUIApplication) {
         if #available(iOS 16.4, *) {
-            app.open(URL(string: "bitchord://settings")!)
+            app.open(URL(string: "auvio://settings")!)
         } else {
             app.tabBars.buttons.element(boundBy: 0).tap()
             app.buttons["topBar.account"].tap()

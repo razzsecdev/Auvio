@@ -1,0 +1,26 @@
+{
+  "images": [
+    {
+      "idiom": "universal",
+      "filename": "light.png",
+      "size": "1024x1024",
+      "platform": "ios"
+    },
+    {
+      "idiom": "universal",
+      "filename": "dark.png",
+      "size": "1024x1024",
+      "platform": "ios",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

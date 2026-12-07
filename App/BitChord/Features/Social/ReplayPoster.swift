@@ -136,7 +136,7 @@ enum ReplayPoster {
 
     private static func drawHeader(_ content: Content) -> CGFloat {
         text(ReplayText.title(periodLabel: content.periodLabel), x: margin, baseline: 132, font: heading(46), color: .white)
-        let brand = "BitChord"
+        let brand = "Auvio"
         let brandFont = heading(46)
         text(brand, x: width - margin, baseline: 132, font: brandFont, color: white(0xE6), alignRight: true)
         // The mark to the left of the word, as the story header and the card carry it.
@@ -378,9 +378,7 @@ enum ReplayPoster {
 
     static func drawLogo(right: CGFloat, baseline: CGFloat) {
         let logoWidth: CGFloat = 66, logoHeight: CGFloat = 44
-        let configuration = UIImage.SymbolConfiguration(pointSize: logoHeight, weight: .semibold)
-        guard let symbol = UIImage(systemName: ReplayLogo.symbol, withConfiguration: configuration)?
-            .withTintColor(white(0xE6), renderingMode: .alwaysOriginal) else { return }
+        guard let symbol = UIImage(named: "AuvioMark")?.withTintColor(white(0xE6), renderingMode: .alwaysOriginal) else { return }
         let fitted = min(logoWidth / symbol.size.width, logoHeight / symbol.size.height)
         let size = CGSize(width: symbol.size.width * fitted, height: symbol.size.height * fitted)
         symbol.draw(in: CGRect(x: right - size.width, y: baseline - size.height, width: size.width, height: size.height))

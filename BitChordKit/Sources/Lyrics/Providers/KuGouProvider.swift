@@ -21,23 +21,38 @@ public struct KuGouProvider: LyricsProvider {
     }
 
     public func lyrics(title: String, artist: String, durationMs: Int, album: String? = nil) async throws -> [LyricLine]? {
+        let instrumental = #"(?i)(?:^|[\s(\[–-])(instrumental|bgm|karaoke)(?:$|[\s)\]–-])"#
+        guard title.range(of: instrumental, options: .regularExpression) == nil else { return nil }
         let keyword = Self.keyword(title: title, artist: artist, album: album)
         let seconds = durationMs / 1000
 
         var candidate: Candidate?
-        if let hashes = await searchSongs(keyword, seconds: seconds) {
+        if let hashes = await searchSongs(keyword, seconds: seconds, title: title, artist: artist) {
             for hash in hashes {
-                if let first = await searchLyrics(hash: hash)?.first {
+                if let first = await searchLyrics(hash: hash, seconds: seconds, title: title, artist: artist)?.first {
                     candidate = first
                     break
                 }
             }
         }
         if candidate == nil {
-            candidate = await searchLyrics(keyword: keyword, seconds: seconds)?.first
+            candidate = await searchLyrics(keyword: keyword, seconds: seconds, title: title, artist: artist)?.first
         }
         guard let candidate, let lrc = await download(id: candidate.id, accessKey: candidate.accessKey) else { return nil }
-        return LRCFormat.parse(lrc).nonEmpty
+        return Self.playableLines(lrc, durationMs: durationMs)
+    }
+
+    static func playableLines(_ lrc: String, durationMs: Int) -> [LyricLine]? {
+        let lines = LRCFormat.parse(lrc)
+        let sung = lines.filter { !$0.isGap }
+        guard !sung.isEmpty else { return nil }
+        // Some instrumental entries contain only a timed “instrumental, please enjoy” notice.
+        let notices: Set<String> = ["纯音乐", "純音樂", "纯音乐请欣赏", "纯音乐请您欣赏", "純音樂請欣賞",
+                                    "此歌曲为没有填词的纯音乐请您欣赏", "instrumental", "instrumentalmusic"]
+        let separators = CharacterSet.whitespacesAndNewlines.union(.punctuationCharacters)
+        guard sung.contains(where: { !notices.contains($0.text.lowercased().components(separatedBy: separators).joined()) }) else { return nil }
+        if durationMs > 0, let last = sung.last, last.timeMs - durationMs > 2_000 { return nil }
+        return lines
     }
 
     struct Candidate: Equatable {
@@ -48,21 +63,24 @@ public struct KuGouProvider: LyricsProvider {
     /// Song hashes worth trying, restricted to cuts within `durationToleranceSeconds` of the
     /// track being played — otherwise the first result for a common title is as likely to be
     /// a cover or a remix as the right recording — and ordered closest match first.
-    private func searchSongs(_ keyword: String, seconds: Int) async -> [String]? {
+    private func searchSongs(_ keyword: String, seconds: Int, title: String, artist: String) async -> [String]? {
         let url = LyricsURL.make("https://mobileservice.kugou.com/api/v3/search/song", [
             ("version", "9108"), ("plat", "0"), ("pagesize", "8"), ("showtype", "0"), ("keyword", keyword),
         ])
         guard let body = await http.get(url) else { return nil }
-        return Self.songHashes(body, seconds: seconds)
+        return Self.songHashes(body, seconds: seconds, title: title, artist: artist)
     }
 
-    static func songHashes(_ body: String, seconds: Int) -> [String] {
+    static func songHashes(_ body: String, seconds: Int, title: String? = nil, artist: String? = nil) -> [String] {
         // Decoded as a whole: one entry missing its hash fails the response, as it does on Android.
         guard let root = LyricsJSON.parse(body)?.object else { return [] }
         let info = root["data"]?["info"]?.array ?? []
         var entries = [(hash: String, duration: Int)]()
         for item in info {
             guard let hash = item["hash"]?.content else { return [] }
+            if let title, let artist,
+               !LyricsRecordingMatch.matches(title: title, artist: artist, candidateTitle: item["songname"]?.content,
+                                             candidateArtist: item["singername"]?.content) { continue }
             entries.append((hash, item["duration"]?.long ?? -1))
         }
         return entries
@@ -71,7 +89,7 @@ public struct KuGouProvider: LyricsProvider {
             .map(\.hash)
     }
 
-    private func searchLyrics(hash: String? = nil, keyword: String? = nil, seconds: Int = -1) async -> [Candidate]? {
+    private func searchLyrics(hash: String? = nil, keyword: String? = nil, seconds: Int = -1, title: String? = nil, artist: String? = nil) async -> [Candidate]? {
         var query: [(String, String)] = [("ver", "1"), ("man", "yes"), ("client", "pc")]
         if let hash {
             query.append(("hash", hash))
@@ -82,15 +100,22 @@ public struct KuGouProvider: LyricsProvider {
             return nil
         }
         guard let body = await http.get(LyricsURL.make("https://lyrics.kugou.com/search", query)) else { return nil }
-        return Self.candidates(body)
+        return Self.candidates(body, title: title, artist: artist, seconds: seconds)
     }
 
-    static func candidates(_ body: String) -> [Candidate]? {
+    static func candidates(_ body: String, title: String? = nil, artist: String? = nil, seconds: Int = -1) -> [Candidate]? {
         guard let root = LyricsJSON.parse(body)?.object else { return nil }
         guard let list = root["candidates"]?.array else { return [] }
         var out = [Candidate]()
         for entry in list {
             guard let id = entry["id"]?.content, let key = entry["accesskey"]?.content else { return nil }
+            if let title, let artist {
+                guard LyricsRecordingMatch.matches(title: title, artist: artist, candidateTitle: entry["song"]?.content,
+                                                   candidateArtist: entry["singer"]?.content) else { continue }
+                if seconds > 0 {
+                    guard let ms = entry["duration"]?.double, abs(ms / 1000 - Double(seconds)) <= 5 else { continue }
+                }
+            }
             out.append(Candidate(id: id, accessKey: key))
         }
         return out

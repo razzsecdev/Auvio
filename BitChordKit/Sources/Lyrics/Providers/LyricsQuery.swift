@@ -59,3 +59,39 @@ private enum LyricsQueryPatterns {
         LyricsRegex(javaSpace + #"*[(\[]"# + javaSpace + "*official" + javaSpace + #"*[)\]]"#, caseInsensitive: true),
     ]
 }
+
+/// Match whole names while retaining vowel marks in scripts such as Tamil and Malayalam.
+enum LyricsRecordingMatch {
+    private static func key(_ value: String) -> String {
+        let characters = CharacterSet.alphanumerics.union(.nonBaseCharacters)
+        return value.precomposedStringWithCanonicalMapping.lowercased()
+            .components(separatedBy: characters.inverted).filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    static func matches(title: String, artist: String, candidateTitle: String?, candidateArtist: String?) -> Bool {
+        guard let candidateTitle, let candidateArtist else { return false }
+        func titleKey(_ value: String) -> String {
+            key(value.forLyricsSearch.replacingOccurrences(of: #"(?i)\s*[\[(]radio edit[\])]$"#,
+                                                          with: "", options: .regularExpression))
+        }
+        let wanted = titleKey(title)
+        guard !wanted.isEmpty else { return false }
+        if wanted != titleKey(candidateTitle) {
+            // Soundtrack singles often add (From "Film") to the album track name.
+            // Two explicit film credits must still agree.
+            func withoutFilm(_ value: String) -> String {
+                value.replacingOccurrences(of: #"(?i)\s*\(from\s+["“][^"”]+["”]\)\s*$"#,
+                                           with: "", options: .regularExpression)
+            }
+            let left = withoutFilm(title)
+            let right = withoutFilm(candidateTitle)
+            guard (left != title) != (right != candidateTitle),
+                  !titleKey(left).isEmpty, titleKey(left) == titleKey(right) else { return false }
+        }
+        let separators = CharacterSet(charactersIn: ",;&、")
+        func credits(_ value: String) -> Set<String> {
+            Set(value.components(separatedBy: separators).map { key($0.artistForLyricsSearch) }.filter { !$0.isEmpty })
+        }
+        return !credits(artist).isDisjoint(with: credits(candidateArtist))
+    }
+}

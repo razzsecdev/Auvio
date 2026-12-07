@@ -23,6 +23,7 @@ struct SettingsScreen: View {
     @RequiredEnvironment(\.bitChordAppRouter) private var router
     @RequiredEnvironment(\.bitChordPlayer) private var player
 
+    @AppStorage("appearance.liquidGlass") private var liquidGlass = true
     @State private var query = ""
     @State private var metered: Bool?
     @State private var picking: QualityTarget?
@@ -53,7 +54,7 @@ struct SettingsScreen: View {
                     SettingsGroup(header: group.header) {
                         ForEach(Array(group.rows.enumerated()), id: \.element.id) { index, spec in
                             let nextIsSub = index + 1 < group.rows.count && group.rows[index + 1].isSubRow
-                            rowView(spec.id)
+                            WithPerceptionTracking { rowView(spec.id) }
                                 .id(spec.id)
                                 .listRowSeparator(nextIsSub ? .hidden : .automatic, edges: .bottom)
                                 .listRowSeparator(spec.isSubRow && index > 0 ? .hidden : .automatic, edges: .top)
@@ -80,7 +81,6 @@ struct SettingsScreen: View {
                 if search.isBlank {
                     Section {
                         SettingsColophon()
-                            .listRowBackground(Color.clear)
                     }
                 }
             }
@@ -257,18 +257,31 @@ struct SettingsScreen: View {
                     Text(L10n.theme)
                         .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                 }
-                Picker(L10n.theme, selection: $settings.themeMode) {
+                let selected = settings.themeMode
+                HStack(spacing: 2) {
                     ForEach(ThemeMode.allCases) { mode in
-                        Text(mode.settingsLabel).tag(mode)
+                        Button {
+                            settings.themeMode = mode
+                        } label: {
+                            Text(mode.settingsLabel)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background {
+                                    if selected == mode { Capsule().fill(Color.primary.opacity(0.14)) }
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selected == mode ? .isSelected : [])
                     }
                 }
-                .pickerStyle(.segmented)
+                .modifier(BitChordGlass(shape: Capsule()))
                 .bitChordSensoryFeedback(.selection, trigger: settings.themeMode)
             }
             .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 14, trailing: 16))
         case .reduceAnimation:
             SettingsToggleRow(symbol: "circle.dashed", title: L10n.reduceAnimation,
                               subtitle: L10n.reduceAnimationSubtitle, isOn: $settings.reduceAnimation)
+        case .liquidGlass:
+            SettingsToggleRow(symbol: "drop", title: "Liquid Glass", isOn: $liquidGlass)
         case .reduceDynamicBlur:
             SettingsToggleRow(symbol: "drop.halffull", title: L10n.reduceDynamicBlur,
                               subtitle: L10n.reduceDynamicBlurSubtitle, isOn: $settings.reduceDynamicBlur)
@@ -560,34 +573,24 @@ extension AutomixPerformanceMode {
 /// last group (not localized on Android either: names and links).
 private struct SettingsColophon: View {
     var body: some View {
-        WithPerceptionTracking {
-
-        Text(Self.text)
-            .font(.caption2)
+        Text("Auvio \(SettingsBackup.appVersion)")
+            .font(.headline)
+        resource("GitHub", symbol: "chevron.left.forwardslash.chevron.right", url: "https://github.com/razzsecdev/Auvio")
+        resource("razzsecdev", symbol: "person.crop.circle", url: "https://github.com/razzsecdev")
+        resource("Telegram @RAZZiPA", symbol: "paperplane.fill", url: "https://t.me/RAZZiPA")
+        resource("Issues", symbol: "exclamationmark.bubble", url: "https://github.com/razzsecdev/Auvio/issues")
+        resource("Original iOS project", symbol: "arrow.triangle.branch", url: "https://github.com/maanya145/BitChord-iOS")
+        Text("YouTube Music & Listen Together Backend")
+            .font(.footnote)
             .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .tint(Color.accentColor)
-
-        }
     }
 
-    private static var text: AttributedString {
-        let links: [(String, String)] = [
-            ("GitHub", "https://github.com/kushagrasinghx/BitChord"),
-            ("Developer", "https://github.com/kushagrasinghx"),
-            ("Discord", "https://discord.gg/pDdKfrdHY6"),
-            ("Website", "https://bitchord.kushagrasingh.in/"),
-        ]
-        var result = AttributedString("bitchord \(SettingsBackup.appVersion)")
-        for (label, url) in links {
-            result += AttributedString("  ")
-            var link = AttributedString(label)
-            link.link = URL(string: url)
-            link.underlineStyle = .single
-            result += link
+    private func resource(_ title: String, symbol: String, url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            Label(title, systemImage: symbol)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
         }
-        result += AttributedString("\n~YouTube Music & Listen Together Backend")
-        return result
+        .buttonStyle(.borderless)
     }
 }

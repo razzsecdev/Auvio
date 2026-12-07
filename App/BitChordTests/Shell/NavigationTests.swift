@@ -45,7 +45,7 @@ final class DeepLinkRoutingTests: XCTestCase {
     }
 
     func testTheAppSchemesPartyInviteCarriesItsServer() throws {
-        let link = try XCTUnwrap(DeepLink.parse(URL(string: "bitchord://party/XYZ789?server=https%3A%2F%2Fparty.example.com")!))
+        let link = try XCTUnwrap(DeepLink.parse(URL(string: "auvio://party/XYZ789?server=https%3A%2F%2Fparty.example.com")!))
         guard case .party(let code, let server) = link else { return XCTFail("not a party link: \(link)") }
         XCTAssertEqual(code, "XYZ789")
         XCTAssertEqual(server, "https://party.example.com")
@@ -55,8 +55,8 @@ final class DeepLinkRoutingTests: XCTestCase {
         XCTAssertEqual(DeepLink.parse(URL(string: "https://youtu.be/dQw4w9WgXcQ")!), .track(videoId: "dQw4w9WgXcQ"))
         XCTAssertEqual(DeepLink.parse(URL(string: "https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDAMVM")!), .track(videoId: "dQw4w9WgXcQ"))
         XCTAssertEqual(DeepLink.parse(URL(string: "https://music.youtube.com/search?q=daft+punk")!), .search(query: "daft punk", play: false))
-        XCTAssertEqual(DeepLink.parse(URL(string: "bitchord://player")!), .player)
-        XCTAssertEqual(DeepLink.parse(URL(string: "bitchord://settings")!), .route(.settings))
+        XCTAssertEqual(DeepLink.parse(URL(string: "auvio://player")!), .player)
+        XCTAssertEqual(DeepLink.parse(URL(string: "auvio://settings")!), .route(.settings))
         XCTAssertEqual(DeepLink.parse(sharedText: "Listen on YouTube Music: https://music.youtube.com/watch?v=abcdefghijk"), .track(videoId: "abcdefghijk"))
 
         let router = AppRouter()

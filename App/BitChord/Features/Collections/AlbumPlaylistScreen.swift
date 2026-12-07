@@ -314,7 +314,8 @@ struct AlbumPlaylistScreen: View {
         // Nothing to search by until the header or the tracks have said whose album this is.
         guard !page.title.isEmpty, !credit.isEmpty else { return }
         let found = await store.service.albumCanvas(page.title, artist: credit, spotifyFirst: settings.prioritizeSpotifyCanvas)
-        if let found { canvas = found }
+        guard !Task.isCancelled else { return }
+        canvas = found
     }
 
     // MARK: - Actions
