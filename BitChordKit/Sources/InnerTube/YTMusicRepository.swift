@@ -686,6 +686,39 @@ public final class YTMusicRepository: Sendable {
         }
     }
 
+    /// Recover credits for older queues and cards, preserving unlinked guest names.
+    public func resolveCredits(for song: Song) async -> Song {
+        var result = song
+        guard song.localUri == nil else { return result }
+        if song.artists.isEmpty || song.artists.contains(where: { $0.browseId == nil }) || song.albumId == nil {
+            if let entry = try? await trackLinks(videoId: song.videoId) {
+                result.albumId = song.albumId ?? entry.albumId
+                result.albumName = song.albumName ?? entry.albumName
+                if result.artistId == nil { result.artistId = entry.artistId }
+                for credit in entry.artists {
+                    if let index = result.artists.firstIndex(where: { $0.name == credit.name && $0.browseId == nil }) {
+                        result.artists[index].browseId = credit.browseId
+                    } else if !result.artists.contains(credit),
+                              !result.artists.contains(where: { $0.name == credit.name && credit.browseId == nil }) {
+                        result.artists.append(credit)
+                    }
+                }
+            }
+        }
+        for index in result.artists.indices where result.artists[index].browseId == nil {
+            guard !Task.isCancelled else { return result }
+            let name = result.artists[index].name
+            let rows = (try? await search(query: name, filter: .artists)) ?? []
+            let ids = Set(rows.compactMap { row -> String? in
+                guard case .browse(let item) = row, item.type == .artist,
+                      item.title.caseInsensitiveCompare(name) == .orderedSame else { return nil }
+                return item.browseId
+            })
+            if ids.count == 1 { result.artists[index].browseId = ids.first }
+        }
+        return result
+    }
+
     /// The lyrics YouTube Music's Lyrics tab shows for exactly this video: `next` → the Lyrics tab's
     /// browse id → `browse`. Plain lines (the tab is untimed); nil when the track has no lyrics, the
     /// id isn't a YouTube video id, or any step fails — a lyrics source answers "none", it doesn't

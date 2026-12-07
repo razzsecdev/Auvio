@@ -98,7 +98,13 @@ struct PlayerCredits: View {
     @RequiredEnvironment(\.bitChordPlayer) private var player
     @RequiredEnvironment(\.bitChordAppModel) private var app
     @RequiredEnvironment(\.bitChordAppRouter) private var router
-    @State private var titleOverflowing = false
+
+    @State private var resolvedSong: Song?
+
+    private var artists: [TrackArtist] {
+        guard let resolvedSong, resolvedSong.videoId == song.videoId else { return song.displayArtists }
+        return resolvedSong.displayArtists
+    }
 
     var body: some View {
         WithPerceptionTracking {
@@ -106,8 +112,7 @@ struct PlayerCredits: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: compact ? 0 : 1) {
                 HStack(spacing: 6) {
-                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .title3.weight(.bold), enabled: !compact,
-                                onOverflowChange: { titleOverflowing = $0 })
+                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .title3.weight(.bold), enabled: !compact)
                         .accessibilityIdentifier("nowPlaying.title")
                     if song.isExplicit == true {
                         Image(systemName: AppSymbol.explicit)
@@ -119,13 +124,28 @@ struct PlayerCredits: View {
                 .contentShape(Rectangle())
                 .onTapGesture { open(song.albumId) }
                 .accessibilityAddTraits(song.albumId == nil ? [] : .isLink)
-                PlayerMarqueeText(text: song.artist, font: compact ? .subheadline.weight(.medium) : .title3.weight(.medium),
-                            color: .white.opacity(0.55), enabled: !compact,
-                            startDelay: titleOverflowing ? PlayerMarqueeText.artistStagger : 0)
-                    .contentShape(Rectangle())
-                    .onTapGesture { open(song.artistId) }
-                    .accessibilityAddTraits(song.artistId == nil ? [] : .isLink)
-                    .accessibilityIdentifier("nowPlaying.artist")
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 0) {
+                        ForEach(Array(artists.enumerated()), id: \.offset) { index, artist in
+                            if index > 0 { Text(", ") }
+                            if let id = artist.browseId {
+                                Button(artist.name) { open(id) }
+                                    .buttonStyle(.plain)
+                                    .accessibilityAddTraits(.isLink)
+                            } else {
+                                Text(artist.name)
+                            }
+                        }
+                    }
+                    .lineLimit(1)
+                    .font(compact ? .subheadline.weight(.medium) : .title3.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.7))
+                }
+                .accessibilityIdentifier("nowPlaying.artist")
+                .task(id: song.videoId) {
+                    let updated = await app.repository.resolveCredits(for: song)
+                    if !Task.isCancelled { resolvedSong = updated }
+                }
             }
             .id("\(song.title)\u{1F}\(song.artist)")
             .transition(.opacity)

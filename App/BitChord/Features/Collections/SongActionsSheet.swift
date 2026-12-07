@@ -40,7 +40,7 @@ struct SongActionsSheet: View {
     private var isOffline: Bool { song.localUri != nil }
 
     private var albumId: String? { nonEmpty(song.albumId) ?? nonEmpty(links?.albumId) }
-    private var artistId: String? { nonEmpty(song.artistId) ?? nonEmpty(links?.artistId) }
+    private var artists: [TrackArtist] { (links ?? song).displayArtists }
 
     var body: some View {
         WithPerceptionTracking {
@@ -141,14 +141,14 @@ struct SongActionsSheet: View {
         } else if resolvingLinks {
             loadingRow(symbol: AppSymbol.album, label: L10n.openAlbum, palette: palette)
         }
-        if let artistId {
-            SheetActionRow(symbol: "person", label: L10n.openArtist, accent: palette.accentColor, identifier: "songActions.openArtist") {
-                // Never the track's cover for an artist: that page loads its own picture.
-                openPage(.artist(browseId: artistId, seed: BrowseItem(browseId: artistId, title: song.artist, subtitle: L10n.artist,
-                                                                       thumbnailUrl: nil, type: .artist)))
+        ForEach(Array(artists.enumerated()), id: \.offset) { index, artist in
+            SheetActionRow(symbol: "person", label: L10n.openArtist, value: artist.name,
+                           accent: palette.accentColor, enabled: artist.browseId != nil,
+                           identifier: index == 0 ? "songActions.openArtist" : "songActions.openArtist.\(index)") {
+                guard let id = artist.browseId else { return }
+                openPage(.artist(browseId: id, seed: BrowseItem(browseId: id, title: artist.name,
+                                                                subtitle: L10n.artist, thumbnailUrl: nil, type: .artist)))
             }
-        } else if resolvingLinks {
-            loadingRow(symbol: "person", label: L10n.openArtist, palette: palette)
         }
         if fromPlayer {
             SheetActionRow(symbol: AppSymbol.sleepTimer, label: L10n.sleepTimer, value: sleepTimerStatus,
@@ -237,12 +237,13 @@ struct SongActionsSheet: View {
         return String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 
-    /// Only the player's copy of a track is ever missing its album and artist ids and backfills them
-    /// — a row opened from a list already has whatever it will ever have.
     private func resolveLinksIfNeeded() async {
-        guard fromPlayer, !isOffline, song.albumId == nil || song.artistId == nil else { return }
+        links = nil
+        guard !isOffline else { return }
         resolvingLinks = true
-        links = try? await model.repository.trackLinks(videoId: song.videoId)
+        let updated = await model.repository.resolveCredits(for: song)
+        guard !Task.isCancelled else { return }
+        links = updated
         resolvingLinks = false
     }
 
