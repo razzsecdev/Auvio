@@ -611,7 +611,8 @@ public enum InnerTubeParser {
         let credits = creditsOf(columns.flatMap {
             $0.o("musicResponsiveListItemFlexColumnRenderer").o("text").a("runs") ?? []
         })
-        let creditedArtists = artistNamesFromRuns(subtitleRuns)
+        let artists = artistsFromRuns(subtitleRuns)
+        let creditedArtists = artists?.map(\.name).joined(separator: ", ")
 
         let thumbnails = renderer.o("thumbnail").o("musicThumbnailRenderer").o("thumbnail").a("thumbnails")
 
@@ -629,6 +630,7 @@ public enum InnerTubeParser {
             thumbnailUrl: thumbnails.bestThumbnail(),
             durationText: duration,
             artistId: credits.artistId ?? fallback.artistId,
+            artists: artists ?? (artist == nil ? fallback.artists : []),
             albumId: credits.albumId ?? fallback.albumId,
             albumName: credits.albumName ?? fallback.albumName,
             // The row type word is the clean signal when present ("All" tab); otherwise a
@@ -656,7 +658,8 @@ public enum InnerTubeParser {
         let duration = parts.last.flatMap { Patterns.duration.matches($0) ? $0 : nil }
         let rowType = parts.first { typeWords.contains($0.lowercased()) }?.lowercased()
         let credits = creditsOf(subtitleRuns)
-        let creditedArtists = artistNamesFromRuns(subtitleRuns)
+        let artists = artistsFromRuns(subtitleRuns)
+        let creditedArtists = artists?.map(\.name).joined(separator: ", ")
         let artist = parts.first {
             !Patterns.duration.matches($0) && !typeWords.contains($0.lowercased()) && !Patterns.tally.matches($0)
         }
@@ -672,6 +675,7 @@ public enum InnerTubeParser {
             thumbnailUrl: thumbnails.bestThumbnail(),
             durationText: duration,
             artistId: credits.artistId,
+            artists: artists ?? [],
             albumId: credits.albumId,
             albumName: credits.albumName,
             isVideo: rowType == "video" || thumbnails.isNotSquare(),
@@ -743,6 +747,7 @@ public enum InnerTubeParser {
     struct Credits: Hashable, Sendable {
         var artistId: String?
         var artistName: String?
+        var artists: [TrackArtist] = []
         var albumId: String?
         var albumName: String?
     }
@@ -767,7 +772,7 @@ public enum InnerTubeParser {
     /// Every name in the artist segment, including names without a browse link. YouTube alternates
     /// name and separator runs inside a bullet-delimited segment, but only some names are guaranteed
     /// to carry an artist endpoint.
-    private static func artistNamesFromRuns(_ runs: [InnerTubeJSON]) -> String? {
+    private static func artistsFromRuns(_ runs: [InnerTubeJSON]) -> [TrackArtist]? {
         var groups: [[InnerTubeJSON]] = [[]]
         for run in runs {
             if run.s("text")?.trimmedText == "•" {
@@ -779,12 +784,16 @@ public enum InnerTubeParser {
         guard let artistGroup = groups.first(where: { group in
             group.contains { pageTypeOf($0.o("navigationEndpoint").o("browseEndpoint")).contains("ARTIST") }
         }) else { return nil }
-        let names = artistGroup.enumerated().compactMap { index, run -> String? in
-            guard index % 2 == 0, let text = run.s("text")?.trimmedText, !text.isBlankText else { return nil }
-            return text
-        }.distinctElements()
-        let joined = names.joined(separator: ", ")
-        return joined.isBlankText ? nil : joined
+        var artists: [TrackArtist] = []
+        for run in artistGroup {
+            guard let name = run.s("text")?.trimmedText, !name.isEmpty else { continue }
+            let endpoint = run.o("navigationEndpoint").o("browseEndpoint")
+            let id = pageTypeOf(endpoint).contains("ARTIST") ? endpoint.s("browseId") : nil
+            if id == nil && [",", "&", "＆", "and", ";"].contains(name) { continue }
+            let artist = TrackArtist(name: name, browseId: id)
+            if !artists.contains(artist) { artists.append(artist) }
+        }
+        return artists.isEmpty ? nil : artists
     }
 
     /// Who a release page is billed to, off its own header.
@@ -809,8 +818,9 @@ public enum InnerTubeParser {
         if !parts.contains(where: { releaseWords.contains($0.lowercased()) }) { return Credits() }
 
         var credits = creditsOf(lines.flatMap { $0 })
-        if let creditedArtists = lines.lazy.compactMap({ artistNamesFromRuns($0) }).first {
-            credits.artistName = creditedArtists
+        if let creditedArtists = lines.lazy.compactMap({ artistsFromRuns($0) }).first {
+            credits.artists = creditedArtists
+            credits.artistName = creditedArtists.map(\.name).joined(separator: ", ")
             return credits
         }
         // An artist YouTube has no page for is named in the same line without a link to follow,
@@ -984,6 +994,7 @@ public enum InnerTubeParser {
                 thumbnailUrl: renderer.o("thumbnail").a("thumbnails").bestThumbnail(),
                 durationText: length.isBlankText ? nil : length,
                 artistId: credits.artistId,
+                artists: artistsFromRuns(bylineRuns) ?? [],
                 albumId: credits.albumId,
                 albumName: credits.albumName,
                 // A catalogue track is credited "Artist • Album • Year"; the matching music video is

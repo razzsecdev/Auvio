@@ -45,6 +45,8 @@ final class SearchParsingTests: XCTestCase {
         XCTAssertEqual(songs.count, 1)
         XCTAssertEqual(songs.first?.artist, "BBYX, Kenny Can't Dance, Carla Frigo, Vinny Vibe")
         XCTAssertEqual(songs.first?.artistId, "UC_BBYX")
+        XCTAssertEqual(songs.first?.artists.map(\.name), ["BBYX", "Kenny Can't Dance", "Carla Frigo", "Vinny Vibe"])
+        XCTAssertEqual(songs.first?.artists.map(\.browseId), ["UC_BBYX", "UC_KENNY", nil, nil])
         XCTAssertEqual(songs.first?.durationText, "3:03")
     }
 

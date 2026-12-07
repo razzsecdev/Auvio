@@ -42,6 +42,16 @@ public enum SourceQuality: String, Codable, Hashable, Sendable, CaseIterable {
     case dolby = "DOLBY"
 }
 
+public struct TrackArtist: Codable, Hashable, Sendable {
+    public let name: String
+    public var browseId: String?
+
+    public init(name: String, browseId: String?) {
+        self.name = name
+        self.browseId = browseId
+    }
+}
+
 /// A playable track: a YouTube Music row, a source-backed row, a download or a local file.
 ///
 /// The shared vocabulary of the whole app. It round-trips through JSON (queue persistence,
@@ -56,6 +66,10 @@ public struct Song: Codable, Hashable, Sendable, Identifiable {
     /// Display duration as YouTube sends it (`"3:45"`). See ``durationMillis``.
     public var durationText: String?
     /// Browse ids lifted from the row, used by the long-press actions.
+    public var artists: [TrackArtist]
+    public var displayArtists: [TrackArtist] {
+        artists.isEmpty ? [TrackArtist(name: artist, browseId: artistId)] : artists
+    }
     public var artistId: String?
     public var albumId: String?
     /// Names the album page header, which ``albumId`` alone can't.
@@ -110,6 +124,7 @@ public struct Song: Codable, Hashable, Sendable, Identifiable {
         thumbnailUrl: String? = nil,
         durationText: String? = nil,
         artistId: String? = nil,
+        artists: [TrackArtist] = [],
         albumId: String? = nil,
         albumName: String? = nil,
         isVideo: Bool = false,
@@ -134,6 +149,7 @@ public struct Song: Codable, Hashable, Sendable, Identifiable {
         self.artist = artist
         self.thumbnailUrl = thumbnailUrl
         self.durationText = durationText
+        self.artists = artists
         self.artistId = artistId
         self.albumId = albumId
         self.albumName = albumName
@@ -199,7 +215,7 @@ public struct Song: Codable, Hashable, Sendable, Identifiable {
     // MARK: Codable
 
     private enum CodingKeys: String, CodingKey {
-        case videoId, title, artist, thumbnailUrl, durationText, artistId, albumId, albumName
+        case videoId, title, artist, thumbnailUrl, durationText, artistId, artists, albumId, albumName
         case isVideo, isVideoOrigin, setVideoId, queueTier, queueEntryId, radioName, localUri
         case downloadFormat, localPath, localDateAddedSeconds, localDateModifiedSeconds
         case sourceQuality, isExplicit, playbackSource, playbackSourceType, playbackSourceId
@@ -214,6 +230,7 @@ public struct Song: Codable, Hashable, Sendable, Identifiable {
         artist = try c.decodeIfPresent(String.self, forKey: .artist) ?? ""
         thumbnailUrl = try c.decodeIfPresent(String.self, forKey: .thumbnailUrl)
         durationText = try c.decodeIfPresent(String.self, forKey: .durationText)
+        artists = try c.decodeIfPresent([TrackArtist].self, forKey: .artists) ?? []
         artistId = try c.decodeIfPresent(String.self, forKey: .artistId)
         albumId = try c.decodeIfPresent(String.self, forKey: .albumId)
         albumName = try c.decodeIfPresent(String.self, forKey: .albumName)
@@ -249,6 +266,7 @@ public struct Song: Codable, Hashable, Sendable, Identifiable {
         try c.encode(artist, forKey: .artist)
         try c.encodeIfPresent(thumbnailUrl, forKey: .thumbnailUrl)
         try c.encodeIfPresent(durationText, forKey: .durationText)
+        if !artists.isEmpty { try c.encode(artists, forKey: .artists) }
         try c.encodeIfPresent(artistId, forKey: .artistId)
         try c.encodeIfPresent(albumId, forKey: .albumId)
         try c.encodeIfPresent(albumName, forKey: .albumName)
