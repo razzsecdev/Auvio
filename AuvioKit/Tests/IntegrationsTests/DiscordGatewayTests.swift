@@ -50,7 +50,7 @@ final class DiscordGatewayPayloadTests: XCTestCase {
         let presence = DiscordPresence(
             activities: [
                 DiscordActivity(
-                    name: "BitChord",
+                    name: "Auvio",
                     state: "Anitta",
                     details: "Envolver",
                     type: DiscordActivityType.listening.rawValue,
@@ -150,7 +150,7 @@ final class DiscordPresenceBuildingTests: XCTestCase {
     func testButtonsResolveVariablesAndCarryURLs() async throws {
         let built = await presence(options: DiscordPresenceOptions(button1Text: "♥ {song_name}"))
         let activity = try XCTUnwrap(built.activities?.first ?? nil)
-        XCTAssertEqual(activity.buttons, ["♥ Envolver", "Visit BitChord"])
+        XCTAssertEqual(activity.buttons, ["♥ Envolver", "Visit Auvio"])
         XCTAssertEqual(
             activity.metadata?.buttonUrls,
             ["https://music.youtube.com/watch?v=abc123", DiscordPresenceClient.projectURL]

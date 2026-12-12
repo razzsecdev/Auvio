@@ -4,7 +4,7 @@ import AuvioCore
 
 // Ports the account and profile logic of ui/MainViewModel.kt (onWebSession, selectProfile,
 // stepProfile, removeAccount, loadChannels/persistDetectedProfiles, loadAccount's name upgrade,
-// signOut) and the session restore in AuvioApplication.onCreate. Screen state that belongs to a
+// signOut) and the session restore in BitChordApplication.onCreate. Screen state that belongs to a
 // listener (library, history, hearts) is the app's: it reacts to `onIdentityChange`.
 
 /// How the identity requests act as just changed. Everything on screen that answers "who is asking"

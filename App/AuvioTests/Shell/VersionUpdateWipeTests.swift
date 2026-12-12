@@ -6,7 +6,7 @@ import XCTest
 @testable import Auvio
 
 /// The first launch of a different build empties the caches the previous build wrote, as
-/// AuvioApplication.kt does, and nothing else.
+/// BitChordApplication.kt does, and nothing else.
 @MainActor
 final class VersionUpdateWipeTests: XCTestCase {
     /// Settings on a throwaway suite whose device last launched `build`, or recorded none (0.9.0).

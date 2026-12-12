@@ -201,5 +201,5 @@ public enum FlacTagger {
     /// The `PICTURE` type for a front cover, which is the only one written here.
     private static let pictureFrontCover = 3
 
-    private static let vendor = "BitChord"
+    private static let vendor = "Auvio"
 }

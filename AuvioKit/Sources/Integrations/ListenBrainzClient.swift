@@ -12,7 +12,7 @@ import Foundation
 /// properly removes the need.
 public actor ListenBrainzClient {
     public static let submitURL = URL(string: "https://api.listenbrainz.org/1/submit-listens")!
-    public static let submissionClient = "BitChord"
+    public static let submissionClient = "Auvio"
     /// ListenBrainz ignores absurdly old timestamps; the Kotlin clamps to "now" below this floor.
     public static let minimumListenTimestamp: Int64 = 1_033_430_400
 

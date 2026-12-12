@@ -22,7 +22,7 @@ enum AppTab: Int, CaseIterable, Identifiable, Hashable, Codable {
         }
     }
 
-    /// AuvioIcons.Home / Explore / Library / Search as SF Symbols.
+    /// BitChordIcons.Home / Explore / Library / Search as SF Symbols.
     var symbol: String {
         switch self {
         case .home: return AppSymbol.home

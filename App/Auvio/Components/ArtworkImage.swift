@@ -7,7 +7,7 @@ import Theming
 import UIKit
 import Perception
 
-// Ports ui/components/RemoteArtwork.kt and the image loader AuvioApplication.kt configured for
+// Ports ui/components/RemoteArtwork.kt and the image loader BitChordApplication.kt configured for
 // Coil: a memory cache sized to a share of RAM under an absolute ceiling, a 100 MB disk cache
 // under Caches, and a short fade so covers develop rather than flicker in.
 
@@ -15,7 +15,7 @@ import Perception
 final class ArtworkImageCache: @unchecked Sendable {
     static let shared = ArtworkImageCache()
 
-    /// Coil's disk budget in AuvioApplication.kt.
+    /// Coil's disk budget in BitChordApplication.kt.
     static let diskLimitBytes: Int64 = 100 * 1024 * 1024
 
     /// Coil sizes its memory cache as a share of the *app's* memory; a share of device RAM grows

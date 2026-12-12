@@ -57,7 +57,7 @@ public struct DiscordPresenceOptions: Hashable, Sendable {
 ///   └────┘  Hi-Res Lossless · FLAC · 4608 kbps · 24-bit · 96 kHz
 ///           ▁▁▁▁▁▁ 1:04 / 3:47     <- from the timestamps
 ///   [ Listen on YouTube Music ]    <- button 1
-///   [ Visit BitChord           ]   <- button 2
+///   [ Visit Auvio           ]   <- button 2
 /// ```
 public final class DiscordPresenceClient: Sendable {
     /// The Discord application this presence is attributed to. Needed for the
@@ -66,9 +66,9 @@ public final class DiscordPresenceClient: Sendable {
     /// application at https://discord.com/developers/applications and swap in
     /// its id to attribute artwork and buttons under your own app.
     public static let applicationId = "1411019391843172514"
-    public static let projectURL = "https://github.com/kushagrasinghx/BitChord"
+    public static let projectURL = "https://github.com/razzsecdev/Auvio"
     public static let defaultButton1 = "Listen on YouTube Music"
-    public static let defaultButton2 = "Visit BitChord"
+    public static let defaultButton2 = "Visit Auvio"
     /// Discord draws the sleeve at roughly 96dp; 480px covers it on any density.
     public static let artworkPixels = 480
     /// Sleeve for tracks with no usable artwork. Must be fetchable by
@@ -86,7 +86,7 @@ public final class DiscordPresenceClient: Sendable {
 
     public init(
         token: String,
-        appName: String = "BitChord",
+        appName: String = "Auvio",
         session: URLSession = AuvioHTTP.session,
         socket: DiscordGatewaySocket? = nil
     ) {

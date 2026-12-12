@@ -1,6 +1,6 @@
 import UIKit
 
-/// The share-sheet entry: "BitChord" under a YouTube / YouTube Music link or text shared from
+/// The share-sheet entry: "Auvio" under a YouTube / YouTube Music link or text shared from
 /// another app. Ports MainActivity's `ACTION_SEND` handling — Android shows no UI of its own for a
 /// share, it just opens the app on the right screen — so this has no interface either: it reads the
 /// first link (or the text), hands it to the app through ``SharedLinkHandoff`` and finishes.

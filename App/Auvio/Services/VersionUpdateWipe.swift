@@ -3,7 +3,7 @@ import AuvioCore
 import CryptoKit
 import Foundation
 
-// Ports the version-update wipe in AuvioApplication.kt. An update installs over the old build and
+// Ports the version-update wipe in BitChordApplication.kt. An update installs over the old build and
 // keeps its data, caches included, so the first launch of a new build clears them "so a format or
 // key change between builds can't serve stale or mismatched bytes from a cache the new code didn't
 // write".
