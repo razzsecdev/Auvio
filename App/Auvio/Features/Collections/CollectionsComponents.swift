@@ -107,7 +107,10 @@ struct CollectionsSectionHeader: View {
                     Text(L10n.showAll)
                         .font(CollectionsType.titleSmall)
                         .foregroundStyle(accent)
-                        .padding(.vertical, 4)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 34)
+                        .background(accent.opacity(0.10), in: Capsule())
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -136,8 +139,8 @@ struct LibraryShelfCard: View {
                 .aspectRatio(1, contentMode: .fit)
                 .overlay { cover }
                 .frame(width: width, height: width)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5))
+                .clipShape(coverShape)
+                .overlay(coverShape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.6))
             HStack(spacing: 4) {
                 if isPinned {
                     Image(systemName: "pin.fill")
@@ -161,6 +164,10 @@ struct LibraryShelfCard: View {
         .accessibilityElement(children: .combine)
 
         }
+    }
+
+    private var coverShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: item.shelfBrowseItem?.type == .artist ? 1000 : 15, style: .continuous)
     }
 
     @ViewBuilder

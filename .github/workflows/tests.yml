@@ -88,8 +88,29 @@ jobs:
           fi
           xcrun simctl bootstatus "$SIM_UDID" -b > /dev/null
 
+      # Surface regressions in the primary listening flow before the long playback tests.
+      - name: Check navigation, profile, output and playlist saving
+        id: listening
+        if: github.event_name == 'pull_request'
+        run: |
+          set -o pipefail
+          XCTESTRUN=$(find .derived-ci/Build/Products -maxdepth 1 -name 'Auvio_Auvio_*.xctestrun' | head -1)
+          xcodebuild test-without-building -xctestrun "$XCTESTRUN" \
+            -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/Listening.xcresult" \
+            -only-testing:InnerTubeTests/PlaylistOwnershipTests \
+            -only-testing:AuvioTests/AlbumPlaylistPageTests/testDiscoveredPlaylistCanBeSavedFromACardAndRemovedWithoutTakingOwnership \
+            -only-testing:AuvioTests/AlbumPlaylistPageTests/testSavingToTheLibraryIsOptimisticAndRolledBackOnRefusal \
+            -only-testing:AuvioTests/AudioOutputPickerTests/testOutputsAreNamedAsTheSheetShowsThem \
+            -only-testing:AuvioTests/SettingsSearchTests/testGlassPreferencesAreSearchable \
+            -only-testing:AuvioTests/MiniPlayerTests/testProfileHubRendersOnCompactPhoneAndTablet \
+            -only-testing:AuvioTests/MiniPlayerTests/testGlassDockDoesNotDuplicateNativeTabsOrOverlapTheMiniPlayer \
+            -collect-test-diagnostics never \
+            | xcbeautify --is-ci --renderer github-actions
+
       # Each test may take 60 s (180 s at most); a failed test is retried once.
       - name: Test
+        if: "!cancelled() && (success() || steps.listening.outcome == 'failure')"
         run: |
           set -o pipefail
           XCTESTRUN=$(find .derived-ci/Build/Products -maxdepth 1 -name 'Auvio_Auvio_*.xctestrun' | head -1)

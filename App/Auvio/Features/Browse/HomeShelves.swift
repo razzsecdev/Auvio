@@ -89,7 +89,8 @@ struct HomeShelfCard: View {
         WithPerceptionTracking {
 
         VStack(alignment: .leading, spacing: 0) {
-            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.card, width: BrowseMetrics.shelfCardWidth, cornerRadius: 12)
+            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.card, width: BrowseMetrics.shelfCardWidth,
+                           cornerRadius: item.shelfBrowseItem?.type == .artist ? BrowseMetrics.shelfCardWidth / 2 : 14)
             Text(item.title)
                 .font(BrowseFont.title)
                 .foregroundStyle(.primary)
@@ -144,6 +145,22 @@ private struct HeroCardsRow: View {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     HeroCard(item: item, width: cardWidth)
                         .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
+                        .overlay(alignment: .topTrailing) {
+                            if let onMenu, item.shelfBrowseItem?.type == .playlist {
+                                Button { onMenu(item) } label: {
+                                    Image(systemName: AppSymbol.more)
+                                        .font(.headline).foregroundStyle(.white)
+                                        .frame(width: 44, height: 44)
+                                        .modifier(AuvioGlass(shape: Circle(), interactive: true))
+                                        .environment(\.colorScheme, .dark)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(L10n.more)
+                                .accessibilityHint(item.title)
+                                .accessibilityIdentifier("hero.playlistMenu")
+                                .padding(10)
+                            }
+                        }
                         .prefetchingCovers(after: index, in: items, ahead: 2, pixels: ArtworkSize.header) { [$0.thumbnailUrl] }
                 }
             }
@@ -168,7 +185,30 @@ struct HeroCard: View {
             Color.clear
                 .frame(width: width, height: width / BrowseMetrics.heroCardRatio)
                 .overlay {
-                    ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0)
+                    if item.shelfBrowseItem?.type == .playlist {
+                        // Float the original square sleeve above a matching vinyl edge.
+                        // The title sits on the colour field instead of covering the art.
+                        ZStack(alignment: .top) {
+                            LinearGradient(colors: [palette.accentColor, palette.washColor, palette.backgroundColor],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing)
+                            ZStack {
+                                Circle().fill(.black.opacity(0.68))
+                                    .overlay(Circle().strokeBorder(.white.opacity(0.22), lineWidth: 1))
+                                    .overlay(Circle().inset(by: 6).stroke(.white.opacity(0.10)))
+                                    .overlay(Circle().inset(by: 12).stroke(.white.opacity(0.10)))
+                                    .offset(x: width * 0.14)
+                                ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.card, cornerRadius: 14)
+                                    .frame(width: width * 0.62, height: width * 0.62)
+                                    .rotationEffect(.degrees(-5))
+                                    .offset(x: -width * 0.07)
+                                    .shadow(color: .black.opacity(0.24), radius: 8, y: 5)
+                            }
+                            .frame(width: width * 0.62, height: width * 0.62)
+                            .padding(.top, width * 0.14)
+                        }
+                    } else {
+                        ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0)
+                    }
                 }
                 .overlay {
                     LinearGradient(stops: [
@@ -202,8 +242,8 @@ struct HeroCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if item.shelfSong != nil {
-                Image(systemName: AppSymbol.play)
+            if item.shelfSong != nil || item.shelfBrowseItem != nil {
+                Image(systemName: item.shelfSong != nil ? AppSymbol.play : "chevron.forward")
                     .font(.headline)
                     .frame(width: 44, height: 44)
                     .modifier(AuvioGlass(shape: Circle()))
@@ -312,7 +352,7 @@ private struct RecentTrackRow: View {
                     Image(systemName: AppSymbol.more)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.secondary)
-                        .frame(width: 36, height: 36)
+                        .frame(width: 44, height: 44)
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)

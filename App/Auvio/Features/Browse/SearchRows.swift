@@ -26,13 +26,12 @@ struct SearchFilterPills: View {
                             .font(BrowseFont.label)
                             .lineLimit(1)
                             .foregroundStyle(selected ? Color(.systemBackground) : Color.primary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(
-                                selected ? Color.primary : Color(.secondarySystemFill),
-                                // Rounded, but well short of a capsule.
-                                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            )
+                            .padding(.horizontal, 15)
+                            .frame(minHeight: 36)
+                            .background(selected ? Color.primary : AppTheme.surface, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.primary.opacity(selected ? 0 : 0.12), lineWidth: 0.75))
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? [.isSelected] : [])
@@ -72,7 +71,7 @@ struct SuggestionRow: View {
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(.secondary)
                     .flipsForRightToLeftLayoutDirection(true)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -208,7 +207,7 @@ struct RecentSearchRow: View {
                 Image(systemName: AppSymbol.close)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.secondary)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)

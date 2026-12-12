@@ -106,7 +106,7 @@ struct ProfileHub: View {
             .accessibilityIdentifier(signedIn ? "profile.account" : "profile.signIn")
             if signedIn || !identity.accounts.isEmpty {
                 Divider().padding(.horizontal, 18)
-                row(L10n.switchAccount, "person.2.fill", .blue, id: "profile.switch") {
+                row(L10n.switchAccount, "arrow.left.arrow.right", .blue, id: "profile.switch") {
                     Task { await model.accounts.loadChannels() }
                     router.present(.profileSwitcher)
                 }

@@ -186,7 +186,7 @@ enum PlayerOutputLabel {
         case .phone: return "iphone"
         case .wired: return "headphones"
         case .usb: return "cable.connector"
-        case .bluetooth: return "wave.3.right"
+        case .bluetooth: return "dot.radiowaves.left.and.right"
         case .hdmi: return "tv"
         case .airPlay: return "airplayaudio"
         case .car: return "car"

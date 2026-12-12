@@ -287,6 +287,18 @@ final class MiniPlayerTests: XCTestCase {
         await waitUntil("the full-screen player is on screen") { shell.host.presentedViewController != nil }
     }
 
+    func testProfileHubRendersOnCompactPhoneAndTablet() {
+        let harness = PlayerHarness(test: self)
+        let app = makeAppModel(self, settings: harness.settings)
+        for (size, scheme) in [(CGSize(width: 375, height: 550), ColorScheme.dark),
+                               (CGSize(width: 600, height: 800), ColorScheme.light)] {
+            let profile = ProfileHub()
+                .nowPlayingEnvironment(app: app, harness: harness)
+                .environment(\.colorScheme, scheme)
+            assertRendered(hostAndLayOut(profile, size: size))
+        }
+    }
+
     func testGlassDockDoesNotDuplicateNativeTabsOrOverlapTheMiniPlayer() async throws {
         for size in [CGSize(width: 375, height: 667), CGSize(width: 820, height: 1180)] {
             let shell = try await shellWithMiniPlayer(size: size)

@@ -156,7 +156,8 @@ struct SearchScreen: View {
                             model.router.present(.songActions(song))
                         }
                     case .browse(let item):
-                        BrowseResultRow(item: item, onTap: { openBrowse(item) }, onMenu: nil)
+                        BrowseResultRow(item: item, onTap: { openBrowse(item) },
+                                        onMenu: item.type == .artist ? nil : { model.router.present(.browseActions(item)) })
                     }
                 }
             }
@@ -204,7 +205,7 @@ struct SearchScreen: View {
             ForEach(Array(sections.enumerated()), id: \.element.id) { sectionIndex, section in
                 if let title = section.title {
                     Text(title)
-                        .font(BrowseFont.titleSmall)
+                        .font(.title3.bold())
                         .foregroundStyle(.primary)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.horizontal, BrowseMetrics.gutter)
