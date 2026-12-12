@@ -26,6 +26,8 @@ final class HomeFeedModel {
     /// paints at once while the first page is fetched behind it (beyond Android, whose
     /// `ListenerSnapshot` has no home). The key is `loadedFor`, whose page is on screen, so one
     /// listener's shelves are never filed under another's. Signing out drops them all.
+    /// The same catalogue responses power Explore, without another network round trip.
+    private(set) var discovery: [HomeShelf] = []
     private var snapshots: [String: [HomeShelf]] = [:]
 
     private(set) var continuation: String?
@@ -52,6 +54,7 @@ final class HomeFeedModel {
         }
         generation += 1
         let mine = generation
+        discovery = []
         loadedFor = .some(listener)
         let snapshot = listener.flatMap { snapshots.removeValue(forKey: $0) }
         state = snapshot.map { LoadState.success($0) } ?? .loading
@@ -91,6 +94,9 @@ final class HomeFeedModel {
                     defer { self.shelfRequestSettled(mine) }
                     guard let shelves = try? await catalog.homeSupplement(browseId: browseId),
                           self.generation == mine else { return }
+                    var titles = Set(self.discovery.map(\.feedKey))
+                    let additions = shelves.filter { !$0.items.isEmpty && titles.insert($0.feedKey).inserted }
+                    if !additions.isEmpty { self.discovery.append(contentsOf: additions) }
                     self.publish(shelves)
                 }
             }

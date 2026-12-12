@@ -22,7 +22,11 @@ import Perception
 struct SearchScreen: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
     @RequiredEnvironment(\.auvioSearchHistory) private var history
-    @State private var search = SearchModel()
+    @State private var search: SearchModel
+
+    @MainActor init(search: SearchModel? = nil) {
+        _search = State(initialValue: search ?? SearchModel())
+    }
     @State private var pendingPlay: String?
     @FocusState private var fieldFocused: Bool
 
@@ -55,6 +59,8 @@ struct SearchScreen: View {
         }
         // Search has no big in-list heading to hand its title to — the field takes that space —
         // so the bar's title is always up, as on Android.
+        .background(AppTheme.canvas)
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(L10n.search)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

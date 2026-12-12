@@ -68,25 +68,29 @@ private struct AppTopBarItems: ViewModifier {
     func body(content: Content) -> some View {
         WithPerceptionTracking {
 
-        content.toolbar {
-            if placement.showsItems {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    if placement.showsHistory {
-                        Button {
-                            router.open(.history)
-                        } label: {
-                            Image(systemName: AppSymbol.history)
+        if placement.tab == .home && placement.route == nil {
+            content.toolbar(.hidden, for: .navigationBar)
+        } else {
+            content.toolbar {
+                if placement.showsItems {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        if placement.showsHistory {
+                            Button {
+                                router.open(.history)
+                            } label: {
+                                Image(systemName: AppSymbol.history)
+                            }
+                            .accessibilityLabel(L10n.listeningHistory)
+                            .accessibilityIdentifier("topBar.history")
                         }
-                        .accessibilityLabel(L10n.listeningHistory)
-                        .accessibilityIdentifier("topBar.history")
+                        switch placement.sortButton {
+                        case .songs(let browseId): SongSortButton(browseId: browseId)
+                        case .library: LibrarySortButton()
+                        case nil: EmptyView()
+                        }
+                        TopBarDownloadButton()
+                        TopBarAccountButton()
                     }
-                    switch placement.sortButton {
-                    case .songs(let browseId): SongSortButton(browseId: browseId)
-                    case .library: LibrarySortButton()
-                    case nil: EmptyView()
-                    }
-                    TopBarDownloadButton()
-                    TopBarAccountButton()
                 }
             }
         }
@@ -101,8 +105,7 @@ private struct AppTopBarItems: ViewModifier {
 /// profile's own photo — or a person glyph on a filled circle while signed out or before the photo
 /// is known, so the target never disappears.
 ///
-/// Tapping it signed in opens the account/profile selector; signed out it opens Settings, where the
-/// account lives. A vertical swipe on it steps to the next (down) or previous (up) profile; at
+/// A tap opens the account hub. A vertical swipe steps to the next (down) or previous (up) profile; at
 /// either end it nudges and springs back. VoiceOver reaches the same through adjustable actions.
 struct TopBarAccountButton: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
@@ -111,16 +114,19 @@ struct TopBarAccountButton: View {
 
     /// Android `AVATAR_SIZE`.
     static let avatarSize: CGFloat = 28
+    var floating = false
 
     var body: some View {
         WithPerceptionTracking {
 
         let identity = AccountIdentity(model.accounts)
-        AccountAvatar(url: identity.signedIn ? identity.account?.thumbnailUrl : nil, size: Self.avatarSize)
-            .frame(width: 44, height: 44)
+        AccountAvatar(url: identity.signedIn ? identity.account?.thumbnailUrl : nil, size: floating ? 34 : Self.avatarSize)
+            .frame(width: floating ? 48 : 40, height: floating ? 48 : 40)
+            .modifier(AuvioGlass(shape: Circle(), interactive: true))
+            .frame(width: floating ? 48 : 44, height: floating ? 48 : 44)
             .contentShape(Rectangle())
             .offset(y: nudge)
-            .onTapGesture { tap(signedIn: identity.signedIn) }
+            .onTapGesture { tap() }
             .gesture(
                 DragGesture(minimumDistance: 8)
                     .onEnded { value in
@@ -129,9 +135,9 @@ struct TopBarAccountButton: View {
                     }
             )
             .accessibilityElement()
-            .accessibilityLabel(L10n.switchAccount)
+            .accessibilityLabel("Auvio profile")
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { tap(signedIn: identity.signedIn) }
+            .accessibilityAction { tap() }
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: step(forward: true)
@@ -144,13 +150,9 @@ struct TopBarAccountButton: View {
         }
     }
 
-    private func tap(signedIn: Bool) {
-        if signedIn {
-            Task { await model.accounts.loadChannels() }
-            router.present(.profileSwitcher)
-        } else {
-            router.open(.settings)
-        }
+    private func tap() {
+        Haptics.shared.play(.tap)
+        router.present(.profileHub)
     }
 
     private func step(forward: Bool) {

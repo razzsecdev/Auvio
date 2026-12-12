@@ -24,6 +24,7 @@ struct AlbumPlaylistScreen: View {
     @RequiredEnvironment(\.auvioPlayer) private var player
     @RequiredEnvironment(\.auvioSettings) private var settings
     @State private var opened = false
+    @State private var openedFor: String?
     @State private var searching = false
     @State private var query = ""
     /// Whether the header has gone under the bar, read only by ``DetailBar``: it flips mid-scroll,
@@ -62,9 +63,10 @@ struct AlbumPlaylistScreen: View {
         }
         .modifier(DetailBar(state: bar, title: page.title))
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            guard !opened else { return }
+        .task(id: store.service.listenerKey) {
+            guard !opened || openedFor != store.service.listenerKey else { return }
             opened = true
+            openedFor = store.service.listenerKey
             await store.openPage(browseId, seed: seed, type: type)
         }
         .task(id: CanvasQuery(type: page.type, title: page.title, credit: credit(of: page), enabled: canvasAllowed,
@@ -211,23 +213,26 @@ struct AlbumPlaylistScreen: View {
     /// Every release action is a circle; five of them come down a size so the row stays inside the
     /// header's gutter.
     private func actionRow(page: DetailPage, songs: [Song]) -> some View {
-        let library = store.service.isSignedIn ? page.library : nil
+        let library = store.service.isSignedIn && openedFor == store.service.listenerKey ? page.library : nil
         let circles = (library == nil ? 0 : 1) + 3
         let full = circles >= 4
-        let size: CGFloat = full ? 46 : 50
+        let size: CGFloat = full ? 44 : 50
         return HStack(spacing: full ? 8 : 10) {
             if let library {
                 // A tick, not a filled plus: the pair reads "not yet / done", which is the state.
-                CircleIconButton(symbol: library.saved ? AppSymbol.check : AppSymbol.plus,
+                let symbol = page.type == .playlist ? (library.saved ? "bookmark.fill" : "bookmark") :
+                    (library.saved ? AppSymbol.check : AppSymbol.plus)
+                CircleIconButton(symbol: symbol,
                                  label: library.saved ? L10n.removeFromLibrary : L10n.addToLibrary,
                                  size: size, haptic: library.saved ? .toggleOff : .toggleOn, identifier: "detail.library") {
                     Task { await store.toggleLibrary(browseId) }
                 }
+                .disabled(store.savingLibraryIDs.contains(browseId))
             }
             CircleIconButton(symbol: AppSymbol.shuffle, label: L10n.shuffle, size: size, haptic: .resume, identifier: "detail.shuffle") {
                 player.shufflePlay(songs, source: source(page))
             }
-            PlayPill(iconOnly: true, size: size) {
+            PlayPill(iconOnly: true, size: size + 6) {
                 player.play(songs, startAt: 0, source: source(page))
             }
             CircleIconButton(symbol: searching ? AppSymbol.close : AppSymbol.search,
@@ -291,8 +296,10 @@ struct AlbumPlaylistScreen: View {
 
     /// The animated-canvas switch, with the player's Wi-Fi-only rule (Settings' "over cellular"
     /// switch) — a looping clip re-fetched on every loop is the same data cost on either page.
+    @Environment(\.accessibilityReduceMotion) private var limitMotion
+    @AppStorage("appearance.energySaver") private var energySaver = false
     private var canvasAllowed: Bool {
-        CanvasPolicy.isAllowed(animatedCanvas: settings.animatedCanvas, canvasOverCellular: settings.canvasOverCellular,
+        !energySaver && !limitMotion && !settings.reduceAnimation && CanvasPolicy.isAllowed(animatedCanvas: settings.animatedCanvas, canvasOverCellular: settings.canvasOverCellular,
                                network: model.network.status)
     }
 

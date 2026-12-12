@@ -20,6 +20,8 @@ struct LibraryShowAllScreen: View {
 
     @RequiredEnvironment(\.auvioAppModel) private var model
     @RequiredEnvironment(\.auvioSettings) private var settings
+    @State private var query = ""
+    @AppStorage("appearance.libraryList") private var listLayout = false
     @State private var remote: LoadState<[ShelfItem]> = .loading
 
     private var store: CollectionsStore { CollectionsStore.shared(for: model) }
@@ -49,7 +51,7 @@ struct LibraryShowAllScreen: View {
 
         GeometryReader { proxy in
             let available = proxy.size.width - CollectionsMetrics.gutter * 2
-            let count = CollectionsMetrics.gridColumns(available: available)
+            let count = listLayout ? 1 : CollectionsMetrics.gridColumns(available: available)
             let columns = Array(repeating: GridItem(.flexible(), spacing: CollectionsMetrics.gridSpacing, alignment: .top), count: count)
             ScrollView {
                 switch shelf {
@@ -59,19 +61,37 @@ struct LibraryShowAllScreen: View {
                     MessageState(message: message, actionLabel: L10n.retry) { Task { await reload() } }
                 case .success(let loaded):
                     let sorted = loaded.pinnedFirst(settings.pinnedPlaylists).sortedForLibrary(settings.librarySort)
-                    LazyVGrid(columns: columns, spacing: 20) {
-                        if isPlaylists {
-                            NewShelfCard(label: L10n.newPlaylist, subtitle: L10n.savedToYoutubeMusic, width: nil) {
+                    let matches = sorted.items.filter {
+                        query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.subtitle.localizedCaseInsensitiveContains(query)
+                    }
+                    LazyVGrid(columns: columns, spacing: listLayout ? 10 : 20) {
+                        if isPlaylists && query.isEmpty {
+                            NewShelfCard(label: L10n.newPlaylist, subtitle: L10n.savedToYoutubeMusic, width: listLayout ? 112 : nil) {
                                 model.router.present(.playlistPicker([]))
                             }
                         }
-                        ForEach(Array(sorted.items.enumerated()), id: \.offset) { index, item in
-                            LibraryShelfCard(item: item, width: nil, isPinned: item.browseId.map(settings.pinnedPlaylists.contains) ?? false)
+                        ForEach(Array(matches.enumerated()), id: \.offset) { index, item in
+                            Group {
+                                if listLayout {
+                                    HStack(spacing: 12) {
+                                        ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.row)
+                                            .frame(width: 56, height: 56)
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(item.title).font(.headline).lineLimit(2)
+                                            Text(item.subtitle).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                                        }
+                                        Spacer()
+                                    }
+                                    .contentShape(Rectangle())
+                                } else {
+                                    LibraryShelfCard(item: item, width: nil, isPinned: item.browseId.map(settings.pinnedPlaylists.contains) ?? false)
+                                }
+                            }
                                 .onTapGesture { open(item) }
                                 .onLongPressGesture(minimumDuration: 0.4) { longPress(item) }
                                 .accessibilityAddTraits(.isButton)
                                 .accessibilityIdentifier("libraryCard")
-                                .prefetchingCovers(after: index, in: sorted.items, pixels: ArtworkSize.card) { [$0.thumbnailUrl] }
+                                .prefetchingCovers(after: index, in: matches, pixels: ArtworkSize.card) { [$0.thumbnailUrl] }
                         }
                     }
                     .padding(.horizontal, CollectionsMetrics.gutter)
@@ -79,6 +99,15 @@ struct LibraryShowAllScreen: View {
                 }
             }
             .collectionsListBottomInset()
+        }
+        .searchable(text: $query)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button { listLayout.toggle() } label: {
+                    Image(systemName: listLayout ? "square.grid.2x2" : "list.bullet")
+                }
+                .accessibilityLabel(listLayout ? "Grid view" : "List view")
+            }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)

@@ -32,6 +32,7 @@ enum MiniPlayerSwipe: Hashable {
 /// The mini player. Shown by the tab shell only while something is loaded.
 struct MiniPlayer: View {
     let tab: AppTab
+    var motion = AuvioMotion()
 
     @RequiredEnvironment(\.auvioPlayer) private var player
     @RequiredEnvironment(\.auvioAppRouter) private var router
@@ -58,12 +59,16 @@ struct MiniPlayer: View {
 
     private func content(_ song: Song) -> some View {
         let shape = Capsule(style: .continuous)
+        let reduceBlur = settings.reduceDynamicBlur
         return HStack(spacing: 10) {
-            ArtworkImage(song: song, pixels: ArtworkSize.row)
-                .frame(width: 40, height: 40)
+            ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: 14)
+                .frame(width: 44, height: 44)
+                .id(song.thumbnailUrl)
+                .transition(.opacity)
+                .animation(motion.selection, value: song.thumbnailUrl)
                 .opacity(router.nowPlaying.coversMiniArt ? 0 : 1)
                 .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { rect in
-                    router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: AppTheme.artCorner), on: tab)
+                    router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: 14), on: tab)
                 }
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
@@ -91,7 +96,7 @@ struct MiniPlayer: View {
             } label: {
                 Image(systemName: AppSymbol.next)
                     .font(.system(size: 22, weight: .semibold))
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -100,19 +105,33 @@ struct MiniPlayer: View {
             .accessibilityLabel(L10n.widgetNext)
             .accessibilityIdentifier("miniPlayer.next")
         }
-        .padding(.horizontal, 12)
+        .padding(.leading, 9)
+        .padding(.trailing, 14)
         .padding(.vertical, 8)
-        .modifier(AuvioGlass(shape: shape, reduceBlur: settings.reduceDynamicBlur))
+        .background {
+            ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
+                shape.fill(.clear)
+                    .modifier(AuvioGlass(shape: shape, reduceBlur: reduceBlur, tint: palette.accentColor))
+            }
+        }
         .overlay(alignment: .bottom) {
             MiniPlayerProgress()
                 .padding(.horizontal, 22)
-                .padding(.bottom, 1)
+                .padding(.bottom, 3)
         }
         .clipShape(shape)
         .contentShape(shape)
         .onTapGesture {
             // Deliberately silent (Android): the sheet rising is its own confirmation.
             router.nowPlaying.open()
+        }
+        .contextMenu {
+            Button { router.present(.songActions(song)) } label: {
+                Label(L10n.more, systemImage: "ellipsis.circle")
+            }
+            Button { router.open(.history) } label: {
+                Label(L10n.listeningHistory, systemImage: AppSymbol.history)
+            }
         }
         .gesture(drag)
         .auvioOnChange(of: dragging) { _, now in
@@ -131,7 +150,7 @@ struct MiniPlayer: View {
     private var playPauseButton: some View {
         if player.isBuffering && player.playWhenReady {
             ProgressView()
-                .frame(width: 40, height: 40)
+                .frame(width: 44, height: 44)
                 .accessibilityIdentifier("miniPlayer.loading")
         } else {
             Button {
@@ -140,7 +159,7 @@ struct MiniPlayer: View {
             } label: {
                 Image(systemName: player.playWhenReady ? AppSymbol.pause : AppSymbol.play)
                     .font(.system(size: 24, weight: .semibold))
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

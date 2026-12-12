@@ -16,6 +16,7 @@ import Perception
 /// Drawn in white over the player's backdrop, and scrolls back to the top on a track change.
 struct QueuePanel: View {
     @RequiredEnvironment(\.auvioPlayer) private var player
+    @Environment(\.auvioOptionalAppModel) private var app
     @State private var hasScrolledOnce = false
 
     var body: some View {
@@ -31,6 +32,17 @@ struct QueuePanel: View {
                     .foregroundStyle(.white)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
+                if let app, app.accounts.isSignedIn && player.songs.contains(where: { $0.localUri == nil }) {
+                    Button {
+                        app.router.present(.playlistPicker(player.songs.filter { $0.localUri == nil }))
+                    } label: {
+                        Image(systemName: "text.badge.plus")
+                            .frame(width: 44, height: 44)
+                            .modifier(AuvioGlass(shape: Circle(), interactive: true))
+                    }
+                    .accessibilityLabel(L10n.addToPlaylist)
+                    .accessibilityIdentifier("queue.savePlaylist")
+                }
                 if sections.canClearUserQueue {
                     ClearQueueButton(locked: locked, font: .headline) { clear() }
                 }
@@ -232,7 +244,7 @@ private struct QueueRowView: View {
                     Image(systemName: "xmark")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.55))
-                        .frame(width: 32, height: 32)
+                        .frame(width: 44, height: 44)
                         .contentShape(Circle())
                 }
                 .buttonStyle(.borderless)
@@ -242,7 +254,7 @@ private struct QueueRowView: View {
         .contentShape(Rectangle())
         // Disabled rather than ignored while the host holds the queue.
         .onTapGesture { if !locked { onJump() } }
-        .listRowBackground(Color.clear)
+        .listRowBackground(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(isCurrent ? 0.10 : 0)))
         .listRowSeparator(.hidden)
         .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
         .accessibilityElement(children: .combine)

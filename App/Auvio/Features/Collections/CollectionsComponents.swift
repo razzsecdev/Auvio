@@ -325,7 +325,7 @@ struct ArtworkPaletteReader<Content: View>: View {
     @ViewBuilder let content: (ArtworkPalette) -> Content
 
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var motion = AuvioMotion()
     @State private var tint = ArtworkTintModel(cache: .shared)
 
     private var url: URL? {
@@ -338,7 +338,7 @@ struct ArtworkPaletteReader<Content: View>: View {
 
         let palette = tint.palette(for: url, scheme: .matching(colorScheme))
         content(palette)
-            .animation(tint.fade(for: url, reduceAnimation: reduceMotion).map { .easeInOut(duration: $0) }, value: palette)
+            .animation(tint.fade(for: url, reduceAnimation: !motion.enabled).map { .easeInOut(duration: $0) }, value: palette)
             .task(id: url) { await tint.load(url, artPixels: artPixels) }
 
         }

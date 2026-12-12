@@ -108,6 +108,10 @@ final class HomeFeedTests: XCTestCase {
         let feed = HomeFeedModel(supplementIds: ["FEmusic_new_releases"])
         await feed.load(catalog, listener: nil, signedIn: false)
         XCTAssertEqual(feed.state.value?.map(\.title), ["Quick picks", "New releases", "Albums & singles"])
+        XCTAssertEqual(feed.discovery.map(\.title), ["new releases", "Albums & singles"])
+        catalog.supplementAnswers["FEmusic_new_releases"] = { [] }
+        await feed.load(catalog, listener: "another", signedIn: false)
+        XCTAssertTrue(feed.discovery.isEmpty, "Explore must not reuse the previous listener's shelves")
     }
 
     func testTheCoreFeedFailingIsOnlyAnErrorWhenNothingElseArrived() async throws {

@@ -410,6 +410,24 @@ private struct LyricsList: View {
             // panel's own column, which shaved the bloom and every start-aligned line's first
             // letters, and knocked the platform-drawn lines off their frames.
             .mask(fadingEdges)
+            .overlay(alignment: .bottomTrailing) {
+                WithPerceptionTracking {
+                    if model.isSynced && model.browsing && !picking && !model.isScrolling {
+                        Button {
+                            model.browsing = false
+                        } label: {
+                            Image(systemName: "waveform")
+                                .font(.headline)
+                                .frame(width: 46, height: 46)
+                                .modifier(AuvioGlass(shape: Circle(), interactive: true))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(8)
+                        .accessibilityLabel("Return to current lyric")
+                        .accessibilityIdentifier("lyrics.follow")
+                    }
+                }
+            }
             .padding(.horizontal, -chrome.bleed)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { viewportHeight = $0 }
             .modifier(ScrollInteractionTracking(model: model, onTravel: travel))

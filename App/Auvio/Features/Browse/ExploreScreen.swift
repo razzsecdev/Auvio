@@ -1,5 +1,6 @@
 import AuvioCore
 import SwiftUI
+import PlaybackQueue
 import Perception
 
 /// Explore (ports ui/screens/ExploreScreen.kt and its place on the Explore tab in MainActivity.kt).
@@ -9,31 +10,41 @@ import Perception
 /// a tile opens its playlists (``MoodGenreScreen``). Pull to refresh.
 struct ExploreScreen: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
-    @State private var explore = ExploreModel()
+    let feed: HomeFeedModel?
+    @State private var explore: ExploreModel
+
+    @MainActor init(feed: HomeFeedModel? = nil, explore: ExploreModel? = nil) {
+        self.feed = feed
+        _explore = State(initialValue: explore ?? ExploreModel())
+    }
 
     var body: some View {
         WithPerceptionTracking {
 
         let state = explore.state
+        let discovery = feed.flatMap { $0.isLoaded(for: model.accounts.listenerKey) ? $0.discovery : nil } ?? []
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                // One container per state (see HomeScreen: rows of different branches sharing ids
-                // in one lazy stack keep drawing the old branch).
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(discovery.prefix(2), id: \.feedKey) { shelf in
+                    recommendations(shelf)
+                }
                 switch state {
                 case .loading:
                     ExploreSkeleton()
                 case .error(let message):
                     BrowseMessage(message: message, actionTitle: L10n.retry) { reload() }
                 case .success(let sections):
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(sections, id: \.title) { section in
-                            MoodGenreGrid(section: section) { model.router.open(.moodGenre($0)) }
-                        }
+                    ForEach(sections, id: \.title) { section in
+                        MoodGenreGrid(section: section) { model.router.open(.moodGenre($0)) }
                     }
+                }
+                ForEach(discovery.dropFirst(2), id: \.feedKey) { shelf in
+                    recommendations(shelf)
                 }
             }
             .padding(.bottom, 16)
         }
+        .background(AppTheme.canvas)
         .refreshable { await explore.refresh(model.repository) }
         #if DEBUG
         .auvioOnChange(of: explore.state.value?.first?.items.first) { _, first in
@@ -53,6 +64,14 @@ struct ExploreScreen: View {
         }
     }
 
+    private func recommendations(_ shelf: HomeShelf) -> some View {
+        HomeShelfRow(shelf: shelf, onOpen: { item in
+            BrowseNavigator(app: model).openCard(item, source: QueueSource(title: shelf.title, type: .explore))
+        }, onMenu: { item in
+            BrowseNavigator(app: model).openCardMenu(item)
+        })
+    }
+
     private func reload() {
         let catalog = model.repository
         // Unstructured (Android's viewModelScope), so leaving the tab can't strand the skeleton.
@@ -63,11 +82,11 @@ struct ExploreScreen: View {
 /// `MoodGenreGrid`: a section heading over its tiles, two to a row. Lazy, where Android's rows are
 /// not: a section runs to forty-odd tiles, each with a cover to load, most of them off screen, and
 /// built at once they cost a hitch as each section scrolled in. Same columns and spacing.
-private struct MoodGenreGrid: View {
+struct MoodGenreGrid: View {
     let section: MoodGenreSection
     let onOpen: (MoodGenre) -> Void
 
-    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 2)
+    private static let columns = [GridItem(.adaptive(minimum: 136, maximum: 260), spacing: 12)]
 
     var body: some View {
         WithPerceptionTracking {
@@ -99,34 +118,25 @@ struct MoodGenreTile: View {
         WithPerceptionTracking {
 
         let color = MoodColor.color(for: item.title)
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button(action: onTap) {
-            ZStack(alignment: .topLeading) {
-                LinearGradient(colors: [color, color.darkened(0.68)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                Color.white.opacity(0.22)
-                    .frame(width: 82, height: 82)
-                    .overlay {
-                        if let artwork = item.thumbnailUrl {
-                            ArtworkImage(artwork, pixels: ArtworkSize.row, cornerRadius: 0)
-                        }
+            Text(item.title)
+                .font(.headline)
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                .padding(14)
+                .frame(maxWidth: .infinity, minHeight: 114, alignment: .bottomLeading)
+                .background {
+                    if let artwork = item.thumbnailUrl {
+                        ArtworkImage(artwork, pixels: ArtworkSize.card, cornerRadius: 0)
+                            .overlay(LinearGradient(colors: [.clear, .black.opacity(0.82)],
+                                                    startPoint: .top, endPoint: .bottom))
+                    } else {
+                        color.darkened(0.64)
                     }
-                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                .rotationEffect(.degrees(layoutDirection == .rightToLeft ? -16 : 16))
-                .offset(x: 10, y: 12)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(12)
-                Text(item.title)
-                    .font(BrowseFont.title.weight(.bold))
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                    .padding(.trailing, 48)
-                    .padding(12)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 100)
-            .clipShape(shape)
-            .contentShape(shape)
+                }
+                .clipShape(shape)
+                .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.title)

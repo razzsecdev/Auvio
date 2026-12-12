@@ -13,7 +13,7 @@ import Perception
 
 /// Glyph width and the gap after it (Android `ICON_SIZE` 22 dp, `ICON_GAP` 14 dp).
 enum SettingsMetrics {
-    static let iconSize: CGFloat = 22
+    static let iconSize: CGFloat = 30
     static let iconGap: CGFloat = 14
     /// Where a row's text starts, which is also where `List` insets its separators.
     static let textInset: CGFloat = iconSize + iconGap
@@ -27,13 +27,23 @@ struct SettingsIcon: View {
     @ScaledMetric(relativeTo: .body) private var glyph: CGFloat = 17
     @ScaledMetric(relativeTo: .body) private var box: CGFloat = SettingsMetrics.iconSize
 
+    private var accent: Color {
+        if symbol.contains("music") || symbol.contains("play") || symbol.contains("wave") { return .pink }
+        if symbol.contains("text") || symbol.contains("quote") { return .orange }
+        if symbol.contains("download") || symbol.contains("arrow.down") { return .teal }
+        if symbol.contains("person") || symbol.contains("lock") { return .indigo }
+        if symbol.contains("circle") || symbol.contains("drop") { return .purple }
+        return .blue
+    }
+
     var body: some View {
         WithPerceptionTracking {
 
         Image(systemName: symbol)
-            .font(.system(size: glyph, weight: .regular))
-            .foregroundStyle(.primary)
+            .font(.system(size: glyph, weight: .medium))
+            .foregroundStyle(.white)
             .frame(width: box, height: box)
+            .background(accent.gradient, in: RoundedRectangle(cornerRadius: box * 0.28, style: .continuous))
             .accessibilityHidden(true)
 
         }

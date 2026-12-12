@@ -20,7 +20,11 @@ import Perception
 struct HomeScreen: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
     @RequiredEnvironment(\.auvioSettings) private var settings
-    @State private var feed = HomeFeedModel()
+    @State private var feed: HomeFeedModel
+
+    @MainActor init(feed: HomeFeedModel? = nil) {
+        _feed = State(initialValue: feed ?? HomeFeedModel())
+    }
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
 
@@ -31,10 +35,9 @@ struct HomeScreen: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Image("AuvioMark")
-                        .resizable().scaledToFit().frame(width: 54, height: 54)
-                        .accessibilityLabel("Auvio")
-                        .padding(.horizontal, 18).padding(.vertical, 8)
+                    AuvioMasthead()
+                        .padding(.top, 8)
+                        .padding(.trailing, 60)
                     if !model.accounts.isSignedIn {
                         SignInBanner { model.router.present(.googleSignIn) }
                             .padding(.bottom, 8)
@@ -70,10 +73,18 @@ struct HomeScreen: View {
                 }
                 .padding(.bottom, 16)
             }
+            .coordinateSpace(name: "home.feed")
+            .overlay(alignment: .topTrailing) {
+                TopBarAccountButton(floating: true)
+                    .padding(.top, 8)
+                    .padding(.trailing, AppTheme.gutter)
+                    .accessibilitySortPriority(1)
+            }
             .refreshable {
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
             }
         }
+        .background(AppTheme.canvas)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -112,7 +123,7 @@ struct HomeScreen: View {
             }
             // Keyed by position and title, like HomeScreen.kt's `shelf.title + index`.
             ForEach(Array(shelves.enumerated()), id: \.element.feedKey) { index, shelf in
-                shelfView(index: index, shelf: shelf, width: width)
+                shelfView(index: index, shelf: shelf, width: width, hasRecents: shelves.first?.title.caseInsensitiveCompare(Self.recentsTitle) == .orderedSame)
                     .onAppear {
                         onScreen.insert(shelf.feedKey)
                         // Re-checked for every shelf that comes into view rather than on the edge
@@ -136,11 +147,11 @@ struct HomeScreen: View {
     }
 
     @ViewBuilder
-    private func shelfView(index: Int, shelf: HomeShelf, width: CGFloat) -> some View {
+    private func shelfView(index: Int, shelf: HomeShelf, width: CGFloat, hasRecents: Bool) -> some View {
         let open: (ShelfItem) -> Void = { item in openItem(item, shelfTitle: shelf.title) }
         if index == 0 && shelf.title.caseInsensitiveCompare(Self.recentsTitle) == .orderedSame {
             RecentShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
-        } else if index == 0 && !feed.recentlyPlayedLoading {
+        } else if index == (hasRecents ? 1 : 0) {
             // The loading skeleton already owns the hero slot until Recents lands.
             HeroShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
         } else {
@@ -258,5 +269,42 @@ struct BrowseMessage: View {
         .accessibilityIdentifier("browse.message")
 
         }
+    }
+}
+
+private struct AuvioMasthead: View {
+    var motion = AuvioMotion()
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image("AuvioMark")
+                .resizable().scaledToFit()
+                .frame(width: 48, height: 48)
+                .accessibilityHidden(true)
+            Text(verbatim: "Auvio")
+                .font(.largeTitle.weight(.bold))
+                .tracking(-1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.62)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            TopBarDownloadButton()
+        }
+        .padding(.horizontal, AppTheme.gutter)
+        .padding(.bottom, 20)
+        .modifier(MastheadScale(enabled: motion.enabled))
+    }
+}
+
+private struct MastheadScale: ViewModifier {
+    let enabled: Bool
+    @State private var scale: CGFloat = 1
+
+    func body(content: Content) -> some View {
+        content.scaleEffect(enabled ? scale : 1, anchor: .leading)
+            .onGeometryChange(for: CGFloat.self, of: { proxy in
+                let y = proxy.frame(in: .named("home.feed")).minY
+                return max(0.82, min(1, 1 + y / 260))
+            }) { scale = $0 }
     }
 }

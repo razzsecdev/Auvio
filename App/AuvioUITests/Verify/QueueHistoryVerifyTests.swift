@@ -13,8 +13,9 @@ final class QueueHistoryVerifyTests: XCTestCase {
         if #available(iOS 16.4, *) {
             app.open(URL(string: "auvio://settings")!)
         } else {
-            app.tabBars.buttons.element(boundBy: 0).tap()
+            app.buttons["tab.home"].tap()
             app.buttons["topBar.account"].tap()
+            app.buttons["profile.settings"].tap()
         }
     }
 
@@ -40,7 +41,7 @@ final class QueueHistoryVerifyTests: XCTestCase {
         capture(app, "1-launched")
 
         // Play the first song out of Search (the user path; queue starts empty under -uitesting).
-        app.tabBars.buttons.element(boundBy: 3).tap()
+        app.buttons["tab.search"].tap()
         let field = app.textFields["search.field"]
         XCTAssertTrue(field.waitForExistence(timeout: 10), "search.field is missing")
         field.typeText("daft punk\n")

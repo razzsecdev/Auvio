@@ -47,7 +47,7 @@ struct PlayerTopStrip: View {
             if let caption, captionVisible {
                 Button(action: onCaption) {
                     Text(caption)
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
                         .lineLimit(1)
@@ -112,7 +112,7 @@ struct PlayerCredits: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: compact ? 0 : 1) {
                 HStack(spacing: 6) {
-                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .title3.weight(.bold), enabled: !compact)
+                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .title2.weight(.bold), enabled: !compact)
                         .accessibilityIdentifier("nowPlaying.title")
                     if song.isExplicit == true {
                         Image(systemName: AppSymbol.explicit)
@@ -138,7 +138,7 @@ struct PlayerCredits: View {
                         }
                     }
                     .lineLimit(1)
-                    .font(compact ? .subheadline.weight(.medium) : .title3.weight(.medium))
+                    .font(compact ? .subheadline : .body.weight(.medium))
                     .foregroundStyle(.white.opacity(0.7))
                 }
                 .accessibilityIdentifier("nowPlaying.artist")
@@ -343,47 +343,36 @@ struct PlayerActions: View {
     let model: NowPlayingModel
 
     @RequiredEnvironment(\.auvioPlayer) private var player
-    @RequiredEnvironment(\.auvioAppModel) private var app
-    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {
+            let output = AudioOutputStatus.shared.current
+            let active = output.outputs.first(where: \.isActive) ?? output.outputs.first
+            let pad = UIDevice.current.userInterfaceIdiom == .pad
+            let builtIn = active == nil || active?.kind == .phone
+            let deviceName = builtIn ? (pad ? "iPad" : "iPhone") :
+                PlayerOutputLabel.activeName(of: output.outputs, accountName: nil)
+            let symbol = builtIn ? (pad ? "ipad" : "iphone") :
+                (active.map { PlayerOutputLabel.symbol(for: $0) } ?? "airplayaudio")
 
-        let output = AudioOutputStatus.shared.current
-        let accountName = app.accounts.activeProfile?.name
-        VStack(spacing: 12) {
             PlayerActionRow(
                 panes: model.panes,
                 shuffleEnabled: player.shuffleEnabled,
                 repeatMode: player.repeatMode,
                 autoplayEnabled: player.isAutoplayEnabled,
-                party: model.party,
+                outputName: deviceName,
+                outputSymbol: symbol,
+                shines: PlaybackQualityBadge.outputCaptionShines(
+                    stats: PlayerQuality.snapshot(player: player), output: output, inParty: model.inParty
+                ),
                 onToggleLyrics: { withAnimation(NowPlayingMotion.collapse) { model.panes.toggleLyrics() } },
                 onToggleQueue: { withAnimation(NowPlayingMotion.collapse) { model.panes.toggleQueue() } },
                 onToggleShuffle: { player.toggleShuffle() },
                 onCycleRepeat: { player.cycleRepeatMode() },
                 onToggleAutoplay: { player.toggleAutoplay() },
-                onOpenOutput: { model.sheet = .output },
-                onParty: openListenTogether
-            )
-            PlayerOutputCaption(
-                outputName: PlayerOutputLabel.activeName(of: output.outputs, accountName: accountName),
-                party: model.party,
-                shines: PlaybackQualityBadge.outputCaptionShines(
-                    stats: PlayerQuality.snapshot(player: player),
-                    output: output,
-                    inParty: model.party.inParty
-                ),
-                action: { if model.party.inParty { openListenTogether() } else { model.sheet = .output } }
+                onOpenOutput: { model.sheet = .output }
             )
         }
-
-        }
-    }
-
-    private func openListenTogether() {
-        router.nowPlaying.close()
-        router.open(.listenTogether)
     }
 }
 

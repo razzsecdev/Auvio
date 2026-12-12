@@ -97,11 +97,14 @@ struct NowPlayingScreen: View {
         }
         .task(id: meshKey) {
             let url = PlayerArtworkLoader.url(for: player.currentSong)
-            if settings.legacyMeshGradient {
-                await model.legacyPalette.load(url)
-            } else {
-                await model.mesh.load(url, trackID: player.currentSong?.videoId, artPixels: ArtworkSize.player)
+            if !energySaver && !settings.reduceDynamicBlur && !limitTransparency {
+                if settings.legacyMeshGradient {
+                    await model.legacyPalette.load(url)
+                } else {
+                    await model.mesh.load(url, trackID: player.currentSong?.videoId, artPixels: ArtworkSize.player)
+                }
             }
+            guard !Task.isCancelled else { return }
             await model.tint.load(url, artPixels: ArtworkSize.player)
         }
         .task(id: canvasKey) {
@@ -119,12 +122,7 @@ struct NowPlayingScreen: View {
             defer { follow.cancel() }
             while !Task.isCancelled {
                 let state = await app.party.state
-                let badge = PlayerPartyBadge(
-                    inParty: state.inParty,
-                    members: state.members.count,
-                    hostFirstName: PlayerPartyBadge.firstName(of: state.members.first(where: \.isHost)?.displayName)
-                )
-                if badge != model.party { model.party = badge }
+                if state.inParty != model.inParty { model.inParty = state.inParty }
                 try? await Task.sleep(for: .seconds(2))
             }
         }
@@ -221,11 +219,14 @@ struct NowPlayingScreen: View {
     }
 
     private var meshKey: String {
-        "\(player.currentSong?.videoId ?? "")|\(player.currentSong?.thumbnailUrl ?? "")|\(settings.legacyMeshGradient)"
+        "\(player.currentSong?.videoId ?? "")|\(player.currentSong?.thumbnailUrl ?? "")|\(settings.legacyMeshGradient)|\(energySaver)|\(settings.reduceDynamicBlur)|\(limitTransparency)"
     }
 
+    @AppStorage("appearance.energySaver") private var energySaver = false
+    @Environment(\.accessibilityReduceTransparency) private var limitTransparency
+    @Environment(\.accessibilityReduceMotion) private var limitMotion
     private var canvasAllowed: Bool {
-        CanvasPolicy.isAllowed(animatedCanvas: settings.animatedCanvas, canvasOverCellular: settings.canvasOverCellular, network: app.network.status)
+        !energySaver && !limitMotion && !settings.reduceAnimation && CanvasPolicy.isAllowed(animatedCanvas: settings.animatedCanvas, canvasOverCellular: settings.canvasOverCellular, network: app.network.status)
     }
 
     private var canvasKey: String {
@@ -249,6 +250,8 @@ private struct PortraitPlayer: View {
     @RequiredEnvironment(\.auvioSettings) private var settings
     @Environment(\.auvioLyricsShare) private var lyricsShare: LyricsShareController?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @AppStorage("appearance.energySaver") private var energySaver = false
     @Environment(\.layoutDirection) private var layoutDirection
     @Namespace private var namespace
 
@@ -438,7 +441,12 @@ private struct PortraitPlayer: View {
         let url = PlayerArtworkLoader.url(for: song)
         ZStack {
             ArtworkMeshBackdropStyle.fallback.color
-            if settings.legacyMeshGradient {
+            if energySaver || reduceTransparency || settings.reduceDynamicBlur {
+                let palette = model.tint.palette(for: url, scheme: .forDarkTheme(true))
+                LinearGradient(colors: [palette.washColor, palette.backgroundColor],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .overlay(.black.opacity(0.42))
+            } else if settings.legacyMeshGradient {
                 PlayerLegacyMeshBackdrop(palette: model.legacyPalette.palette, trackKey: song.videoId, reduceMotion: reduceAnimation)
             } else {
                 PlayerMeshBackdrop(
@@ -450,10 +458,12 @@ private struct PortraitPlayer: View {
             }
             // The lyrics and the queue have no artwork edge to continue from, so they stand on
             // one blurred copy of the cover instead. Kept mounted; only its opacity changes.
-            PlayerArtworkBlurBackdrop(url: url, palettes: app.palettes)
-                .opacity(main ? 0 : 1)
-                .animation(.easeInOut(duration: 0.36), value: main)
+            if !main && !energySaver && !reduceTransparency && !settings.reduceDynamicBlur {
+                PlayerArtworkBlurBackdrop(url: url, palettes: app.palettes)
+                    .transition(.opacity)
+            }
         }
+        .animation(reduceAnimation ? nil : .easeInOut(duration: 0.36), value: main)
     }
 
     /// The status bar always sits on light glyphs; this gradient gives them their contrast,
@@ -473,7 +483,7 @@ private struct PortraitPlayer: View {
             .animation(.easeInOut(duration: 0.3), value: alpha)
     }
 
-    private var reduceAnimation: Bool { reduceMotion || settings.reduceAnimation }
+    private var reduceAnimation: Bool { reduceMotion || settings.reduceAnimation || energySaver }
 
     // MARK: Main block
 
@@ -540,7 +550,7 @@ private struct PortraitPlayer: View {
                     if main, settings.showNerdStats {
                         PlayerNerdStatsOverlay(
                             statsLine: PlayerNerdStatsText.line(PlayerQuality.snapshot(player: player)),
-                            automixLine: PlayerNerdStatsText.automixLine(smartFadeEnabled: settings.smartFadeEnabled, inParty: model.party.inParty, song: song),
+                            automixLine: PlayerNerdStatsText.automixLine(smartFadeEnabled: settings.smartFadeEnabled, inParty: model.inParty, song: song),
                             lockArt: app.currentCanvas.diagnostic
                         )
                         .frame(width: rect.width, height: rect.height, alignment: .bottom)

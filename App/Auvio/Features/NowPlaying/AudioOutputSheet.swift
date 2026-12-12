@@ -32,7 +32,9 @@ struct AudioOutputSheet: View {
                     .padding(.bottom, 8)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(shownOutputs) { device in
-                    OutputRow(device: device, label: PlayerOutputLabel.label(for: device, accountName: accountName))
+                    OutputRow(device: device, label: device.kind == .phone
+                        ? (UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone")
+                        : PlayerOutputLabel.label(for: device, accountName: accountName))
                 }
                 Spacer().frame(height: 4)
                 SystemVolumeRow()
@@ -81,7 +83,7 @@ private struct OutputRow: View {
         WithPerceptionTracking {
 
         HStack(spacing: 13) {
-            Image(systemName: PlayerOutputLabel.symbol(for: device.kind))
+            Image(systemName: PlayerOutputLabel.symbol(for: device))
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(.white.opacity(device.isActive ? 1 : 0.7))
                 .frame(width: 40, height: 40)

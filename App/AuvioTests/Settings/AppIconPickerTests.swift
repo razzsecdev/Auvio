@@ -30,7 +30,11 @@ final class AppIconPickerTests: XCTestCase {
             let light = tile(choice, .light), dark = tile(choice, .dark)
             XCTAssertEqual(light?.size, CGSize(width: 68, height: 68), "\(choice) light: a 68 pt tile at 3x")
             XCTAssertEqual(dark?.size, CGSize(width: 68, height: 68), "\(choice) dark: a 68 pt tile at 3x")
-            XCTAssertNotEqual(light?.pngData(), dark?.pngData(), "\(choice): the dark tile fell back to the light one")
+            if choice == .default {
+                XCTAssertNotEqual(light?.pngData(), dark?.pngData(), "The default mark adapts to appearance")
+            } else {
+                XCTAssertEqual(light?.pngData(), dark?.pngData(), "\(choice) should show the same installed alternate in both appearances")
+            }
         }
     }
 

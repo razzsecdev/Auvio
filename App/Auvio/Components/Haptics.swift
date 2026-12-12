@@ -74,7 +74,7 @@ final class Haptics {
     func play(_ haptic: Haptic) {
         played.append(haptic)
         if played.count > 32 { played.removeFirst(played.count - 32) }
-        guard isMotorEnabled else { return }
+        guard isMotorEnabled, UserDefaults.standard.object(forKey: "appearance.haptics") as? Bool != false else { return }
         var at: TimeInterval = 0
         for beat in haptic.beats {
             at += beat.delay

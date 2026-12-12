@@ -8,6 +8,7 @@ import Foundation
 enum AppTab: Int, CaseIterable, Identifiable, Hashable, Codable {
     case home = 0
     case explore = 1
+    case radio = 4
     case library = 2
     case search = 3
 
@@ -17,6 +18,7 @@ enum AppTab: Int, CaseIterable, Identifiable, Hashable, Codable {
         switch self {
         case .home: return L10n.home
         case .explore: return L10n.explore
+        case .radio: return "Radio"
         case .library: return L10n.library
         case .search: return L10n.search
         }
@@ -27,6 +29,7 @@ enum AppTab: Int, CaseIterable, Identifiable, Hashable, Codable {
         switch self {
         case .home: return AppSymbol.home
         case .explore: return AppSymbol.explore
+        case .radio: return AppSymbol.radio
         case .library: return AppSymbol.library
         case .search: return AppSymbol.search
         }
@@ -143,6 +146,7 @@ enum AppSheet: Identifiable, Hashable {
     case lyricsProvider
     case lyricsOffset
     case translationLanguage
+    case profileHub
     case profileSwitcher
     case googleSignIn
     /// A party invite opened from a link, awaiting confirmation on the Listen Together screen.
@@ -158,6 +162,7 @@ enum AppSheet: Identifiable, Hashable {
         case .lyricsProvider: return "lyricsProvider"
         case .lyricsOffset: return "lyricsOffset"
         case .translationLanguage: return "translationLanguage"
+        case .profileHub: return "profileHub"
         case .profileSwitcher: return "profileSwitcher"
         case .googleSignIn: return "googleSignIn"
         case .partyInvite(let code, _): return "party:\(code)"
