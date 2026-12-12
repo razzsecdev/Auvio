@@ -193,7 +193,7 @@ final class TabNavigationTests: XCTestCase {
         let song = Song(videoId: "v", title: "t", artist: "a")
         let item = BrowseItem(browseId: "MPREb", title: "t", subtitle: "s", thumbnailUrl: nil, type: .album)
         let sheets: [AppSheet] = [.songActions(song), .browseActions(item), .playlistPicker([song]), .downloadManager, .lyricsSources,
-                                  .lyricsProvider, .lyricsOffset, .translationLanguage, .profileSwitcher, .googleSignIn,
+                                  .lyricsProvider, .lyricsOffset, .translationLanguage, .profileHub, .profileSwitcher, .googleSignIn,
                                   .partyInvite(code: "ABC234", server: nil)]
         for sheet in sheets { _ = SheetDestination(sheet: sheet).body }
         XCTAssertEqual(Set(sheets.map(\.id)).count, sheets.count, "sheet ids are distinct")

@@ -118,7 +118,7 @@ enum SettingsCatalog {
             row(.loudnessNormalization, L10n.loudnessNormalization, "loudness", "volume", "normalize", "replaygain", "lufs"),
         ]
         if !v.automix {
-            playback.append(row(.crossfade, L10n.crossfade, "fade", "gapless"))
+            playback.append(row(.crossfade, L10n.crossfade, "crossfade", "fade", "gapless"))
         }
         playback += [
             row(.automix, L10n.automix, "crossfade", "smart fade", "mix"),
@@ -166,7 +166,7 @@ enum SettingsCatalog {
                 row(.onWifi, L10n.onWifi, "wi-fi", "streaming quality"),
                 row(.onMobileData, L10n.onMobileData, "cellular", "streaming quality"),
                 row(.dolbyAtmos, L10n.dolbyAtmos, "surround", "e-ac-3"),
-                row(.directSourceStream, L10n.directSourceStream, L10n.directSourceStreamSubtitle, "addon", "lossless", "atmos", "youtube", "fallback"),
+                row(.directSourceStream, L10n.directSourceStream, L10n.directSourceStreamSubtitle, "direct source", "addon", "lossless", "atmos", "youtube", "fallback"),
             ]),
             SettingsGroupSpec(id: "downloads", header: L10n.downloads, rows: [
                 row(.downloadQuality, L10n.downloadQuality, "offline", "lossless"),

@@ -146,6 +146,7 @@ enum AppSheet: Identifiable, Hashable {
     case lyricsProvider
     case lyricsOffset
     case translationLanguage
+    case profileHub
     case profileSwitcher
     case googleSignIn
     /// A party invite opened from a link, awaiting confirmation on the Listen Together screen.
@@ -161,6 +162,7 @@ enum AppSheet: Identifiable, Hashable {
         case .lyricsProvider: return "lyricsProvider"
         case .lyricsOffset: return "lyricsOffset"
         case .translationLanguage: return "translationLanguage"
+        case .profileHub: return "profileHub"
         case .profileSwitcher: return "profileSwitcher"
         case .googleSignIn: return "googleSignIn"
         case .partyInvite(let code, _): return "party:\(code)"

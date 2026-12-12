@@ -138,6 +138,16 @@ final class PlaylistOwnershipTests: XCTestCase {
         XCTAssertNil(InnerTubeParser.parseLibraryState(try Fixtures.json("playlist_long_continuation.json")))
     }
 
+    func testBookmarkEndpointNamesThePlaylistEvenWithoutAPlayButton() {
+        let response = json(#"""
+        {"header":{"musicResponsiveHeaderRenderer":{"buttons":[
+          {"toggleButtonRenderer":{"isToggled":false,"defaultIcon":{"iconType":"BOOKMARK_BORDER"},
+           "defaultServiceEndpoint":{"likeEndpoint":{"target":{"playlistId":"PLpublic"}}}}}
+        ]}}}
+        """#)
+        XCTAssertEqual(InnerTubeParser.parseLibraryState(response), LibraryState(playlistId: "PLpublic", saved: false))
+    }
+
     func testAToggledSaveButtonReadsAsSavedAndADisabledOneAsNothing() {
         let saved = json(#"""
         {"header":{"musicResponsiveHeaderRenderer":{"buttons":[

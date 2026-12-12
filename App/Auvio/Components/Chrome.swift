@@ -14,6 +14,7 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
     @AppStorage("appearance.liquidGlass") private var glass = true
     @AppStorage("appearance.glassStrength") private var strength = 0.55
     @AppStorage("appearance.energySaver") private var saver = false
+    @AppStorage("reduce_dynamic_blur") private var simplified = false
     @Environment(\.accessibilityReduceTransparency) private var opaque
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.colorScheme) private var scheme
@@ -23,22 +24,40 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
     }
 
     @ViewBuilder func body(content: Content) -> some View {
-        if !glass || reduceBlur || opaque || saver || contrast == .increased {
+        if !glass || reduceBlur || simplified || opaque || saver || contrast == .increased {
             content.background(AppTheme.surface, in: shape)
         } else if #available(iOS 26, *) {
             let material = Glass.regular.tint(glassTint)
             content.glassEffect(interactive ? material.interactive() : material, in: shape)
         } else {
+            // One live material per surface. Paint the lens highlights inside
+            // the rim so the effect never expands the button or its hit area.
+            let dark = scheme == .dark
+            let floor = dark ? Color.black : Color.white
             content
-                .background(glassTint, in: shape)
-                .background(.thinMaterial, in: shape)
+                .background {
+                    shape.fill(.ultraThinMaterial)
+                        .overlay(shape.fill(floor.opacity((dark ? 0.24 : 0.36) + strength * 0.16)))
+                        .overlay(shape.fill((tint ?? .clear).opacity(strength * 0.18)))
+                        .overlay {
+                            shape.fill(LinearGradient(stops: [
+                                .init(color: .white.opacity(dark ? 0.08 : 0.30), location: 0),
+                                .init(color: .clear, location: 0.48),
+                                .init(color: floor.opacity(0.08), location: 1)
+                            ], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        }
+                        .allowsHitTesting(false)
+                }
                 .overlay {
                     shape.strokeBorder(
-                        LinearGradient(colors: [
-                            .white.opacity(scheme == .dark ? 0.38 : 0.84),
-                            .primary.opacity(0.05), .white.opacity(0.24)
+                        LinearGradient(stops: [
+                            .init(color: .white.opacity(dark ? 0.53 : 0.96), location: 0),
+                            .init(color: .primary.opacity(0.06), location: 0.28),
+                            .init(color: .white.opacity(0.15), location: 0.58),
+                            .init(color: .primary.opacity(0.06), location: 0.78),
+                            .init(color: .white.opacity(dark ? 0.42 : 0.95), location: 1)
                         ], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        lineWidth: 0.8
+                        lineWidth: 0.9
                     )
                     .allowsHitTesting(false)
                 }

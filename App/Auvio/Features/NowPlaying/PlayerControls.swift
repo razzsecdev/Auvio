@@ -277,7 +277,7 @@ struct PlayerTransportRow: View {
         WithPerceptionTracking {
 
         let skip: CGFloat = compact ? 30 : 36
-        let play: CGFloat = compact ? 32 : 39
+        let play: CGFloat = compact ? 36 : 46
         let touch: CGFloat = compact ? 64 : 84
         HStack {
             Spacer(minLength: 0)
@@ -310,7 +310,6 @@ struct PlayerTransportRow: View {
                 }
             }
             .frame(width: touch, height: touch)
-            .modifier(AuvioGlass(shape: Circle(), tint: .white, interactive: true))
             Spacer(minLength: 0)
             Button {
                 Haptics.shared.play(.skipNext)
@@ -499,22 +498,21 @@ struct PlayerTapThrottle {
 
 // MARK: - Lyrics / output / queue row
 
-/// The row both layouts end on: lyrics, a capsule, the queue. The capsule is where the sound goes
-/// (output and party) normally, and how the queue plays (shuffle, repeat, AutoPlay) while the
-/// queue is up — that's when those are what you're about to reach for.
+/// Both layouts show the active route here. The queue uses that space for playback modes.
 struct PlayerActionRow: View {
     let panes: PlayerPaneState
     var shuffleEnabled: Bool
     var repeatMode: RepeatMode
     var autoplayEnabled: Bool
-    var party: PlayerPartyBadge
+    var outputName: String
+    var outputSymbol: String
+    var shines: Bool
     var onToggleLyrics: () -> Void
     var onToggleQueue: () -> Void
     var onToggleShuffle: () -> Void
     var onCycleRepeat: () -> Void
     var onToggleAutoplay: () -> Void
     var onOpenOutput: () -> Void
-    var onParty: () -> Void
 
     @State private var shuffleTaps = PlayerTapThrottle(window: PlayerTapThrottle.shuffle)
     @State private var autoplayTaps = PlayerTapThrottle(window: PlayerTapThrottle.autoplay)
@@ -530,14 +528,38 @@ struct PlayerActionRow: View {
             }
             .accessibilityIdentifier("nowPlaying.lyrics")
             Spacer(minLength: 8)
-            ZStack {
-                if panes.queueOpen {
-                    queueModes.transition(.opacity.combined(with: .scale(scale: 0.96)))
-                } else {
-                    outputPill.transition(.opacity.combined(with: .scale(scale: 0.96)))
+            if panes.queueOpen {
+                queueModes
+            } else {
+                Button {
+                    Haptics.shared.play(.tap)
+                    onOpenOutput()
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: outputSymbol)
+                            .font(.system(size: 23, weight: .medium))
+                            .auvioReplaceTransition()
+                            .frame(height: 28)
+                        Group {
+                            if shines {
+                                PlayerShimmerText(text: outputName, font: .caption.weight(.semibold))
+                            } else {
+                                Text(outputName).font(.caption.weight(.medium))
+                            }
+                        }
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .accessibilityIdentifier("nowPlaying.outputCaption")
+                    }
+                    .foregroundStyle(.white.opacity(0.9))
+                    .frame(maxWidth: 220, minHeight: 56)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.audioOutput)
+                .accessibilityValue(outputName)
+                .accessibilityIdentifier("nowPlaying.output")
             }
-            .animation(.spring(response: 0.3, dampingFraction: 0.82), value: panes.queueOpen)
             Spacer(minLength: 8)
             BottomGlyph(symbol: AppSymbol.queue, highlighted: panes.queueOpen, label: L10n.upNext) {
                 Haptics.shared.play(panes.queueOpen ? .tap : .expand)
@@ -545,6 +567,7 @@ struct PlayerActionRow: View {
             }
             .accessibilityIdentifier("nowPlaying.queue")
         }
+        .frame(height: 76)
 
         }
     }
@@ -581,22 +604,7 @@ struct PlayerActionRow: View {
         }
     }
 
-    private var outputPill: some View {
-        Pill {
-            PillSegment(symbol: "headphones", highlighted: false, width: 64, label: L10n.audioOutput) {
-                Haptics.shared.play(.tap)
-                onOpenOutput()
-            }
-            .accessibilityIdentifier("nowPlaying.output")
-            PillDivider()
-            PillSegment(symbol: "person.fill", highlighted: party.inParty, width: 64,
-                        trailing: party.inParty ? "\(party.members)" : nil,
-                        label: party.inParty ? L10n.listenTogetherOpenCount(party.members) : L10n.listenTogetherOpen) {
-                Haptics.shared.play(.tap)
-                onParty()
-            }
-        }
-    }
+
 }
 
 enum PlayerRepeatText {
@@ -691,63 +699,6 @@ private struct PillSegment: View {
         .accessibilityLabel(label)
         .accessibilityAddTraits(highlighted ? .isSelected : [])
         .animation(.easeOut(duration: 0.2), value: highlighted)
-
-        }
-    }
-}
-
-// MARK: - Party badge
-
-/// The three facts about a Listen Together party the player draws.
-struct PlayerPartyBadge: Hashable {
-    var inParty = false
-    var members = 0
-    var hostFirstName: String?
-
-    /// The host's first name, as the output line shortens the account's ("Kushagra's Jam").
-    static func firstName(of displayName: String?) -> String? {
-        guard let first = displayName?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .split(whereSeparator: \.isWhitespace)
-            .first, !first.isEmpty else { return nil }
-        return String(first)
-    }
-
-    var jamName: String {
-        hostFirstName.map(L10n.listenTogetherJam) ?? L10n.listenTogetherJamUnnamed
-    }
-}
-
-// MARK: - Output caption
-
-/// The line under the controls: normally the output, and the party's name whenever there is one.
-/// It shimmers when the device is receiving hi-res music at the quality it was sent in.
-struct PlayerOutputCaption: View {
-    let outputName: String
-    var party: PlayerPartyBadge
-    var shines: Bool
-    var action: () -> Void
-
-    var body: some View {
-        WithPerceptionTracking {
-
-        Button(action: action) {
-            Group {
-                if !party.inParty && shines {
-                    PlayerShimmerText(text: outputName, font: .caption2.weight(.semibold))
-                } else {
-                    Text(party.inParty ? party.jamName : outputName)
-                        .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.55))
-                }
-            }
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .frame(maxWidth: 260)
-            .frame(minHeight: 20)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("nowPlaying.outputCaption")
 
         }
     }

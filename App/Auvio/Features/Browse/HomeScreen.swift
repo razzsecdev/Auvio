@@ -36,6 +36,8 @@ struct HomeScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     AuvioMasthead()
+                        .padding(.top, 8)
+                        .padding(.trailing, 60)
                     if !model.accounts.isSignedIn {
                         SignInBanner { model.router.present(.googleSignIn) }
                             .padding(.bottom, 8)
@@ -72,6 +74,12 @@ struct HomeScreen: View {
                 .padding(.bottom, 16)
             }
             .coordinateSpace(name: "home.feed")
+            .overlay(alignment: .topTrailing) {
+                TopBarAccountButton(floating: true)
+                    .padding(.top, 8)
+                    .padding(.trailing, AppTheme.gutter)
+                    .accessibilitySortPriority(1)
+            }
             .refreshable {
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
             }
@@ -276,10 +284,14 @@ private struct AuvioMasthead: View {
             Text(verbatim: "Auvio")
                 .font(.largeTitle.weight(.bold))
                 .tracking(-1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.62)
                 .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            TopBarDownloadButton()
         }
         .padding(.horizontal, AppTheme.gutter)
-        .padding(.bottom, 14)
+        .padding(.bottom, 20)
         .modifier(MastheadScale(enabled: motion.enabled))
     }
 }

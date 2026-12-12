@@ -196,8 +196,10 @@ private struct FloatingDock: View {
                 .glassEffectID("selected", in: selection)
         } else {
             Capsule()
-                .fill(.primary.opacity(contrast == .increased ? 0.22 : 0.12))
-                .overlay(Capsule().strokeBorder(.white.opacity(0.18)))
+                .fill(LinearGradient(colors: [
+                    .primary.opacity(contrast == .increased ? 0.26 : 0.18), .primary.opacity(0.08)
+                ], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(Capsule().strokeBorder(.white.opacity(0.20), lineWidth: 0.65))
                 .matchedGeometryEffect(id: "selected", in: selection)
         }
     }
@@ -219,9 +221,9 @@ private struct FloatingDock: View {
                             } label: {
                                 VStack(spacing: 3) {
                                     Image(systemName: item.symbol)
-                                        .font(.system(size: 20, weight: .medium))
+                                        .font(.system(size: 21, weight: item == tab ? .semibold : .regular))
                                     if !compact {
-                                        Text(item.title).font(.caption2.weight(.medium))
+                                        Text(item.title).font(.caption2.weight(item == tab ? .bold : .medium))
                                             .lineLimit(1).minimumScaleFactor(0.75)
                                     }
                                 }
@@ -243,7 +245,7 @@ private struct FloatingDock: View {
                     .padding(4)
                     .modifier(AuvioGlass(shape: Capsule(), reduceBlur: reduceBlur))
                     .animation(motion.selection, value: tab)
-                    .padding(.horizontal, AppTheme.gutter)
+                    .padding(.horizontal, height == .compact ? AppTheme.gutter : AppTheme.gutter + 8)
                 }
             }
             .frame(maxWidth: AppTheme.floatingBarMaxWidth)
@@ -358,6 +360,9 @@ struct SheetDestination: View {
                 .presentationDetents([.medium])
         case .translationLanguage:
             TranslationLanguageSheet()
+        case .profileHub:
+            ProfileHub()
+                .presentationDetents([.large])
         case .profileSwitcher:
             ProfileSwitcher()
                 .presentationDetents([.medium, .large])

@@ -131,7 +131,6 @@ enum PlayerOutputLabel {
     static func label(for device: AudioRouting.Device, accountName: String?) -> String {
         switch device.kind {
         case .phone: return phone(accountName: accountName)
-        case .wired: return L10n.wiredHeadphones
         default: break
         }
         let name = device.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -141,7 +140,10 @@ enum PlayerOutputLabel {
         case .hdmi: return L10n.hdmiOutput
         case .airPlay: return "AirPlay"
         case .car: return "CarPlay"
-        case .phone, .wired, .bluetooth, .other: return phone(accountName: accountName)
+        case .wired: return device.portType == .lineOut ? "Line out" : L10n.wiredHeadphones
+        case .bluetooth: return "Bluetooth"
+        case .other: return L10n.audioOutput
+        case .phone: return phone(accountName: accountName)
         }
     }
 
@@ -162,12 +164,29 @@ enum PlayerOutputLabel {
         return L10n.thisPhone
     }
 
+    static func symbol(for device: AudioRouting.Device) -> String {
+        if device.portType == .lineOut { return "cable.connector" }
+        if device.portType == .builtInReceiver { return "phone.fill" }
+        let name = device.name.lowercased()
+        if device.kind == .bluetooth || device.kind == .airPlay {
+            if name.contains("airpods max") { return "airpodsmax" }
+            if name.contains("airpods pro") { return "airpodspro" }
+            if name.contains("airpods") { return "airpods" }
+            if name.contains("homepod") { return "homepod.fill" }
+            if name.contains("buds") || name.contains("beats") || name.contains("headphone") {
+                return "headphones"
+            }
+            if name.contains("speaker") { return "hifispeaker.fill" }
+        }
+        return symbol(for: device.kind)
+    }
+
     static func symbol(for kind: AudioRouting.Kind) -> String {
         switch kind {
         case .phone: return "iphone"
         case .wired: return "headphones"
         case .usb: return "cable.connector"
-        case .bluetooth: return "hifispeaker"
+        case .bluetooth: return "wave.3.right"
         case .hdmi: return "tv"
         case .airPlay: return "airplayaudio"
         case .car: return "car"

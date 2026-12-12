@@ -122,12 +122,7 @@ struct NowPlayingScreen: View {
             defer { follow.cancel() }
             while !Task.isCancelled {
                 let state = await app.party.state
-                let badge = PlayerPartyBadge(
-                    inParty: state.inParty,
-                    members: state.members.count,
-                    hostFirstName: PlayerPartyBadge.firstName(of: state.members.first(where: \.isHost)?.displayName)
-                )
-                if badge != model.party { model.party = badge }
+                if state.inParty != model.inParty { model.inParty = state.inParty }
                 try? await Task.sleep(for: .seconds(2))
             }
         }
@@ -555,7 +550,7 @@ private struct PortraitPlayer: View {
                     if main, settings.showNerdStats {
                         PlayerNerdStatsOverlay(
                             statsLine: PlayerNerdStatsText.line(PlayerQuality.snapshot(player: player)),
-                            automixLine: PlayerNerdStatsText.automixLine(smartFadeEnabled: settings.smartFadeEnabled, inParty: model.party.inParty, song: song),
+                            automixLine: PlayerNerdStatsText.automixLine(smartFadeEnabled: settings.smartFadeEnabled, inParty: model.inParty, song: song),
                             lockArt: app.currentCanvas.diagnostic
                         )
                         .frame(width: rect.width, height: rect.height, alignment: .bottom)

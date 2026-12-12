@@ -174,7 +174,7 @@ final class CollectionsStore {
         await loadPlaylists()
         guard libraryStale else { return }
         libraryStale = false
-        if library.value != nil { await refreshLibrary() }
+        if !library.isLoading { await refreshLibrary() }
     }
 
     private func fetchLibrary() async {
@@ -236,6 +236,7 @@ final class CollectionsStore {
     private(set) var playlistsLoading = false
     /// Which playlists the account made, by browse id; absent means nobody has asked yet.
     private(set) var playlistOwned: [String: Bool] = [:]
+    private(set) var savingLibraryIDs: Set<String> = []
     @PerceptionIgnored private var ownershipInFlight: Set<String> = []
     /// Whose `playlists` and `playlistOwned` these are.
     @PerceptionIgnored private var playlistsListener: String?
@@ -257,6 +258,7 @@ final class CollectionsStore {
         playlistsLoading = false
         playlistsLoad = nil
         playlistOwned = [:]
+        savingLibraryIDs = []
         ownershipInFlight = []
     }
 
@@ -531,12 +533,12 @@ final class CollectionsStore {
                     if thumbnail == nil { loaded.thumbnailUrl = header.thumbnailUrl }
                 }
                 loaded.description = first.description
+                if first.owned != true, listener == service.listenerKey { loaded.library = first.library }
                 if first.songs.isEmpty {
                     loaded.songs = .error(L10n.noTracksHere)
                 } else {
                     more = first.continuation
                     loaded.suggestedSongs = first.suggested.withArtwork(loaded.thumbnailUrl)
-                    loaded.library = first.library
                     loaded.songs = .success(first.songs.withArtwork(loaded.thumbnailUrl))
                 }
             } catch is CancellationError {
@@ -574,20 +576,59 @@ final class CollectionsStore {
 
     /// Saves the release to the library or takes it out — optimistic, rolled back if YouTube
     /// refuses; a page YouTube never offered to save has no control and this is a no-op.
+    /// Use the catalogue's enabled bookmark action. A playlist in the library
+    /// may belong to someone else, so membership is never proof of ownership.
+    func playlistSaveState(for item: BrowseItem) async -> LibraryState? {
+        guard item.type == .playlist, !LocalBrowseID.isLocal(item.browseId), service.isSignedIn else { return nil }
+        dropAnotherListenersPlaylists()
+        let listener = service.listenerKey
+        let generation = playlistsGeneration
+        guard let first = try? await service.browseSongs(item.browseId),
+              !Task.isCancelled, listener == service.listenerKey,
+              generation == playlistsGeneration else { return nil }
+        if let owned = first.owned { setPlaylistOwned(item.browseId, owned, askedBy: listener) }
+        return playlistOwned[item.browseId] == true ? nil : first.library
+    }
+
     func toggleLibrary(_ browseId: String) async {
-        guard service.isSignedIn, let current = pages[browseId]?.library else { return }
+        guard let page = pages[browseId], let current = page.library else { return }
+        let item = BrowseItem(browseId: browseId, title: page.title, subtitle: page.subtitle,
+                              thumbnailUrl: page.thumbnailUrl, type: page.type)
+        await toggleLibrary(item, current: current)
+    }
+
+    func toggleLibrary(_ item: BrowseItem, current: LibraryState) async {
+        let browseId = item.browseId
+        guard service.isSignedIn, !LocalBrowseID.isLocal(browseId), !current.playlistId.isEmpty,
+              item.type == .album || item.type == .playlist else { return }
+        dropAnotherListenersPlaylists()
+        guard playlistOwned[browseId] != true, savingLibraryIDs.insert(browseId).inserted else { return }
+        let listener = service.listenerKey
+        let generation = playlistsGeneration
+        defer { if generation == playlistsGeneration { savingLibraryIDs.remove(browseId) } }
         let target = !current.saved
         updatePage(browseId) { $0.library?.saved = target }
         do {
             try await service.setSaved(playlistId: current.playlistId, saved: target)
+            guard listener == service.listenerKey, generation == playlistsGeneration else { return }
             libraryStale = true
+            if item.type == .playlist, libraryListener == listener {
+                let card = ShelfItem(title: item.title, subtitle: item.subtitle, thumbnailUrl: item.thumbnailUrl,
+                                     videoId: nil, browseId: browseId)
+                editPlaylistShelf { items in
+                    let others = items.filter { $0.browseId != browseId }
+                    return target ? [card] + others : others
+                }
+            }
+            updatePage(browseId) { $0.library?.saved = target }
+            notify(target ? "Added to Library" : "Removed from Library", target ? "checkmark" : "minus")
         } catch {
+            guard listener == service.listenerKey, generation == playlistsGeneration else { return }
             updatePage(browseId) { $0.library?.saved = current.saved }
+            notify("Couldn’t update Library. Try again.", AppSymbol.error)
         }
     }
 
-    /// Subscribes to the artist or unsubscribes, the same way. Surviving a refresh is YouTube's:
-    /// the page read afterwards states the new answer.
     func toggleSubscription(_ browseId: String) async {
         guard service.isSignedIn, let current = pages[browseId]?.subscription else { return }
         let target = !current.subscribed

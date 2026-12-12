@@ -58,17 +58,17 @@ struct MiniPlayer: View {
     }
 
     private func content(_ song: Song) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
+        let shape = Capsule(style: .continuous)
         let reduceBlur = settings.reduceDynamicBlur
         return HStack(spacing: 10) {
-            ArtworkImage(song: song, pixels: ArtworkSize.row)
+            ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: 14)
                 .frame(width: 44, height: 44)
                 .id(song.thumbnailUrl)
                 .transition(.opacity)
                 .animation(motion.selection, value: song.thumbnailUrl)
                 .opacity(router.nowPlaying.coversMiniArt ? 0 : 1)
                 .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { rect in
-                    router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: AppTheme.artCorner), on: tab)
+                    router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: 14), on: tab)
                 }
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
@@ -105,7 +105,8 @@ struct MiniPlayer: View {
             .accessibilityLabel(L10n.widgetNext)
             .accessibilityIdentifier("miniPlayer.next")
         }
-        .padding(.horizontal, 12)
+        .padding(.leading, 9)
+        .padding(.trailing, 14)
         .padding(.vertical, 8)
         .background {
             ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
