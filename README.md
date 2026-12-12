@@ -70,7 +70,12 @@ Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [B
 
 ## Install
 
-For an Auvio development build, open the [Unsigned IPA workflow](https://github.com/razzsecdev/Auvio/actions/workflows/ipa.yml), choose a successful run for `feature/ios16-glass`, and download **Auvio-iOS16-unsigned-ipa**. Extract the ZIP and install the IPA with a sideloading tool compatible with your device. Auvio uses `com.music.auvio` and installs separately from BitChord.
+Open a successful [Unsigned IPA workflow run](https://github.com/razzsecdev/Auvio/actions/workflows/ipa.yml) and download one artifact:
+
+- **Auvio-iOS16-WithPlugins** includes the widget and Share extension. Choose this if your signing setup supports a shared App Group.
+- **Auvio-iOS16-NoPlugins** contains only the main app and needs one App ID. Choose this for free-account sideloading when App Group registration fails.
+
+Extract the ZIP and install the IPA with your sideloading tool. Both variants use the bundle ID `com.music.auvio`.
 
 ## Building from source
 
