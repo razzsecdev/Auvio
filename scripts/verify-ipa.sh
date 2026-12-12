@@ -16,7 +16,7 @@ if [[ "$mode" == standard ]]; then
   for bundle in "$app" "$app"/PlugIns/*.appex; do
     codesign -d --entitlements :- "$bundle" 2>/dev/null | python3 -c '
 import plistlib, sys
-assert plistlib.load(sys.stdin.buffer)["com.apple.security.application-groups"] == ["group.com.music.auvio"]
+assert plistlib.loads(sys.stdin.buffer.read())["com.apple.security.application-groups"] == ["group.com.music.auvio"]
 '
   done
 elif [[ "$mode" == no-plugins ]]; then
