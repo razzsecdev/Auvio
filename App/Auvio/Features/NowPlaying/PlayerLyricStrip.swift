@@ -16,8 +16,8 @@ struct PlayerLyricStrip: View {
     let session: LyricsSession
     var onOpen: () -> Void
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioSettings) private var settings
 
     var body: some View {
         WithPerceptionTracking {
@@ -64,7 +64,7 @@ struct PlayerLyricStrip: View {
             Image(systemName: AppSymbol.musicNote)
                 .font(.footnote)
                 .foregroundStyle(.white.opacity(0.4))
-                .bitChordSymbolEffect(.pulse, repeating: true)
+                .auvioSymbolEffect(.pulse, repeating: true)
                 .accessibilityHidden(true)
         }
     }
@@ -191,7 +191,7 @@ private struct SyncedLyricStripLine: View {
     let offsetMs: Int
     let onOpen: () -> Void
 
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -216,7 +216,7 @@ private struct SyncedLyricStripLine: View {
         .background {
             LyricClockFeed(player: player, clock: clock, offsetMs: offsetMs, trackKey: player.currentSong?.videoId ?? "")
         }
-        .bitChordOnChange(of: lines, initial: true) {
+        .auvioOnChange(of: lines, initial: true) {
             tracker.lines = lines
             tracker.update(positionMs: clock.positionMs)
         }
@@ -226,7 +226,7 @@ private struct SyncedLyricStripLine: View {
             clock.resume()
             tracker.update(positionMs: clock.positionMs)
         }
-        .bitChordOnChange(of: scenePhase == .active, initial: true) { _, active in clock.isRunnable = active }
+        .auvioOnChange(of: scenePhase == .active, initial: true) { _, active in clock.isRunnable = active }
         .onDisappear { clock.stop() }
 
         }

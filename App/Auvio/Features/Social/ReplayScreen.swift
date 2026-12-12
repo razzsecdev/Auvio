@@ -17,7 +17,7 @@ struct ReplayScreen: View {
     /// the top.
     var landingPage: ReplayStoryPage = .intro
 
-    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.auvioAppModel) private var app
 
     var body: some View {
         WithPerceptionTracking {
@@ -52,9 +52,9 @@ struct ReplayPage: View {
     let landingPage: ReplayStoryPage
     let genresAvailable: Bool
 
-    @RequiredEnvironment(\.bitChordAppModel) private var app
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppModel) private var app
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppRouter) private var router
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var model: ReplayPageModel
@@ -83,8 +83,8 @@ struct ReplayPage: View {
                 }
                 .padding(.bottom, 24)
             }
-            .bitChordOnChange(of: model.shownSummary == nil) { scrollToLanding(reader) }
-            .bitChordOnChange(of: model.period) { scrollToLanding(reader) }
+            .auvioOnChange(of: model.shownSummary == nil) { scrollToLanding(reader) }
+            .auvioOnChange(of: model.period) { scrollToLanding(reader) }
             .onAppear { scrollToLanding(reader) }
         }
         .background { backdrop }
@@ -182,7 +182,7 @@ struct ReplayPage: View {
             .padding(.horizontal, ReplayMetrics.gutter)
             .padding(.vertical, 8)
         }
-        .bitChordScrollClipDisabled()
+        .auvioScrollClipDisabled()
         .accessibilityIdentifier("replay.cards")
 
         ReplayActionRow(symbol: AppSymbol.play, title: L10n.playYourReplay, ink: ink) {

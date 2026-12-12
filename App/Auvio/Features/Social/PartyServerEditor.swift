@@ -119,7 +119,7 @@ struct PartyServerEditor: View {
             }
         }
         .onAppear {
-            withAnimation(BitChordAnimations.spring(duration: 0.28)) { shown = true }
+            withAnimation(AuvioAnimations.spring(duration: 0.28)) { shown = true }
             fieldFocused = true
         }
 

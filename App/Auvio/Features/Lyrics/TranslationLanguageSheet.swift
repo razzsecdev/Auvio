@@ -58,7 +58,7 @@ struct TranslationLanguageChoices {
 /// sheet laid out the same way — title and explanation, the filter, the list, Done pinned under it.
 struct TranslationLanguageSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @State private var query = ""
     @State private var choices = TranslationLanguageChoices(locale: LanguageBundle.locale)
     @FocusState private var searchFocused: Bool
@@ -136,8 +136,8 @@ struct TranslationLanguageSheet: View {
                 .accessibilityIdentifier("translationLanguage.done")
         }
         .presentationDetents([.large])
-        .bitChordPresentationBackground(.regularMaterial)
-        .bitChordOnChange(of: LanguageBundle.locale.identifier) { _, _ in
+        .auvioPresentationBackground(.regularMaterial)
+        .auvioOnChange(of: LanguageBundle.locale.identifier) { _, _ in
             choices = TranslationLanguageChoices(locale: LanguageBundle.locale)
         }
         // A container: without this the identifier lands on every child and hides theirs.

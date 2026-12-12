@@ -133,11 +133,11 @@ extension View {
     @MainActor
     func socialEnvironment(_ app: AppModel) -> some View {
         environment(app)
-            .environment(\.bitChordPlayer, app.player)
-            .environment(\.bitChordAppRouter, app.router)
-            .environment(\.bitChordSettings, app.settings)
-            .environment(\.bitChordLikeState, app.likeState)
-            .environment(\.bitChordSearchHistory, app.searchHistory)
+            .environment(\.auvioPlayer, app.player)
+            .environment(\.auvioAppRouter, app.router)
+            .environment(\.auvioSettings, app.settings)
+            .environment(\.auvioLikeState, app.likeState)
+            .environment(\.auvioSearchHistory, app.searchHistory)
     }
 }
 

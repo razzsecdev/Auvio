@@ -15,7 +15,7 @@ import Perception
 struct PlaylistPickerSheet: View {
     let songs: [Song]
 
-    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.auvioAppModel) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var creating: Bool
     @State private var selection = PlaylistPickerSelection()
@@ -96,7 +96,7 @@ struct PlaylistPickerSheet: View {
             .padding(.top, 12)
             .padding(.bottom, 24)
         }
-        .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
+        .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)
     }
 
     /// One line for the whole batch, saying the outcome that matters most (MainActivity's `onAdd`).
@@ -232,7 +232,7 @@ struct NewPlaylistForm: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
-        .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
+        .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)
         // Opened to be typed into: the keyboard comes up with it.
         .onAppear { focused = true }
         .accessibilityElement(children: .contain)

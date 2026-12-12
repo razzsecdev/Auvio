@@ -18,8 +18,8 @@ struct LibraryShowAllScreen: View {
     let browseId: String
     let title: String
 
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @State private var remote: LoadState<[ShelfItem]> = .loading
 
     private var store: CollectionsStore { CollectionsStore.shared(for: model) }

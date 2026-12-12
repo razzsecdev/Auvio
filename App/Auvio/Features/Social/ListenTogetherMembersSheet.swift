@@ -12,7 +12,7 @@ import Perception
 // Listen Together page opens).
 
 struct ListenTogetherMembersSheet: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.auvioAppModel) private var app
     /// Drills into the full Listen Together page. Defaults to closing the player and pushing it.
     var onManage: (() -> Void)?
 
@@ -69,7 +69,7 @@ struct PartyMembersDrawer: View {
         .padding(.top, 24)
         .padding(.bottom, 16)
         .fittedSheet()
-        .bitChordPresentationBackground(.ultraThinMaterial)
+        .auvioPresentationBackground(.ultraThinMaterial)
         .environment(\.colorScheme, .dark)
 
         }

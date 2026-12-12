@@ -96880,85 +96880,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ steht zum Download bereit."
+            "value" : "Auvio %1$@ steht zum Download bereit."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ is available to download."
+            "value" : "Auvio %1$@ is available to download."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ está disponible para descargar."
+            "value" : "Auvio %1$@ está disponible para descargar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ est disponible au téléchargement."
+            "value" : "Auvio %1$@ est disponible au téléchargement."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ זמין להורדה."
+            "value" : "Auvio %1$@ זמין להורדה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ डाउनलोड के लिए उपलब्ध है।"
+            "value" : "Auvio %1$@ डाउनलोड के लिए उपलब्ध है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ tersedia untuk diunduh."
+            "value" : "Auvio %1$@ tersedia untuk diunduh."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ è disponibile per il download."
+            "value" : "Auvio %1$@ è disponibile per il download."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ がダウンロード可能です。"
+            "value" : "Auvio %1$@ がダウンロード可能です。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ jest dostępny do pobrania."
+            "value" : "Auvio %1$@ jest dostępny do pobrania."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O bitchord %1$@ está disponível para download."
+            "value" : "O Auvio %1$@ está disponível para download."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ доступен для загрузки."
+            "value" : "Auvio %1$@ доступен для загрузки."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ พร้อมให้ดาวน์โหลดแล้ว"
+            "value" : "Auvio %1$@ พร้อมให้ดาวน์โหลดแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ indirilmeye hazır."
+            "value" : "Auvio %1$@ indirilmeye hazır."
           }
         },
         "vi" : {
@@ -96970,7 +96970,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ 现已可供下载。"
+            "value" : "Auvio %1$@ 现已可供下载。"
           }
         }
       }
@@ -96981,85 +96981,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ wird heruntergeladen…"
+            "value" : "Auvio %1$@ wird heruntergeladen…"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Downloading bitchord %1$@…"
+            "value" : "Downloading Auvio %1$@…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descargando bitchord %1$@…"
+            "value" : "Descargando Auvio %1$@…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Téléchargement de bitchord %1$@…"
+            "value" : "Téléchargement de Auvio %1$@…"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מוריד את bitchord %1$@…"
+            "value" : "מוריד את Auvio %1$@…"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ डाउनलोड हो रहा है…"
+            "value" : "Auvio %1$@ डाउनलोड हो रहा है…"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengunduh bitchord %1$@…"
+            "value" : "Mengunduh Auvio %1$@…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download di bitchord %1$@ in corso…"
+            "value" : "Download di Auvio %1$@ in corso…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ をダウンロード中…"
+            "value" : "Auvio %1$@ をダウンロード中…"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pobieranie bitchord %1$@…"
+            "value" : "Pobieranie Auvio %1$@…"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baixando bitchord %1$@…"
+            "value" : "Baixando Auvio %1$@…"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загрузка bitchord %1$@…"
+            "value" : "Загрузка Auvio %1$@…"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "กำลังดาวน์โหลด bitchord %1$@…"
+            "value" : "กำลังดาวน์โหลด Auvio %1$@…"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ indiriliyor…"
+            "value" : "Auvio %1$@ indiriliyor…"
           }
         },
         "vi" : {
@@ -97071,7 +97071,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在下载 bitchord %1$@…"
+            "value" : "正在下载 Auvio %1$@…"
           }
         }
       }
@@ -97082,85 +97082,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ konnte nicht heruntergeladen werden."
+            "value" : "Auvio %1$@ konnte nicht heruntergeladen werden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t download bitchord %1$@."
+            "value" : "Couldn’t download Auvio %1$@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo descargar bitchord %1$@."
+            "value" : "No se pudo descargar Auvio %1$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de télécharger bitchord %1$@."
+            "value" : "Impossible de télécharger Auvio %1$@."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לא ניתן היה להוריד את bitchord %1$@."
+            "value" : "לא ניתן היה להוריד את Auvio %1$@."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ डाउनलोड नहीं हो सका।"
+            "value" : "Auvio %1$@ डाउनलोड नहीं हो सका।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gagal mengunduh bitchord %1$@."
+            "value" : "Gagal mengunduh Auvio %1$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossibile scaricare bitchord %1$@."
+            "value" : "Impossibile scaricare Auvio %1$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ をダウンロードできませんでした。"
+            "value" : "Auvio %1$@ をダウンロードできませんでした。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się pobrać bitchord %1$@."
+            "value" : "Nie udało się pobrać Auvio %1$@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível baixar o bitchord %1$@."
+            "value" : "Não foi possível baixar o Auvio %1$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось загрузить bitchord %1$@."
+            "value" : "Не удалось загрузить Auvio %1$@."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ดาวน์โหลด bitchord %1$@ ไม่สำเร็จ"
+            "value" : "ดาวน์โหลด Auvio %1$@ ไม่สำเร็จ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ indirilemedi."
+            "value" : "Auvio %1$@ indirilemedi."
           }
         },
         "vi" : {
@@ -97172,7 +97172,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法下载 bitchord %1$@。"
+            "value" : "无法下载 Auvio %1$@。"
           }
         }
       }
@@ -97183,85 +97183,85 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ ist bereit zur Installation."
+            "value" : "Auvio %1$@ ist bereit zur Installation."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ is ready to install."
+            "value" : "Auvio %1$@ is ready to install."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ está listo para instalar."
+            "value" : "Auvio %1$@ está listo para instalar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ est prêt à être installé."
+            "value" : "Auvio %1$@ est prêt à être installé."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ מוכן להתקנה."
+            "value" : "Auvio %1$@ מוכן להתקנה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ इंस्टॉल के लिए तैयार है।"
+            "value" : "Auvio %1$@ इंस्टॉल के लिए तैयार है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ siap dipasang."
+            "value" : "Auvio %1$@ siap dipasang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ è pronto da installare."
+            "value" : "Auvio %1$@ è pronto da installare."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ のインストール準備ができました。"
+            "value" : "Auvio %1$@ のインストール準備ができました。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ jest gotowy do zainstalowania."
+            "value" : "Auvio %1$@ jest gotowy do zainstalowania."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ está pronto para instalar."
+            "value" : "Auvio %1$@ está pronto para instalar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ готов к установке."
+            "value" : "Auvio %1$@ готов к установке."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ พร้อมติดตั้งแล้ว"
+            "value" : "Auvio %1$@ พร้อมติดตั้งแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ yüklenmeye hazır."
+            "value" : "Auvio %1$@ yüklenmeye hazır."
           }
         },
         "vi" : {
@@ -97273,7 +97273,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bitchord %1$@ 已准备好安装。"
+            "value" : "Auvio %1$@ 已准备好安装。"
           }
         }
       }

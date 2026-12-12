@@ -654,7 +654,7 @@ struct ArtworkSlotKey: PreferenceKey {
 
 private struct DockFade: ViewModifier {
     let cutsEdge: Bool
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     func body(content: Content) -> some View {
         WithPerceptionTracking {
@@ -670,7 +670,7 @@ private struct DockFade: ViewModifier {
 }
 
 private struct DockClipFade: ViewModifier {
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     func body(content: Content) -> some View {
         WithPerceptionTracking {
@@ -682,7 +682,7 @@ private struct DockClipFade: ViewModifier {
 }
 
 private struct DockStats: ViewModifier {
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     func body(content: Content) -> some View {
         WithPerceptionTracking {
@@ -701,7 +701,7 @@ private struct Docked: ViewModifier {
     let open: CGRect
     let shape: ArtworkShape
     let pose: ArtworkPose
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     func body(content: Content) -> some View {
         WithPerceptionTracking {
@@ -729,7 +729,7 @@ private struct Docked: ViewModifier {
                 .offset(placed.offset)
                 .position(x: rect.midX - origin.x, y: rect.midY - origin.y)
                 #if DEBUG
-                .bitChordOnChange(of: rect, initial: true) { _, rect in
+                .auvioOnChange(of: rect, initial: true) { _, rect in
                     dock.probeArt[shape.role] = rect
                     dock.probeOpen[shape.role] = window
                 }
@@ -742,7 +742,7 @@ private struct Docked: ViewModifier {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .bitChordOnChange(of: open, initial: true) { dock.layoutDidChange() }
+        .auvioOnChange(of: open, initial: true) { dock.layoutDidChange() }
 
         }
     }
@@ -777,7 +777,7 @@ private struct BannerDissolve: ViewModifier {
 }
 
 private struct DockStage: ViewModifier {
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     func body(content: Content) -> some View {
         WithPerceptionTracking {
@@ -798,7 +798,7 @@ extension View {
 }
 
 private struct DockProbe: View {
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     private static func text(_ rect: CGRect?) -> String {
         rect.map { [$0.minX, $0.minY, $0.width, $0.height].map { String(Int($0.rounded())) }.joined(separator: ",") } ?? "none"

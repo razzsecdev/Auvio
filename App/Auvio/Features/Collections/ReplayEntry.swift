@@ -36,7 +36,7 @@ struct ReplayEntry: View {
                 .padding(.horizontal, CollectionsMetrics.gutter)
                 .padding(.vertical, 6)
             }
-            .bitChordScrollClipDisabled()
+            .auvioScrollClipDisabled()
             .accessibilityIdentifier("library.replayCards")
         }
 

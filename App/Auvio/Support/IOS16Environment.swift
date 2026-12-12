@@ -33,15 +33,15 @@ struct RequiredEnvironment<Value>: DynamicProperty {
 }
 
 extension EnvironmentValues {
-    var bitChordAppModel: AppModel? { get { self[AppModelEnvironmentKey.self] } set { self[AppModelEnvironmentKey.self] = newValue } }
-    var bitChordOptionalAppModel: AppModel? { get { self[OptionalAppModelEnvironmentKey.self] } set { self[OptionalAppModelEnvironmentKey.self] = newValue } }
-    var bitChordAppRouter: AppRouter? { get { self[AppRouterEnvironmentKey.self] } set { self[AppRouterEnvironmentKey.self] = newValue } }
-    var bitChordPlayer: PlayerController? { get { self[PlayerControllerEnvironmentKey.self] } set { self[PlayerControllerEnvironmentKey.self] = newValue } }
-    var bitChordOptionalPlayer: PlayerController? { get { self[OptionalPlayerControllerEnvironmentKey.self] } set { self[OptionalPlayerControllerEnvironmentKey.self] = newValue } }
-    var bitChordSettings: AppSettings? { get { self[AppSettingsEnvironmentKey.self] } set { self[AppSettingsEnvironmentKey.self] = newValue } }
-    var bitChordLikeState: LikeState? { get { self[LikeStateEnvironmentKey.self] } set { self[LikeStateEnvironmentKey.self] = newValue } }
-    var bitChordSearchHistory: SearchHistory? { get { self[SearchHistoryEnvironmentKey.self] } set { self[SearchHistoryEnvironmentKey.self] = newValue } }
-    var bitChordLyricsSession: LyricsSession? { get { self[LyricsSessionEnvironmentKey.self] } set { self[LyricsSessionEnvironmentKey.self] = newValue } }
-    var bitChordLyricsTranslation: LyricsTranslationController? { get { self[LyricsTranslationEnvironmentKey.self] } set { self[LyricsTranslationEnvironmentKey.self] = newValue } }
-    var bitChordLyricsShare: LyricsShareController? { get { self[LyricsShareEnvironmentKey.self] } set { self[LyricsShareEnvironmentKey.self] = newValue } }
+    var auvioAppModel: AppModel? { get { self[AppModelEnvironmentKey.self] } set { self[AppModelEnvironmentKey.self] = newValue } }
+    var auvioOptionalAppModel: AppModel? { get { self[OptionalAppModelEnvironmentKey.self] } set { self[OptionalAppModelEnvironmentKey.self] = newValue } }
+    var auvioAppRouter: AppRouter? { get { self[AppRouterEnvironmentKey.self] } set { self[AppRouterEnvironmentKey.self] = newValue } }
+    var auvioPlayer: PlayerController? { get { self[PlayerControllerEnvironmentKey.self] } set { self[PlayerControllerEnvironmentKey.self] = newValue } }
+    var auvioOptionalPlayer: PlayerController? { get { self[OptionalPlayerControllerEnvironmentKey.self] } set { self[OptionalPlayerControllerEnvironmentKey.self] = newValue } }
+    var auvioSettings: AppSettings? { get { self[AppSettingsEnvironmentKey.self] } set { self[AppSettingsEnvironmentKey.self] = newValue } }
+    var auvioLikeState: LikeState? { get { self[LikeStateEnvironmentKey.self] } set { self[LikeStateEnvironmentKey.self] = newValue } }
+    var auvioSearchHistory: SearchHistory? { get { self[SearchHistoryEnvironmentKey.self] } set { self[SearchHistoryEnvironmentKey.self] = newValue } }
+    var auvioLyricsSession: LyricsSession? { get { self[LyricsSessionEnvironmentKey.self] } set { self[LyricsSessionEnvironmentKey.self] = newValue } }
+    var auvioLyricsTranslation: LyricsTranslationController? { get { self[LyricsTranslationEnvironmentKey.self] } set { self[LyricsTranslationEnvironmentKey.self] = newValue } }
+    var auvioLyricsShare: LyricsShareController? { get { self[LyricsShareEnvironmentKey.self] } set { self[LyricsShareEnvironmentKey.self] = newValue } }
 }

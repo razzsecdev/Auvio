@@ -33,10 +33,10 @@ struct LocalMusicView: View {
     /// The three tabs, kept until the songs, the sort or the filter change: a selection toggled or
     /// the playing row moving on re-runs the body, and must not sort and group the folder again.
     @State private var listings = ViewMemo<LocalMusicListing.Input, LocalMusicListing>()
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppRouter) private var router
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @Environment(\.dismiss) private var dismiss
 
     init(title: String, browseId: String, songs: [Song], collections: [DownloadedCollection] = [],
@@ -82,13 +82,13 @@ struct LocalMusicView: View {
             .padding(.bottom, 4)
             LocalTabRow(selection: state.tab) { tab in
                 if tab != state.tab { Haptics.shared.play(.select) }
-                withAnimation(BitChordAnimations.snappy(duration: 0.3)) { state.select(tab) }
+                withAnimation(AuvioAnimations.snappy(duration: 0.3)) { state.select(tab) }
             }
             content(listing)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
         }
-        .animation(BitChordAnimations.snappy(duration: 0.25), value: state.isSelecting)
+        .animation(AuvioAnimations.snappy(duration: 0.25), value: state.isSelecting)
         .background(Color(.systemBackground))
         #if DEBUG
         .task(id: songs.count) { applyDebugTargets(listing) }
@@ -101,7 +101,7 @@ struct LocalMusicView: View {
             if state.isSelecting || state.inDrillDown {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        withAnimation(BitChordAnimations.snappy(duration: 0.3)) { _ = state.back() }
+                        withAnimation(AuvioAnimations.snappy(duration: 0.3)) { _ = state.back() }
                     } label: {
                         Image(systemName: "chevron.backward")
                             .fontWeight(.semibold)
@@ -160,7 +160,7 @@ struct LocalMusicView: View {
             Button {
                 Haptics.shared.play(.select)
                 let next: LibraryViewType = viewType == .grid ? .list : .grid
-                withAnimation(BitChordAnimations.snappy(duration: 0.3)) {
+                withAnimation(AuvioAnimations.snappy(duration: 0.3)) {
                     if state.isDownloads { settings.downloadedMusicViewType = next } else { settings.localMusicViewType = next }
                 }
             } label: {
@@ -401,7 +401,7 @@ struct LocalMusicView: View {
         ScrollView {
             VStack(spacing: 0) {
                 DrillDownHeader(drill: drill,
-                                onBack: { withAnimation(BitChordAnimations.snappy(duration: 0.3)) { state.leaveDrillDown() } },
+                                onBack: { withAnimation(AuvioAnimations.snappy(duration: 0.3)) { state.leaveDrillDown() } },
                                 onMore: { openMenu(drill.label, drill.songs) })
                 DrillDownActions(onShuffle: { shuffle(drill.songs) }, onPlay: { play(drill.songs, at: 0) })
                 if isGrid {
@@ -475,21 +475,21 @@ struct LocalMusicView: View {
     }
 
     private func hold(_ song: Song, fromDrillDown: Bool) {
-        let selected = withAnimation(BitChordAnimations.snappy(duration: 0.25)) { state.hold(song, fromDrillDown: fromDrillDown) }
+        let selected = withAnimation(AuvioAnimations.snappy(duration: 0.25)) { state.hold(song, fromDrillDown: fromDrillDown) }
         if !selected { router.present(.songActions(song)) }
     }
 
     private func tap(_ album: LocalAlbumGroup) {
-        withAnimation(BitChordAnimations.snappy(duration: 0.3)) { state.tap(album) }
+        withAnimation(AuvioAnimations.snappy(duration: 0.3)) { state.tap(album) }
     }
 
     private func hold(_ album: LocalAlbumGroup) {
-        let selected = withAnimation(BitChordAnimations.snappy(duration: 0.25)) { state.hold(album) }
+        let selected = withAnimation(AuvioAnimations.snappy(duration: 0.25)) { state.hold(album) }
         if !selected { openMenu(album.title, album.songs) }
     }
 
     private func open(_ artist: LocalArtistGroup) {
-        withAnimation(BitChordAnimations.snappy(duration: 0.3)) { state.open(artist) }
+        withAnimation(AuvioAnimations.snappy(duration: 0.3)) { state.open(artist) }
     }
 
     private func play(_ list: [Song], at index: Int) {

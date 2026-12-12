@@ -9,8 +9,8 @@ import Perception
 /// row plays it with the rest of the history behind it — the list doubles as a queue already
 /// approved once. Loaded on every visit; signed out, it says so.
 struct HistoryScreen: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioPlayer) private var player
 
     private var store: CollectionsStore { CollectionsStore.shared(for: model) }
 

@@ -18,8 +18,8 @@ import Perception
 /// the song or album/playlist menu (none for artists). There is no toolbar of its own: the shared
 /// top bar is the only chrome.
 struct HomeScreen: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @State private var feed = HomeFeedModel()
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
@@ -127,7 +127,7 @@ struct HomeScreen: View {
                 ShelfCardsSkeleton()
             }
         }
-        .bitChordOnChange(of: feed.loadingMore) { _, busy in
+        .auvioOnChange(of: feed.loadingMore) { _, busy in
             // A page that settled with the tail still on screen asks for the next one straight
             // away (HomeScreen.kt restarts its check on `loadingMore`). Only with the tail in view:
             // asking whenever a page settled would walk the whole feed with the reader at the top.

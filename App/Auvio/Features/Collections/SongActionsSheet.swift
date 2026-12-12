@@ -20,8 +20,8 @@ import Perception
 struct SongActionsSheet: View {
     let song: Song
 
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioPlayer) private var player
     @Environment(\.dismiss) private var dismiss
     @State private var pickingSleepTimer = false
     @State private var links: Song?
@@ -57,8 +57,8 @@ struct SongActionsSheet: View {
                 .padding(.top, 12)
                 .padding(.bottom, 24)
             }
-            .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
-            .bitChordPresentationBackground { TintedSheetBackground(artwork: song.thumbnailUrl, palette: palette) }
+            .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)
+            .auvioPresentationBackground { TintedSheetBackground(artwork: song.thumbnailUrl, palette: palette) }
             .presentationDragIndicator(.visible)
             .tint(palette.accentColor)
         }
@@ -274,7 +274,7 @@ struct SongDownloadRow: View {
     let isOffline: Bool
     let accent: Color
 
-    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.auvioAppModel) private var model
 
     var body: some View {
         WithPerceptionTracking {
@@ -328,7 +328,7 @@ struct SleepTimerPicker: View {
     let divider: Color
     let onBack: () -> Void
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {

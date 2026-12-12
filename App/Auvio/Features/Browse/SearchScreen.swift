@@ -20,8 +20,8 @@ import Perception
 /// opens the song menu. An album, playlist or artist opens its page; holding an album or playlist
 /// opens its menu.
 struct SearchScreen: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordSearchHistory) private var history
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioSearchHistory) private var history
     @State private var search = SearchModel()
     @State private var pendingPlay: String?
     @FocusState private var fieldFocused: Bool
@@ -50,7 +50,7 @@ struct SearchScreen: View {
                 // Android keeps the keyboard up while the list under it changes (recent searches
                 // give way to completions as you type); it never drops on a scroll or a content
                 // swap, so neither does this.
-                .bitChordOnChange(of: search.scrollResetTrigger) { _, _ in proxy.scrollTo(Self.topAnchor, anchor: .top) }
+                .auvioOnChange(of: search.scrollResetTrigger) { _, _ in proxy.scrollTo(Self.topAnchor, anchor: .top) }
             }
         }
         // Search has no big in-list heading to hand its title to — the field takes that space —
@@ -69,11 +69,11 @@ struct SearchScreen: View {
         // first tap: the screen is created in the same update, so the request looked unchanged.
         .task(id: model.router.searchFocusRequest) { fieldFocused = true }
         .task(id: model.router.pendingSearch) { consumePendingSearch() }
-        .bitChordOnChange(of: search.results) { _, _ in playPendingIfReady() }
+        .auvioOnChange(of: search.results) { _, _ in playPendingIfReady() }
         // The real answer can be the very rows already up as a preview, so `results` doesn't change.
-        .bitChordOnChange(of: search.resultsAreFinal) { _, _ in playPendingIfReady() }
+        .auvioOnChange(of: search.resultsAreFinal) { _, _ in playPendingIfReady() }
         // A play handed over for a query is dropped once the field moves to another.
-        .bitChordOnChange(of: search.query) { _, query in
+        .auvioOnChange(of: search.query) { _, query in
             if pendingPlay != query { pendingPlay = nil }
         }
         // A container: without this the screen identifier lands on every child and hides theirs.

@@ -46,11 +46,11 @@ struct AudioOutputSheet: View {
             .padding(.bottom, 20)
         }
         .presentationDragIndicator(.visible)
-        .bitChordPresentationCornerRadius(26)
+        .auvioPresentationCornerRadius(26)
         .sheet(item: $pipeline) { snapshot in
             AudioPipelineSheet(pipeline: snapshot.pipeline, isPlaying: isPlaying)
                 .presentationDetents([.large])
-                .bitChordPresentationBackground(.ultraThinMaterial)
+                .auvioPresentationBackground(.ultraThinMaterial)
                 // White-on-material like the sheet it opens from, whatever the system appearance.
                 .preferredColorScheme(.dark)
         }

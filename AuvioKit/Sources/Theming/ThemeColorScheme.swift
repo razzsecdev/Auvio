@@ -113,7 +113,7 @@ public enum ThemeAppearance: String, CaseIterable, Hashable, Sendable {
     }
 }
 
-/// The type scale (`BitChordTypography`): heavy and tight, the backbone of the
+/// The type scale (`AuvioTypography`): heavy and tight, the backbone of the
 /// Apple Music look.
 ///
 /// Android bundles SF Pro Display to get this; on iOS it is simply the system

@@ -15,7 +15,7 @@ import Perception
 ///
 /// Drawn in white over the player's backdrop, and scrolls back to the top on a track change.
 struct QueuePanel: View {
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioPlayer) private var player
     @State private var hasScrolledOnce = false
 
     var body: some View {
@@ -98,7 +98,7 @@ struct QueuePanel: View {
                 // Rows size themselves (a track row is 56pt tall, a heading shorter), as
                 // LazyColumn items do.
                 .environment(\.defaultMinListRowHeight, 0)
-                .bitChordListSectionSpacing(0)
+                .auvioListSectionSpacing(0)
                 .mask(FadingEdges())
                 .onAppear {
                     if !hasScrolledOnce {
@@ -106,7 +106,7 @@ struct QueuePanel: View {
                         hasScrolledOnce = true
                     }
                 }
-                .bitChordOnChange(of: player.currentIndex) { _, _ in
+                .auvioOnChange(of: player.currentIndex) { _, _ in
                     if hasScrolledOnce {
                         withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(QueueListAnchor.top, anchor: .top) }
                     } else {
@@ -114,7 +114,7 @@ struct QueuePanel: View {
                         hasScrolledOnce = true
                     }
                 }
-                .bitChordOnChange(of: showHistory) { _, _ in
+                .auvioOnChange(of: showHistory) { _, _ in
                     if hasScrolledOnce {
                         withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(QueueListAnchor.top, anchor: .top) }
                     } else {

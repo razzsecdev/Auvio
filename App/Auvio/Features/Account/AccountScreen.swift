@@ -12,9 +12,9 @@ import Perception
 /// Scrobbling — ListenBrainz and Last.fm, each with a switch, their sub-switches while connected,
 /// and Last.fm's timing sliders. The ListenBrainz token and Last.fm sign-in are frosted alerts.
 struct AccountScreen: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordSettings) private var settings
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @RequiredEnvironment(\.auvioAppRouter) private var router
     @State private var alert: AccountAlert?
 
     var body: some View {
@@ -73,7 +73,7 @@ struct AccountScreen: View {
             }
         }
         .settingsGroupList()
-        .contentMargins(.bottom, 24, for: BitChordContentMarginPlacement.scrollContent)
+        .contentMargins(.bottom, 24, for: AuvioContentMarginPlacement.scrollContent)
         .navigationTitle(L10n.accountScrobbling)
         .navigationBarTitleDisplayMode(.inline)
         .accountAlert($alert) { which in
@@ -289,7 +289,7 @@ struct AccountSwitchRow: View {
             Toggle(title, isOn: $isOn)
                 .labelsHidden()
                 .tint(Color.accentColor)
-                .bitChordSensoryFeedback(.selection, trigger: isOn)
+                .auvioSensoryFeedback(.selection, trigger: isOn)
         }
         .frame(minHeight: 28)
 

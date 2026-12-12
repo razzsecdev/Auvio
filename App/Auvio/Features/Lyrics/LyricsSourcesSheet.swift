@@ -41,7 +41,7 @@ enum LyricsSourceSelection {
 /// handles (which sit on the trailing edge on iOS).
 struct LyricsSourcesSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @State private var editingKey = false
     @State private var keyInput = ""
 
@@ -100,7 +100,7 @@ struct LyricsSourcesSheet: View {
                 .accessibilityIdentifier("lyricsSources.done")
         }
         .presentationDetents([.large])
-        .bitChordPresentationBackground(.regularMaterial)
+        .auvioPresentationBackground(.regularMaterial)
         .alert(L10n.paxsenixApiKey, isPresented: $editingKey) {
             SecureField(L10n.paxsenixApiKey, text: $keyInput)
                 .textInputAutocapitalization(.never)

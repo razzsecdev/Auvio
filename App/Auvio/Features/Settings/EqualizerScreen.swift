@@ -15,8 +15,8 @@ import Perception
 
 /// The app's own equaliser (`AppRoute.equalizer`, from Settings › Playback › Equalizer).
 struct EqualizerScreen: View {
-    @RequiredEnvironment(\.bitChordSettings) private var settings
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @RequiredEnvironment(\.auvioPlayer) private var player
     @State private var pickingPreset = false
 
     var body: some View {
@@ -49,7 +49,7 @@ struct EqualizerScreen: View {
                     .labelsHidden()
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
-                    .bitChordSensoryFeedback(.selection, trigger: settings.equalizerMode)
+                    .auvioSensoryFeedback(.selection, trigger: settings.equalizerMode)
                 }
 
                 switch settings.equalizerMode {

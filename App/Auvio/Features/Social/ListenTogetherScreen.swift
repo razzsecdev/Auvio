@@ -16,7 +16,7 @@ import Perception
 
 /// One party, one code, up to ten signed-in devices.
 struct ListenTogetherScreen: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.auvioAppModel) private var app
 
     var body: some View {
         WithPerceptionTracking {
@@ -36,8 +36,8 @@ struct ListenTogetherScreen: View {
 
 /// The page over any ``ListenTogetherService`` (the live one, or a fake in tests).
 struct ListenTogetherPage: View {
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioAppRouter) private var router
+    @RequiredEnvironment(\.auvioPlayer) private var player
 
     @State private var model: ListenTogetherModel
     @State private var editingServer = false
@@ -128,7 +128,7 @@ struct ListenTogetherPage: View {
                 if let toast { player.notice = QueueNotice(message: toast, symbol: nil) }
                 Task { await model.refreshServer() }
             }
-            .bitChordPresentationBackground(.clear)
+            .auvioPresentationBackground(.clear)
         }
         .task {
             await model.appeared()
@@ -145,7 +145,7 @@ struct ListenTogetherPage: View {
         #endif
         // Runs on appearing too, so this is also where an invite that opened the page is taken.
         .task(id: model.signedIn) { await takeInvite() }
-        .bitChordOnChange(of: router.pendingPartyInvite) { Task { await takeInvite() } }
+        .auvioOnChange(of: router.pendingPartyInvite) { Task { await takeInvite() } }
         .task {
             // The top bar's ping line stays current while the page is looked at: every 10 s, the
             // interval Android's health monitor uses while this screen is active.

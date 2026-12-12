@@ -287,7 +287,7 @@ struct DownloadedBadge: View {
     let videoId: String
     let tint: Color
 
-    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.auvioAppModel) private var model
 
     var body: some View {
         WithPerceptionTracking {

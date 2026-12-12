@@ -18,12 +18,12 @@ import Perception
 /// ``LyricsTranslationController`` when the player provides one, so the status line and the strip
 /// agree with the panel; otherwise the panel keeps its own.
 struct LyricsPanel: View {
-    @Environment(\.bitChordOptionalAppModel) private var app: AppModel?
-    @Environment(\.bitChordOptionalPlayer) private var player: PlayerController?
-    @RequiredEnvironment(\.bitChordSettings) private var settings
-    @Environment(\.bitChordLyricsSession) private var injectedSession: LyricsSession?
-    @Environment(\.bitChordLyricsTranslation) private var injectedTranslation: LyricsTranslationController?
-    @Environment(\.bitChordLyricsShare) private var share: LyricsShareController?
+    @Environment(\.auvioOptionalAppModel) private var app: AppModel?
+    @Environment(\.auvioOptionalPlayer) private var player: PlayerController?
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @Environment(\.auvioLyricsSession) private var injectedSession: LyricsSession?
+    @Environment(\.auvioLyricsTranslation) private var injectedTranslation: LyricsTranslationController?
+    @Environment(\.auvioLyricsShare) private var share: LyricsShareController?
     @Environment(\.lyricsPanelChrome) private var chrome
     @Environment(\.scenePhase) private var scenePhase
 
@@ -59,7 +59,7 @@ struct LyricsPanel: View {
             }
         }
         .task(id: ownLookupKey) { loadOwnLookup() }
-        .bitChordOnChange(of: translationKey, initial: true) {
+        .auvioOnChange(of: translationKey, initial: true) {
             translation.configure(
                 trackId: trackKey,
                 lines: session?.lines,
@@ -67,11 +67,11 @@ struct LyricsPanel: View {
                 appLanguageTag: LanguageBundle.override ?? LyricsTranslationTarget.appLanguageTag
             )
         }
-        .bitChordOnChange(of: runnable, initial: true) { clock.isRunnable = runnable }
+        .auvioOnChange(of: runnable, initial: true) { clock.isRunnable = runnable }
         // The panel's own lines, and the player's sleeve, for the card: the pick indexes into these
         // and the sheet draws them, so a new track or a re-fetched verse starts the pick over rather
         // than leaving stale indices behind.
-        .bitChordOnChange(of: shareKey, initial: true) {
+        .auvioOnChange(of: shareKey, initial: true) {
             share?.configure(song: player?.currentSong, trackKey: trackKey, lines: session?.lines ?? [],
                              subLines: translation.subLines,
                              artworkUrl: player?.currentSong?.thumbnailUrl)
@@ -83,7 +83,7 @@ struct LyricsPanel: View {
             clock.isRunnable = runnable
             clock.resume()
         }
-        .bitChordOnChange(of: translation.notice) { _, notice in
+        .auvioOnChange(of: translation.notice) { _, notice in
             guard let notice else { return }
             player?.notice = QueueNotice(message: LyricsStatus.message(for: notice.kind), symbol: nil)
         }
@@ -169,13 +169,13 @@ struct LyricClockFeed: View {
         let position = LyricsOffset.adjustedPosition(positionMs: Int(player.position * 1_000), offsetMs: offsetMs)
         let playing = player.isPlaying
         Color.clear
-            .bitChordOnChange(of: trackKey, initial: true) {
+            .auvioOnChange(of: trackKey, initial: true) {
                 connect()
                 clock.reset(positionMs: position, isPlaying: playing)
             }
-            .bitChordOnChange(of: position) { clock.report(positionMs: position, isPlaying: playing) }
-            .bitChordOnChange(of: playing) { clock.report(positionMs: position, isPlaying: playing) }
-            .bitChordOnChange(of: offsetMs) {
+            .auvioOnChange(of: position) { clock.report(positionMs: position, isPlaying: playing) }
+            .auvioOnChange(of: playing) { clock.report(positionMs: position, isPlaying: playing) }
+            .auvioOnChange(of: offsetMs) {
                 connect()
                 clock.reset(positionMs: position, isPlaying: playing)
             }
@@ -208,11 +208,11 @@ struct LyricsPanelContent: View {
     let translation: LyricsTranslationController
     let onSeek: (Int) -> Void
 
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @Environment(\.lyricsPanelChrome) private var chrome
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    @Environment(\.bitChordLyricsShare) private var share: LyricsShareController?
-    @Environment(\.bitChordOptionalPlayer) private var player: PlayerController?
+    @Environment(\.auvioLyricsShare) private var share: LyricsShareController?
+    @Environment(\.auvioOptionalPlayer) private var player: PlayerController?
     @State private var model = LyricsPanelModel()
 
     private var supportsRowBlur: Bool {
@@ -258,7 +258,7 @@ struct LyricsPanelContent: View {
                               onShare: { share.share() })
             }
         }
-        .bitChordOnChange(of: lines, initial: true) {
+        .auvioOnChange(of: lines, initial: true) {
             model.setLines(lines)
             model.update(positionMs: clock.positionMs)
         }
@@ -402,9 +402,9 @@ private struct LyricsList: View {
                 .padding(.bottom, viewportHeight * 0.8)
                 .animation(reduceMotion ? nil : LyricMotion.easing(milliseconds: 460), value: subLines == nil)
             }
-            .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
+            .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)
             // The followed line rests at this margin, whatever its height: see followAnchor.
-            .contentMargins(.top, LyricsPanelMetrics.followTop, for: BitChordContentMarginPlacement.scrollContent)
+            .contentMargins(.top, LyricsPanelMetrics.followTop, for: AuvioContentMarginPlacement.scrollContent)
             .coordinateSpace(name: Self.space)
             // Masked before bleeding out: a mask applied after the negative padding is sized to the
             // panel's own column, which shaved the bloom and every start-aligned line's first
@@ -422,8 +422,8 @@ private struct LyricsList: View {
                 tapRevealedAt = Date()
                 chrome.onRevealControls()
             })
-            .bitChordOnChange(of: followKey, initial: true) { follow(proxy) }
-            .bitChordOnChange(of: model.isScrolling) { _, scrolling in chrome.onScrollingChange(scrolling) }
+            .auvioOnChange(of: followKey, initial: true) { follow(proxy) }
+            .auvioOnChange(of: model.isScrolling) { _, scrolling in chrome.onScrollingChange(scrolling) }
             .task(id: catchUpAt) {
                 guard let wake = catchUpAt else { return }
                 do { try await Task.sleep(for: .seconds(max(wake.timeIntervalSinceNow, 0))) } catch { return }
@@ -1008,7 +1008,7 @@ private struct LyricGapRow: View {
         // Only the brightness rides the row's own clock. The size and fade of opening are
         // `openGap`'s transaction's: a second curve on them fought it when `open` and `active`
         // flipped together (first placement, a seek).
-        .bitChordAnimation(LyricMotion.easing(milliseconds: active ? 400 : 350, reduceMotion: systemReduceMotion)) { row in
+        .auvioAnimation(LyricMotion.easing(milliseconds: active ? 400 : 350, reduceMotion: systemReduceMotion)) { row in
             row.opacity(alpha).blur(radius: blur)
         }
         .scaleEffect(metrics.gapRestScale + (1 - metrics.gapRestScale) * swell, anchor: .leading)
@@ -1143,7 +1143,7 @@ private struct LyricsTranslationDiscs: View {
         .opacity(shown ? 1 : 0)
         .animation(.easeOut(duration: shown ? 0.22 : 0.16), value: shown)
         .allowsHitTesting(shown)
-        .bitChordOnChange(of: readyCount) { old, new in
+        .auvioOnChange(of: readyCount) { old, new in
             if new > old { Haptics.shared.play(.toggleOn) }
         }
 

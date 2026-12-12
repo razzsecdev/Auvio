@@ -177,7 +177,7 @@ private struct LyricsDebugHost: View {
         switch screen {
         case "provider":
             LyricsProviderSheet()
-                .environment(\.bitChordLyricsSession, session)
+                .environment(\.auvioLyricsSession, session)
                 .presentationDetents([.medium, .large])
         case "offset":
             LyricsOffsetSheet().presentationDetents([.medium])

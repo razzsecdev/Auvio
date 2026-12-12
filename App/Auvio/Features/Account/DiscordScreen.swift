@@ -16,8 +16,8 @@ import Perception
 /// card); while customising, Presence (status, activity, name) and Buttons; the Preview; and
 /// Disconnect while connected.
 struct DiscordScreen: View {
-    @RequiredEnvironment(\.bitChordSettings) private var settings
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @RequiredEnvironment(\.auvioPlayer) private var player
     @State private var alert: AccountAlert?
     @State private var showLogin = false
 
@@ -111,7 +111,7 @@ struct DiscordScreen: View {
             }
         }
         .settingsGroupList()
-        .contentMargins(.bottom, 24, for: BitChordContentMarginPlacement.scrollContent)
+        .contentMargins(.bottom, 24, for: AuvioContentMarginPlacement.scrollContent)
         .navigationTitle(L10n.discord)
         .navigationBarTitleDisplayMode(.inline)
         // Refreshes the cached profile whenever the connected account changes. A failure leaves
@@ -189,7 +189,7 @@ struct DiscordScreen: View {
 /// Who this posts as. Same frame as the account card, with Discord's status dot on the photo.
 private struct DiscordAccountCard: View {
     let onConnect: () -> Void
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
 
     var body: some View {
         WithPerceptionTracking {
@@ -285,8 +285,8 @@ private struct DiscordNoticeCard: View {
 /// app's own row pieces — it is a picture of another app's UI. The buttons work, so it doubles as a
 /// way to check the links land.
 private struct RichPresencePreview: View {
-    @RequiredEnvironment(\.bitChordSettings) private var settings
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @RequiredEnvironment(\.auvioPlayer) private var player
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -351,7 +351,7 @@ private struct RichPresencePreview: View {
 /// Elapsed and total either side of a plain 4 pt track, like Discord's own bar. Its own view so
 /// the position's four-a-second ticks redraw only this.
 private struct DiscordProgressLine: View {
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {

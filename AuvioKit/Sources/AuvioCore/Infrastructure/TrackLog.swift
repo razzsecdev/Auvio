@@ -106,7 +106,7 @@ public final class TrackLog: @unchecked Sendable {
     /// Records a line (and mirrors it to os.Logger in debug builds and, for ``shared``, to the log file).
     public func log(_ level: Level, _ category: String, _ message: String, about: String? = TrackLog.currentTrack) {
         #if DEBUG
-        let logger = BitChordLogging.logger(category)
+        let logger = AuvioLogging.logger(category)
         switch level {
         case .debug: logger.debug("\(message, privacy: .public)")
         case .info: logger.info("\(message, privacy: .public)")

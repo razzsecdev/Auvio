@@ -18,8 +18,8 @@ struct SongRow: View {
     var swipeToQueue = true
     let onTap: () -> Void
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {
@@ -80,7 +80,7 @@ struct SongRow: View {
             ZStack {
                 if isCurrent {
                     Image(systemName: "waveform")
-                        .bitChordSymbolEffect(.variableColorIterative, isActive: player.isPlaying)
+                        .auvioSymbolEffect(.variableColorIterative, isActive: player.isPlaying)
                         .foregroundStyle(Color.accentColor)
                 } else {
                     Text("\(number)")
@@ -97,7 +97,7 @@ struct SongRow: View {
                         RoundedRectangle(cornerRadius: AppTheme.artCorner, style: .continuous).fill(.black.opacity(0.35))
                         Image(systemName: "waveform")
                             .foregroundStyle(.white)
-                            .bitChordSymbolEffect(.variableColorIterative, isActive: player.isPlaying)
+                            .auvioSymbolEffect(.variableColorIterative, isActive: player.isPlaying)
                     }
                 }
         }
@@ -176,7 +176,7 @@ struct SwipeToQueue: ViewModifier {
                                 action()
                             }
                             armed = false
-                            withAnimation(BitChordAnimations.spring(duration: 0.3)) { offset = 0 }
+                            withAnimation(AuvioAnimations.spring(duration: 0.3)) { offset = 0 }
                         }
                 )
         } else {

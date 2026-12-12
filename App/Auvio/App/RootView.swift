@@ -42,14 +42,14 @@ struct AppShell: View {
         let collections = CollectionsStore.shared(for: model)
         RootTabView()
             .id(model.languageRevision)
-            .environment(\.bitChordAppModel, model)
-            .environment(\.bitChordOptionalAppModel, model)
-            .environment(\.bitChordOptionalPlayer, model.player)
-            .environment(\.bitChordAppRouter, model.router)
-            .environment(\.bitChordPlayer, model.player)
-            .environment(\.bitChordSettings, model.settings)
-            .environment(\.bitChordLikeState, model.likeState)
-            .environment(\.bitChordSearchHistory, model.searchHistory)
+            .environment(\.auvioAppModel, model)
+            .environment(\.auvioOptionalAppModel, model)
+            .environment(\.auvioOptionalPlayer, model.player)
+            .environment(\.auvioAppRouter, model.router)
+            .environment(\.auvioPlayer, model.player)
+            .environment(\.auvioSettings, model.settings)
+            .environment(\.auvioLikeState, model.likeState)
+            .environment(\.auvioSearchHistory, model.searchHistory)
             // Theme.kt: System follows the device; Light and Dark force it on every screen,
             // presented sheets included.
             .preferredColorScheme(model.settings.themeMode.colorScheme)
@@ -60,7 +60,7 @@ struct AppShell: View {
             .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                 if let url = activity.webpageURL { model.open(url) }
             }
-            .bitChordOnChange(of: scenePhase) { _, phase in
+            .auvioOnChange(of: scenePhase) { _, phase in
                 model.scenePhaseChanged(phase)
             }
             .task { model.start() }

@@ -52,8 +52,8 @@ struct LyricsProviderRowState: Equatable {
 /// supplies the handle and the drag to dismiss.
 struct LyricsProviderSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @RequiredEnvironment(\.bitChordSettings) private var settings
-    @Environment(\.bitChordLyricsSession) private var injectedSession: LyricsSession?
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @Environment(\.auvioLyricsSession) private var injectedSession: LyricsSession?
     /// Only reached when nothing injected the player's session: every row then reads "not
     /// fetched" and taps are inert, since there is no track to look up.
     @State private var detachedSession = LyricsSession()
@@ -89,13 +89,13 @@ struct LyricsProviderSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 20)
             }
-            .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
+            .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)
         }
         .frame(maxWidth: 640)
         .environment(\.colorScheme, .dark)
         .presentationDragIndicator(.visible)
-        .bitChordPresentationBackground { PlayerDrawerBackground() }
-        .bitChordOnChange(of: session.source) { _, source in
+        .auvioPresentationBackground { PlayerDrawerBackground() }
+        .auvioOnChange(of: session.source) { _, source in
             if let requested, source == requested { dismiss() }
         }
         // A container: without this the identifier lands on every child and hides theirs.

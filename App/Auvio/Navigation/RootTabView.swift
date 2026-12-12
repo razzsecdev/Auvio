@@ -8,12 +8,12 @@ import Perception
 
 /// The app's tab shell.
 struct RootTabView: View {
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordSettings) private var settings
-    @RequiredEnvironment(\.bitChordLikeState) private var likeState
-    @RequiredEnvironment(\.bitChordSearchHistory) private var searchHistory
+    @RequiredEnvironment(\.auvioAppRouter) private var router
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @RequiredEnvironment(\.auvioLikeState) private var likeState
+    @RequiredEnvironment(\.auvioSearchHistory) private var searchHistory
     @Environment(\.locale) private var locale
     @Environment(\.layoutDirection) private var layoutDirection
     @AppStorage("appearance.liquidGlass") private var glass = true
@@ -45,12 +45,12 @@ struct RootTabView: View {
             // compete with its own `.preferredColorScheme(.dark)`.
             presented(NowPlayingScreen(), themed: false)
                 // The tabs stay drawn under the player, so pulling it down shows them.
-                .bitChordPresentationBackground(.clear)
+                .auvioPresentationBackground(.clear)
         }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom }) {
             router.nowPlaying.travel = $0
         }
-        .bitChordOnChange(of: player.currentSong == nil) { _, nothingLoaded in
+        .auvioOnChange(of: player.currentSong == nil) { _, nothingLoaded in
             // The queue was cleared under an open player.
             if nothingLoaded { router.nowPlaying.close() }
         }
@@ -81,13 +81,13 @@ struct RootTabView: View {
     /// that wires its own player or settings keeps them.
     private func presented<Content: View>(_ content: Content, themed: Bool = true) -> some View {
         content
-            .environment(\.bitChordAppModel, model)
-            .environment(\.bitChordOptionalAppModel, model)
-            .environment(\.bitChordAppRouter, router)
-            .environment(\.bitChordPlayer, player).environment(\.bitChordOptionalPlayer, player)
-            .environment(\.bitChordSettings, settings)
-            .environment(\.bitChordLikeState, likeState)
-            .environment(\.bitChordSearchHistory, searchHistory)
+            .environment(\.auvioAppModel, model)
+            .environment(\.auvioOptionalAppModel, model)
+            .environment(\.auvioAppRouter, router)
+            .environment(\.auvioPlayer, player).environment(\.auvioOptionalPlayer, player)
+            .environment(\.auvioSettings, settings)
+            .environment(\.auvioLikeState, likeState)
+            .environment(\.auvioSearchHistory, searchHistory)
             .environment(\.locale, locale)
             .environment(\.layoutDirection, layoutDirection)
             // Light and Dark force the theme on presented screens too (Theme.kt).
@@ -132,7 +132,7 @@ struct RootTabView: View {
 struct TabStack: View {
     let tab: AppTab
     @AppStorage("appearance.liquidGlass") private var glass = true
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {
@@ -196,7 +196,7 @@ private struct AuvioTabBar: View {
             }
         }
         .padding(4)
-        .modifier(BitChordGlass(shape: Capsule()))
+        .modifier(AuvioGlass(shape: Capsule()))
         .shadow(color: .black.opacity(0.14), radius: 8, y: 3)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
         .frame(maxWidth: 520)
@@ -208,7 +208,7 @@ private struct AuvioTabBar: View {
 /// The queue notice and the mini player, stacked above the tab bar.
 private struct BottomAccessory: View {
     let tab: AppTab
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {
@@ -229,8 +229,8 @@ private struct BottomAccessory: View {
             }
         }
         .padding(.bottom, player.currentSong == nil && player.notice == nil ? 0 : 8)
-        .animation(BitChordAnimations.spring(duration: 0.3), value: player.notice?.id)
-        .animation(BitChordAnimations.spring(duration: 0.3), value: player.currentSong == nil)
+        .animation(AuvioAnimations.spring(duration: 0.3), value: player.notice?.id)
+        .animation(AuvioAnimations.spring(duration: 0.3), value: player.currentSong == nil)
 
         }
     }

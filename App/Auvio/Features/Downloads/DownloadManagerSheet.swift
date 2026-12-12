@@ -11,7 +11,7 @@ import Perception
 /// batch download is precisely when a user can't tell from a name whether the right thing is being
 /// fetched. Closing the sheet marks the batch seen, which is what takes the top-bar indicator down.
 struct DownloadManagerSheet: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.auvioAppModel) private var model
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

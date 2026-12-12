@@ -16,9 +16,9 @@ struct ArtistScreen: View {
     let browseId: String
     let seed: BrowseItem?
 
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @State private var opened = false
     @State private var scrolled = false
     @State private var activeShelf: HomeShelf?
@@ -43,7 +43,7 @@ struct ArtistScreen: View {
             // Outside the scroll view, so the header's reading moves as the page scrolls.
             .coordinateSpace(name: "artist")
             .background(ArtworkWash(palette: palette))
-            .bitChordNavigationDestination(item: $activeShelf) { shelf in
+            .auvioNavigationDestination(item: $activeShelf) { shelf in
                 ArtistShelfGridPage(shelf: shelf, palette: palette, onOpen: open, onLongPress: longPress)
                     .navigationTitle(shelf.title)
             }
@@ -191,10 +191,10 @@ struct ArtistScreen: View {
                         .frame(width: columnWidth)
                     }
                 }
-                .bitChordScrollTargetLayout()
+                .auvioScrollTargetLayout()
                 .padding(.horizontal, CollectionsMetrics.gutter)
             }
-            .bitChordScrollTargetBehavior(BitChordScrollTargetBehavior.viewAligned)
+            .auvioScrollTargetBehavior(AuvioScrollTargetBehavior.viewAligned)
             .accessibilityIdentifier("artist.topSongs")
         }
     }

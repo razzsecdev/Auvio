@@ -207,7 +207,7 @@ struct SettingsToggleRow: View {
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.45)
         .frame(minHeight: 28)
-        .bitChordSensoryFeedback(.selection, trigger: isOn)
+        .auvioSensoryFeedback(.selection, trigger: isOn)
 
         }
     }
@@ -229,7 +229,7 @@ struct SettingsSubToggleRow: View {
         }
         .tint(Color.accentColor)
         .padding(.leading, SettingsMetrics.textInset)
-        .bitChordSensoryFeedback(.selection, trigger: isOn)
+        .auvioSensoryFeedback(.selection, trigger: isOn)
         // Pulled up against its parent: no top padding, 10 below (Android SettingsSubRow).
         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 10, trailing: 16))
 
@@ -269,7 +269,7 @@ struct SettingsSliderRow: View {
             }
             .padding(.leading, SettingsMetrics.textInset)
             .accessibilityValue(value)
-            .bitChordSensoryFeedback(.selection, trigger: sliderValue)
+            .auvioSensoryFeedback(.selection, trigger: sliderValue)
         }
         .padding(.vertical, 4)
 
@@ -410,7 +410,7 @@ struct SettingsChoiceSheet<Value: Hashable>: View {
                     }
                 }
             }
-            .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
+            .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
@@ -479,7 +479,7 @@ extension View {
     /// (carried by the group headers) and its 52 pt minimum row height.
     func settingsGroupList() -> some View {
         listStyle(.insetGrouped)
-            .bitChordListSectionSpacing(0)
+            .auvioListSectionSpacing(0)
             .environment(\.defaultMinListRowHeight, 0)
     }
 }

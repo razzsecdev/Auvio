@@ -23,7 +23,7 @@ import StreamResolution
 import Theming
 import WebKit
 
-// Ports BitChordApplication.kt (process-wide setup) and the service graph MainActivity.kt and
+// Ports AuvioApplication.kt (process-wide setup) and the service graph MainActivity.kt and
 // PlaybackService.kt reached through singletons: one container, created at launch and handed to
 // every view through the environment.
 
@@ -52,7 +52,7 @@ struct AppLaunchOptions: Hashable {
 /// Everything the app is made of, built once.
 ///
 /// Construction is cheap: the network-facing pieces are lazy, and nothing here talks to the network
-/// until a screen or the player asks. What BitChordApplication.kt did eagerly on a background
+/// until a screen or the player asks. What AuvioApplication.kt did eagerly on a background
 /// thread (opening the source registry, the stream resolver's disk caches) happens on first use.
 @MainActor
 @Perceptible

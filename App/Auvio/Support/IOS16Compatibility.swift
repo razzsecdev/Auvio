@@ -53,13 +53,13 @@ private struct IOS16InitialChange<Value: Equatable>: ViewModifier {
         }
     }
 }
-enum BitChordContentMarginPlacement: Equatable { case scrollContent, scrollIndicators }
-enum BitChordScrollBounceBehavior: Equatable { case always, basedOnSize }
-enum BitChordScrollTargetBehavior: Equatable { case viewAligned, paging }
-enum BitChordPresentationAdaptation { case popover }
-enum BitChordFeedback { case selection }
-enum BitChordSymbolEffect { case pulse, variableColorIterative }
-enum BitChordAnimations {
+enum AuvioContentMarginPlacement: Equatable { case scrollContent, scrollIndicators }
+enum AuvioScrollBounceBehavior: Equatable { case always, basedOnSize }
+enum AuvioScrollTargetBehavior: Equatable { case viewAligned, paging }
+enum AuvioPresentationAdaptation { case popover }
+enum AuvioFeedback { case selection }
+enum AuvioSymbolEffect { case pulse, variableColorIterative }
+enum AuvioAnimations {
     static func spring(duration: Double) -> Animation {
         if #available(iOS 17.0, *) { return .spring(duration: duration) }
         return .interpolatingSpring(stiffness: 180, damping: 24)
@@ -71,15 +71,15 @@ enum BitChordAnimations {
 }
 extension View {
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    func bitChordOnChange<Value: Equatable>(of value: Value, _ action: @escaping (Value) -> Void) -> some View {
+    func auvioOnChange<Value: Equatable>(of value: Value, _ action: @escaping (Value) -> Void) -> some View {
         modifier(IOS16Change(value: value, initial: false) { _, newValue in action(newValue) })
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordListSectionSpacing(_ spacing: CGFloat) -> some View {
+    @ViewBuilder func auvioListSectionSpacing(_ spacing: CGFloat) -> some View {
         if #available(iOS 17.0, *) { self.listSectionSpacing(spacing) } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordNavigationDestination<Item: Hashable, Destination: View>(
+    @ViewBuilder func auvioNavigationDestination<Item: Hashable, Destination: View>(
         item: Binding<Item?>,
         @ViewBuilder destination: @escaping (Item) -> Destination
     ) -> some View {
@@ -95,7 +95,7 @@ extension View {
         }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordAnimation<Transformed: View>(
+    @ViewBuilder func auvioAnimation<Transformed: View>(
         _ animation: Animation?,
         @ViewBuilder body: (Self) -> Transformed
     ) -> some View {
@@ -104,18 +104,18 @@ extension View {
 
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    func bitChordOnChange<Value: Equatable>(of value: Value, _ action: @escaping () -> Void) -> some View {
+    func auvioOnChange<Value: Equatable>(of value: Value, _ action: @escaping () -> Void) -> some View {
         modifier(IOS16InitialChange(value: value, initial: false, action: action))
     }
-    func bitChordOnChange<Value: Equatable>(of value: Value, _ action: @escaping (Value, Value) -> Void) -> some View {
+    func auvioOnChange<Value: Equatable>(of value: Value, _ action: @escaping (Value, Value) -> Void) -> some View {
         modifier(IOS16Change(value: value, initial: false, action: action))
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    func bitChordOnChange<Value: Equatable>(of value: Value, initial: Bool, _ action: @escaping (Value, Value) -> Void) -> some View {
+    func auvioOnChange<Value: Equatable>(of value: Value, initial: Bool, _ action: @escaping (Value, Value) -> Void) -> some View {
         modifier(IOS16Change(value: value, initial: initial, action: action))
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    func bitChordOnChange<Value: Equatable>(of value: Value, initial: Bool, _ action: @escaping () -> Void) -> some View {
+    func auvioOnChange<Value: Equatable>(of value: Value, initial: Bool, _ action: @escaping () -> Void) -> some View {
         modifier(IOS16InitialChange(value: value, initial: initial, action: action))
     }
     @available(iOS, introduced: 16.0, obsoleted: 18.0)
@@ -127,23 +127,23 @@ extension View {
         modifier(IOS16GeometryChange(transform: transform, action: action))
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordPresentationBackground<Style: ShapeStyle>(_ style: Style) -> some View {
+    @ViewBuilder func auvioPresentationBackground<Style: ShapeStyle>(_ style: Style) -> some View {
         if #available(iOS 16.4, *) { self.presentationBackground(style) } else { background(style) }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordPresentationBackground<Background: View>(@ViewBuilder _ background: () -> Background) -> some View {
+    @ViewBuilder func auvioPresentationBackground<Background: View>(@ViewBuilder _ background: () -> Background) -> some View {
         if #available(iOS 16.4, *) { self.presentationBackground(alignment: .center) { background() } } else { self.background(content: background) }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordPresentationCornerRadius(_ radius: CGFloat?) -> some View {
+    @ViewBuilder func auvioPresentationCornerRadius(_ radius: CGFloat?) -> some View {
         if #available(iOS 16.4, *) { self.presentationCornerRadius(radius) } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordPresentationCompactAdaptation(_ adaptation: BitChordPresentationAdaptation) -> some View {
+    @ViewBuilder func auvioPresentationCompactAdaptation(_ adaptation: AuvioPresentationAdaptation) -> some View {
         if #available(iOS 16.4, *) { self.presentationCompactAdaptation(.popover) } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func contentMargins(_ edges: Edge.Set = .all, _ length: CGFloat?, for placement: BitChordContentMarginPlacement) -> some View {
+    @ViewBuilder func contentMargins(_ edges: Edge.Set = .all, _ length: CGFloat?, for placement: AuvioContentMarginPlacement) -> some View {
         if #available(iOS 17.0, *) {
             switch placement {
             case .scrollContent: self.contentMargins(edges, length, for: .scrollContent)
@@ -156,15 +156,15 @@ extension View {
         } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 16.4)
-    @ViewBuilder func scrollBounceBehavior(_ behavior: BitChordScrollBounceBehavior) -> some View {
+    @ViewBuilder func scrollBounceBehavior(_ behavior: AuvioScrollBounceBehavior) -> some View {
         if #available(iOS 16.4, *) { self.scrollBounceBehavior(behavior == .basedOnSize ? SwiftUI.ScrollBounceBehavior.basedOnSize : SwiftUI.ScrollBounceBehavior.always) } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordScrollTargetLayout(isEnabled: Bool = true) -> some View {
+    @ViewBuilder func auvioScrollTargetLayout(isEnabled: Bool = true) -> some View {
         if #available(iOS 17.0, *) { self.scrollTargetLayout(isEnabled: isEnabled) } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordScrollTargetBehavior(_ behavior: BitChordScrollTargetBehavior) -> some View {
+    @ViewBuilder func auvioScrollTargetBehavior(_ behavior: AuvioScrollTargetBehavior) -> some View {
         if #available(iOS 17.0, *) {
             switch behavior {
             case .viewAligned: self.scrollTargetBehavior(.viewAligned)
@@ -173,15 +173,15 @@ extension View {
         } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordScrollClipDisabled(_ disabled: Bool = true) -> some View {
+    @ViewBuilder func auvioScrollClipDisabled(_ disabled: Bool = true) -> some View {
         if #available(iOS 17.0, *) { self.scrollClipDisabled(disabled) } else { self }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordSafeAreaPadding(_ insets: EdgeInsets) -> some View {
+    @ViewBuilder func auvioSafeAreaPadding(_ insets: EdgeInsets) -> some View {
         if #available(iOS 17.0, *) { self.safeAreaPadding(insets) } else { padding(insets) }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func bitChordContainerRelativeFrame(_ axes: Axis.Set, alignment: Alignment = .center, _ length: @escaping (CGFloat, Axis) -> CGFloat) -> some View {
+    @ViewBuilder func auvioContainerRelativeFrame(_ axes: Axis.Set, alignment: Alignment = .center, _ length: @escaping (CGFloat, Axis) -> CGFloat) -> some View {
         if #available(iOS 17.0, *) { self.containerRelativeFrame(axes, alignment: alignment, length) }
         else {
             GeometryReader { proxy in
@@ -192,13 +192,13 @@ extension View {
         }
     }
     @ViewBuilder
-    func bitChordSensoryFeedback<Value: Equatable>(_ feedback: BitChordFeedback, trigger: Value) -> some View {
+    func auvioSensoryFeedback<Value: Equatable>(_ feedback: AuvioFeedback, trigger: Value) -> some View {
         if #available(iOS 17.0, *) {
             switch feedback { case .selection: sensoryFeedback(.selection, trigger: trigger) }
         } else { onChange(of: trigger) { _ in UISelectionFeedbackGenerator().selectionChanged() } }
     }
     @ViewBuilder
-    func bitChordSymbolEffect(_ effect: BitChordSymbolEffect, isActive: Bool = true, repeating: Bool = false) -> some View {
+    func auvioSymbolEffect(_ effect: AuvioSymbolEffect, isActive: Bool = true, repeating: Bool = false) -> some View {
         if #available(iOS 17.0, *) {
             switch effect {
             case .pulse:
@@ -209,12 +209,12 @@ extension View {
         } else { self }
     }
     @ViewBuilder
-    func bitChordReplaceTransition() -> some View {
+    func auvioReplaceTransition() -> some View {
         if #available(iOS 17.0, *) { contentTransition(.symbolEffect(.replace)) }
         else { contentTransition(.opacity) }
     }
     @ViewBuilder
-    func bitChordNumericTextTransition(value: Double) -> some View {
+    func auvioNumericTextTransition(value: Double) -> some View {
         if #available(iOS 17.0, *) { contentTransition(.numericText(value: value)) }
         else { contentTransition(.opacity) }
     }

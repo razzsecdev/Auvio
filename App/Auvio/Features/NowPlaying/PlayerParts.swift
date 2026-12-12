@@ -95,9 +95,9 @@ struct PlayerCredits: View {
     /// The collapsed header over the lyrics or the queue: smaller, and it doesn't crawl.
     var compact = false
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppModel) private var app
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppModel) private var app
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     @State private var resolvedSong: Song?
 
@@ -223,7 +223,7 @@ struct PlayerMenuEntry: Equatable {
 /// with `menuFromPlayer` — and, while the lyrics are up, the way into and out of the pick mode.
 struct PlayerMenuButton: View {
     let model: NowPlayingModel
-    @Environment(\.bitChordLyricsShare) private var share: LyricsShareController?
+    @Environment(\.auvioLyricsShare) private var share: LyricsShareController?
 
     /// Android's `lyricsShareGlyphVisible`: the page has to be the lyrics, there has to be a card
     /// to make here, and the panel has to hold something to pick.
@@ -275,10 +275,10 @@ struct PlayerDeck: View {
     var showsActions = true
     var compact = false
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppModel) private var app
-    @RequiredEnvironment(\.bitChordSettings) private var settings
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppModel) private var app
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {
@@ -316,7 +316,7 @@ struct PlayerDeck: View {
 struct PlayerTransport: View {
     var compact = false
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {
@@ -342,9 +342,9 @@ struct PlayerActions: View {
     let song: Song
     let model: NowPlayingModel
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppModel) private var app
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppModel) private var app
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {

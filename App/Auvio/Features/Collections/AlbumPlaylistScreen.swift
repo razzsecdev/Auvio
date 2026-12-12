@@ -20,9 +20,9 @@ struct AlbumPlaylistScreen: View {
     let browseId: String
     let seed: BrowseItem?
 
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @State private var opened = false
     @State private var searching = false
     @State private var query = ""
@@ -128,7 +128,7 @@ struct AlbumPlaylistScreen: View {
             }
             .ignoresSafeArea(edges: .top)
             .scrollDismissesKeyboard(.interactively)
-            .bitChordOnChange(of: searching) { _, isSearching in
+            .auvioOnChange(of: searching) { _, isSearching in
                 // Opening the search carries the page up to it, so the field lands under the bar
                 // with the tracks beneath it.
                 guard isSearching else { return }

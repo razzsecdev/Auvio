@@ -117,8 +117,8 @@ struct ShelfCarousel: View {
     var source: PlaybackSourceType = .home
     var onShowAll: (() -> Void)?
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {
@@ -133,7 +133,7 @@ struct ShelfCarousel: View {
                 }
                 .padding(.horizontal, AppTheme.gutter)
             }
-            .bitChordScrollClipDisabled()
+            .auvioScrollClipDisabled()
         }
 
         }

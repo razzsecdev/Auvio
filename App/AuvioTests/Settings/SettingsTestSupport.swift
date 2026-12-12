@@ -42,11 +42,11 @@ extension View {
     @MainActor
     func settingsTestEnvironment(_ app: AppModel) -> some View {
         environment(app)
-            .environment(\.bitChordAppRouter, app.router)
-            .environment(\.bitChordPlayer, app.player)
-            .environment(\.bitChordSettings, app.settings)
-            .environment(\.bitChordLikeState, app.likeState)
-            .environment(\.bitChordSearchHistory, app.searchHistory)
+            .environment(\.auvioAppRouter, app.router)
+            .environment(\.auvioPlayer, app.player)
+            .environment(\.auvioSettings, app.settings)
+            .environment(\.auvioLikeState, app.likeState)
+            .environment(\.auvioSearchHistory, app.searchHistory)
     }
 }
 

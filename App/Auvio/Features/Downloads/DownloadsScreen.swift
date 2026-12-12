@@ -19,7 +19,7 @@ struct DownloadsScreen: View {
         self.folder = folder
     }
 
-    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.auvioAppModel) private var model
     @State private var songs: [Song] = []
     @State private var collections: [DownloadedCollection] = []
     @State private var loaded = false
@@ -103,7 +103,7 @@ extension View {
 
 private struct LocalMusicFileImporter: ViewModifier {
     @Binding var isPresented: Bool
-    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.auvioAppModel) private var model
 
     func body(content: Content) -> some View {
         WithPerceptionTracking {

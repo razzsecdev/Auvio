@@ -169,7 +169,7 @@ struct PlayerCanvasView: View {
     /// re-tints around it; never a black or empty one. Nil when nothing wants one.
     var onFrame: ((ArtworkPixels) -> Void)?
 
-    @RequiredEnvironment(\.bitChordAppModel) private var app
+    @RequiredEnvironment(\.auvioAppModel) private var app
     @State private var rendered = false
     @State private var source: URL?
     @State private var poster: UIImage?

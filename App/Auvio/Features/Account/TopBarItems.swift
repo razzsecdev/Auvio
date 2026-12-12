@@ -63,7 +63,7 @@ extension View {
 
 private struct AppTopBarItems: ViewModifier {
     let placement: TopBarPlacement
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     func body(content: Content) -> some View {
         WithPerceptionTracking {
@@ -105,8 +105,8 @@ private struct AppTopBarItems: ViewModifier {
 /// account lives. A vertical swipe on it steps to the next (down) or previous (up) profile; at
 /// either end it nudges and springs back. VoiceOver reaches the same through adjustable actions.
 struct TopBarAccountButton: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioAppRouter) private var router
     @State private var nudge: CGFloat = 0
 
     /// Android `AVATAR_SIZE`.
@@ -191,8 +191,8 @@ enum AvatarSwipe {
 /// It waits for the app to have opened the download manager itself (a moment after launch, off the
 /// first frame) rather than opening it early to ask.
 struct TopBarDownloadButton: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioAppRouter) private var router
     @Environment(\.downloadsReady) private var downloadsReady
 
     var body: some View {

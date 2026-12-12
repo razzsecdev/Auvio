@@ -316,12 +316,12 @@ extension XCTestCase {
                        inNavigation: Bool = true, inScene: Bool = false, settle: TimeInterval = 0.4) async -> UIHostingController<AnyView> {
         let content: AnyView = inNavigation ? AnyView(NavigationStack { view }) : AnyView(view)
         let root = AnyView(content
-            .environment(\.bitChordAppModel, model)
-            .environment(\.bitChordAppRouter, model.router)
-            .environment(\.bitChordPlayer, player ?? model.player).environment(\.bitChordOptionalPlayer, player ?? model.player)
-            .environment(\.bitChordSettings, model.settings)
-            .environment(\.bitChordLikeState, model.likeState)
-            .environment(\.bitChordSearchHistory, model.searchHistory)
+            .environment(\.auvioAppModel, model)
+            .environment(\.auvioAppRouter, model.router)
+            .environment(\.auvioPlayer, player ?? model.player).environment(\.auvioOptionalPlayer, player ?? model.player)
+            .environment(\.auvioSettings, model.settings)
+            .environment(\.auvioLikeState, model.likeState)
+            .environment(\.auvioSearchHistory, model.searchHistory)
             .environment(\.colorScheme, colorScheme))
         let controller = UIHostingController(rootView: root)
         let frame = CGRect(x: 0, y: 0, width: 393, height: 852)

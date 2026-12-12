@@ -214,12 +214,12 @@ extension XCTestCase {
                        timeout: TimeInterval = 5, until: @escaping @MainActor () -> Bool = { true }) async -> UIHostingController<AnyView> {
         let root = AnyView(
             NavigationStack { view }
-                .environment(\.bitChordAppModel, app).environment(\.bitChordOptionalAppModel, app)
-                .environment(\.bitChordAppRouter, app.router)
-                .environment(\.bitChordPlayer, app.player)
-                .environment(\.bitChordSettings, app.settings)
-                .environment(\.bitChordLikeState, app.likeState)
-                .environment(\.bitChordSearchHistory, app.searchHistory)
+                .environment(\.auvioAppModel, app).environment(\.auvioOptionalAppModel, app)
+                .environment(\.auvioAppRouter, app.router)
+                .environment(\.auvioPlayer, app.player)
+                .environment(\.auvioSettings, app.settings)
+                .environment(\.auvioLikeState, app.likeState)
+                .environment(\.auvioSearchHistory, app.searchHistory)
                 .environment(\.colorScheme, colorScheme)
         )
         let controller = UIHostingController(rootView: root)
@@ -245,23 +245,23 @@ final class RequiredEnvironmentTests: XCTestCase {
     func testInstallingDependenciesIntoAnEmptyEnvironment() {
         var values = EnvironmentValues()
         let app = makeBrowseTestApp()
-        XCTAssertNil(values.bitChordAppModel)
-        values[keyPath: \.bitChordAppModel] = app
-        XCTAssertTrue(values.bitChordAppModel === app)
-        XCTAssertNil(values.bitChordAppRouter)
-        values[keyPath: \.bitChordAppRouter] = app.router
-        XCTAssertTrue(values.bitChordAppRouter === app.router)
-        XCTAssertNil(values.bitChordPlayer)
-        values[keyPath: \.bitChordPlayer] = app.player
-        XCTAssertTrue(values.bitChordPlayer === app.player)
-        XCTAssertNil(values.bitChordSettings)
-        values[keyPath: \.bitChordSettings] = app.settings
-        XCTAssertTrue(values.bitChordSettings === app.settings)
-        XCTAssertNil(values.bitChordLikeState)
-        values[keyPath: \.bitChordLikeState] = app.likeState
-        XCTAssertTrue(values.bitChordLikeState === app.likeState)
-        XCTAssertNil(values.bitChordSearchHistory)
-        values[keyPath: \.bitChordSearchHistory] = app.searchHistory
-        XCTAssertTrue(values.bitChordSearchHistory === app.searchHistory)
+        XCTAssertNil(values.auvioAppModel)
+        values[keyPath: \.auvioAppModel] = app
+        XCTAssertTrue(values.auvioAppModel === app)
+        XCTAssertNil(values.auvioAppRouter)
+        values[keyPath: \.auvioAppRouter] = app.router
+        XCTAssertTrue(values.auvioAppRouter === app.router)
+        XCTAssertNil(values.auvioPlayer)
+        values[keyPath: \.auvioPlayer] = app.player
+        XCTAssertTrue(values.auvioPlayer === app.player)
+        XCTAssertNil(values.auvioSettings)
+        values[keyPath: \.auvioSettings] = app.settings
+        XCTAssertTrue(values.auvioSettings === app.settings)
+        XCTAssertNil(values.auvioLikeState)
+        values[keyPath: \.auvioLikeState] = app.likeState
+        XCTAssertTrue(values.auvioLikeState === app.likeState)
+        XCTAssertNil(values.auvioSearchHistory)
+        values[keyPath: \.auvioSearchHistory] = app.searchHistory
+        XCTAssertTrue(values.auvioSearchHistory === app.searchHistory)
     }
 }

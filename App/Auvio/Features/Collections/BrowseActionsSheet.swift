@@ -15,9 +15,9 @@ import Perception
 struct BrowseActionsSheet: View {
     let item: BrowseItem
 
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var renaming = false
     @State private var confirmingDelete = false
@@ -63,7 +63,7 @@ struct BrowseActionsSheet: View {
                         .padding(.top, 12)
                         .padding(.bottom, 24)
                 }
-                .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
+                .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)
             }
         }
         .presentationDragIndicator(.visible)

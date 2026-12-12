@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// Ports MainActivity.kt's entry point and BitChordApplication.kt's process start.
+// Ports MainActivity.kt's entry point and AuvioApplication.kt's process start.
 
 @main
 struct AuvioApp: App {

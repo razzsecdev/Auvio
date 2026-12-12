@@ -16,10 +16,10 @@ struct LandscapePlayer: View {
     let model: NowPlayingModel
     let size: CGSize
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
-    @RequiredEnvironment(\.bitChordAppModel) private var app
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppModel) private var app
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @Environment(\.layoutDirection) private var layoutDirection
     /// True while the player's drag is alive. SwiftUI resets it even when the system cancels the
     /// drag and `onEnded` never runs.
@@ -114,10 +114,10 @@ struct LandscapePlayer: View {
                     }
                 }
         )
-        .bitChordOnChange(of: dragging) { _, now in
+        .auvioOnChange(of: dragging) { _, now in
             if !now { router.nowPlaying.abandonHold(settlingOpen: true) }
         }
-        .bitChordOnChange(of: swiping) { _, now in
+        .auvioOnChange(of: swiping) { _, now in
             if !now { withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { model.swipeTranslation = 0 } }
         }
 

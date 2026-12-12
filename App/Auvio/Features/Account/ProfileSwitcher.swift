@@ -11,8 +11,8 @@ import Perception
 /// email with its Personal and Brand profiles (a tick on the active one), then Add account, Manage
 /// accounts (which turns every profile row into a red "Sign out" for its account) and Settings.
 struct ProfileSwitcher: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioAppRouter) private var router
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -38,7 +38,7 @@ struct ProfileSwitcher: View {
             },
             onOpenSettings: { Self.openSettings(router) }
         )
-        .bitChordPresentationBackground(model.settings.reduceDynamicBlur ? AnyShapeStyle(Color(.systemBackground))
+        .auvioPresentationBackground(model.settings.reduceDynamicBlur ? AnyShapeStyle(Color(.systemBackground))
                                                                   : AnyShapeStyle(.thinMaterial))
         .presentationDragIndicator(.visible)
 
@@ -100,7 +100,7 @@ struct AccountProfileSelector: View {
             }
             .padding(.bottom, 12)
         }
-        .scrollBounceBehavior(BitChordScrollBounceBehavior.basedOnSize)
+        .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)
 
         }
     }

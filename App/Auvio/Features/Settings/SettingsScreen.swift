@@ -18,10 +18,10 @@ import Perception
 /// Grouped settings with search. Opened from the account avatar (signed out) or the account
 /// selector's "Open settings" (`AppRoute.settings`).
 struct SettingsScreen: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var app
-    @RequiredEnvironment(\.bitChordSettings) private var settings
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioAppModel) private var app
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @RequiredEnvironment(\.auvioAppRouter) private var router
+    @RequiredEnvironment(\.auvioPlayer) private var player
 
     @AppStorage("appearance.liquidGlass") private var liquidGlass = true
     @State private var query = ""
@@ -87,7 +87,7 @@ struct SettingsScreen: View {
             .settingsGroupList()
             // What is left after a keystroke is a different list, and the offset the last one was
             // scrolled to means nothing in it.
-            .bitChordOnChange(of: query) { _, _ in
+            .auvioOnChange(of: query) { _, _ in
                 if let first = groups.first { proxy.scrollTo(first.id, anchor: .top) }
             }
         }
@@ -273,8 +273,8 @@ struct SettingsScreen: View {
                         .accessibilityAddTraits(selected == mode ? .isSelected : [])
                     }
                 }
-                .modifier(BitChordGlass(shape: Capsule()))
-                .bitChordSensoryFeedback(.selection, trigger: settings.themeMode)
+                .modifier(AuvioGlass(shape: Capsule()))
+                .auvioSensoryFeedback(.selection, trigger: settings.themeMode)
             }
             .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 14, trailing: 16))
         case .reduceAnimation:

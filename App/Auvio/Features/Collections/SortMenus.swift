@@ -45,7 +45,7 @@ extension LibrarySort {
 struct SongSortButton: View {
     let browseId: String
 
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @State private var open = false
 
     var body: some View {
@@ -66,7 +66,7 @@ struct SongSortButton: View {
             } onFlipDate: {
                 settings.setDetailSongSort(settings.detailSongSort(for: browseId).flippedDateDirection, for: browseId)
             }
-            .bitChordPresentationCompactAdaptation(BitChordPresentationAdaptation.popover)
+            .auvioPresentationCompactAdaptation(AuvioPresentationAdaptation.popover)
         }
 
         }
@@ -134,7 +134,7 @@ struct SongSortPanel: View {
 /// The Library grid's sort (MainActivity's DropdownMenu over `LibrarySort`): a native menu with a
 /// tick on the current order.
 struct LibrarySortButton: View {
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
 
     var body: some View {
         WithPerceptionTracking {

@@ -20,10 +20,10 @@ import Perception
 ///
 /// Swipe the artwork sideways to skip, down to close, up to open the queue.
 struct NowPlayingScreen: View {
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
-    @RequiredEnvironment(\.bitChordAppModel) private var app
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppModel) private var app
+    @RequiredEnvironment(\.auvioSettings) private var settings
 
     /// Handed the app's lyrics up front, so the first frame already shows what is loaded rather
     /// than a stand-in's loading state.
@@ -42,7 +42,7 @@ struct NowPlayingScreen: View {
                 if let song = player.currentSong {
                     if NowPlayingLayout.isLandscape(proxy.size) {
                         LandscapePlayer(song: song, model: model, size: proxy.size)
-                            .bitChordSafeAreaPadding(proxy.safeAreaInsets)
+                            .auvioSafeAreaPadding(proxy.safeAreaInsets)
                     } else {
                         PortraitPlayer(song: song, model: model, size: proxy.size, insets: proxy.safeAreaInsets)
                     }
@@ -68,9 +68,9 @@ struct NowPlayingScreen: View {
         .sheet(item: $model.sheet) { sheet in
             sheetContent(sheet)
         }
-        .environment(\.bitChordLyricsSession, model.lyrics)
-        .environment(\.bitChordLyricsShare, lyricsShare)
-        .bitChordOnChange(of: router.sheet) { _, sheet in
+        .environment(\.auvioLyricsSession, model.lyrics)
+        .environment(\.auvioLyricsShare, lyricsShare)
+        .auvioOnChange(of: router.sheet) { _, sheet in
             // A sheet the app asks for while the player is up (the song menu's "Add to playlist",
             // "Lyrics offset") would be presented under the player and never seen: it replaces the
             // player's own sheet instead, as it replaces the song menu everywhere else.
@@ -78,7 +78,7 @@ struct NowPlayingScreen: View {
             router.sheet = nil
             model.sheet = .app(sheet)
         }
-        .bitChordOnChange(of: lyricsShare.request?.id) {
+        .auvioOnChange(of: lyricsShare.request?.id) {
             // Share hands the passage over the moment it is confirmed: the sheet is drawn over the
             // panel, so backing out of it leaves the lyrics underneath exactly where they were.
             if lyricsShare.request != nil { model.sheet = .lyricsShare }
@@ -89,7 +89,7 @@ struct NowPlayingScreen: View {
         }
         // The lyrics were looked up when the track started (``CurrentTrackLyrics``, the app's);
         // the player only reads them, so reopening it finds them loaded.
-        .bitChordOnChange(of: ObjectIdentifier(app.currentLyrics), initial: true) {
+        .auvioOnChange(of: ObjectIdentifier(app.currentLyrics), initial: true) {
             model.attachLyrics(app.currentLyrics)
         }
         .task(id: PlayerArtworkLoader.url(for: player.currentSong)) {
@@ -128,15 +128,15 @@ struct NowPlayingScreen: View {
                 try? await Task.sleep(for: .seconds(2))
             }
         }
-        .bitChordOnChange(of: player.currentSong?.id) {
+        .auvioOnChange(of: player.currentSong?.id) {
             model.trackDidChange()
         }
         // Initial too: opened mid-track, the stream already playing is what an upgrade is judged
         // against.
-        .bitChordOnChange(of: player.currentStream, initial: true) { _, stream in
+        .auvioOnChange(of: player.currentStream, initial: true) { _, stream in
             model.streamDidChange(stream, entry: player.currentSong?.queueEntryId)
         }
-        .bitChordOnChange(of: model.panes.lyricsOpen, initial: true) { _, open in
+        .auvioOnChange(of: model.panes.lyricsOpen, initial: true) { _, open in
             // Lyrics are read continuously: hold off the screen timeout while they're up.
             UIApplication.shared.isIdleTimerDisabled = open
             // A pick belongs to the panel and its bar: leaving the lyrics takes both away, and the
@@ -189,12 +189,12 @@ struct NowPlayingScreen: View {
                 isPlaying: player.isPlaying
             )
             .presentationDetents([.medium, .large])
-            .bitChordPresentationBackground(.ultraThinMaterial)
+            .auvioPresentationBackground(.ultraThinMaterial)
             .preferredColorScheme(.dark)
         case .pipeline:
             AudioPipelineSheet(pipeline: AudioPipelineSheet.build(player: player, settings: settings), isPlaying: player.isPlaying)
                 .presentationDetents([.large])
-                .bitChordPresentationBackground(.ultraThinMaterial)
+                .auvioPresentationBackground(.ultraThinMaterial)
                 .preferredColorScheme(.dark)
         case .songActions:
             if let song = player.currentSong {
@@ -205,7 +205,7 @@ struct NowPlayingScreen: View {
             }
         case .lyricsProvider:
             LyricsProviderSheet()
-                .environment(\.bitChordLyricsSession, model.lyrics)
+                .environment(\.auvioLyricsSession, model.lyrics)
                 .presentationDetents([.medium, .large])
         case .lyricsShare:
             if let request = lyricsShare.request {
@@ -243,11 +243,11 @@ private struct PortraitPlayer: View {
     let size: CGSize
     let insets: EdgeInsets
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
-    @RequiredEnvironment(\.bitChordAppRouter) private var router
-    @RequiredEnvironment(\.bitChordAppModel) private var app
-    @RequiredEnvironment(\.bitChordSettings) private var settings
-    @Environment(\.bitChordLyricsShare) private var lyricsShare: LyricsShareController?
+    @RequiredEnvironment(\.auvioPlayer) private var player
+    @RequiredEnvironment(\.auvioAppRouter) private var router
+    @RequiredEnvironment(\.auvioAppModel) private var app
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @Environment(\.auvioLyricsShare) private var lyricsShare: LyricsShareController?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var layoutDirection
     @Namespace private var namespace
@@ -362,11 +362,11 @@ private struct PortraitPlayer: View {
         .overlayPreferenceValue(ArtworkSlotKey.self) { slots in
             artworkOverlay(slots, main: main, hero: hero)
         }
-        .bitChordOnChange(of: heroMode, initial: true) { _, now in
+        .auvioOnChange(of: heroMode, initial: true) { _, now in
             router.nowPlaying.reportBanner(now)
         }
         // A trip starting locks in the layout on screen at that moment.
-        .bitChordOnChange(of: router.nowPlaying.isMoving) { _, moving in
+        .auvioOnChange(of: router.nowPlaying.isMoving) { _, moving in
             if moving { router.nowPlaying.reportBanner(heroMode) }
         }
         .task(id: deckShown) {
@@ -384,19 +384,19 @@ private struct PortraitPlayer: View {
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
             if UIAccessibility.isVoiceOverRunning { model.setLyricsControls(open: true) }
         }
-        .bitChordOnChange(of: artworkDragging) { _, now in
+        .auvioOnChange(of: artworkDragging) { _, now in
             if !now { cancelArtworkDrag() }
         }
-        .bitChordOnChange(of: dismissDragging) { _, now in
+        .auvioOnChange(of: dismissDragging) { _, now in
             if !now { router.nowPlaying.abandonHold(settlingOpen: true) }
         }
         // The banner settles — and stays settled — once the cover has loaded or the clip has
         // painted a frame (NowPlayingScreen.kt's `LaunchedEffect(art.loaded, canvasRendered)`).
         // Fed from both so a clip that drops out does not fold the banner back into the sleeve.
-        .bitChordOnChange(of: model.artwork.loaded, initial: true) { _, loaded in
+        .auvioOnChange(of: model.artwork.loaded, initial: true) { _, loaded in
             model.hero.settle(artworkLoaded: loaded, canvasRendered: model.canvas.rendered)
         }
-        .bitChordOnChange(of: model.canvas.rendered, initial: true) { _, rendered in
+        .auvioOnChange(of: model.canvas.rendered, initial: true) { _, rendered in
             model.hero.settle(artworkLoaded: model.artwork.loaded, canvasRendered: rendered)
         }
 

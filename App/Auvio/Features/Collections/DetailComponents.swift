@@ -42,7 +42,7 @@ func detailBottomInset(bottomInset: CGFloat, isPlaying: Bool) -> CGFloat {
 /// their last card or row scrolls clear of the mini player and the tab bar too. Reads the scroll
 /// view's reported bottom inset and adds the rest of Android's as a content margin.
 struct CollectionsListBottomInset: ViewModifier {
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioPlayer) private var player
     @State private var reported: CGFloat = 0
 
     func body(content: Content) -> some View {
@@ -51,7 +51,7 @@ struct CollectionsListBottomInset: ViewModifier {
         content
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { reported = $0 }
             .contentMargins(.bottom, detailBottomInset(bottomInset: reported, isPlaying: player.currentSong != nil),
-                            for: BitChordContentMarginPlacement.scrollContent)
+                            for: AuvioContentMarginPlacement.scrollContent)
 
         }
     }
@@ -357,7 +357,7 @@ struct CollectionsSongRow: View {
     let onTap: () -> Void
     let onMore: () -> Void
 
-    @RequiredEnvironment(\.bitChordPlayer) private var player
+    @RequiredEnvironment(\.auvioPlayer) private var player
 
     var body: some View {
         WithPerceptionTracking {
@@ -445,7 +445,7 @@ struct CollectionsSongRow: View {
         Image(systemName: isPlaying ? "waveform" : AppSymbol.play)
             .font(.system(size: size, weight: .semibold))
             .foregroundStyle(activeTint)
-            .bitChordSymbolEffect(.variableColorIterative, isActive: isPlaying)
+            .auvioSymbolEffect(.variableColorIterative, isActive: isPlaying)
             .accessibilityLabel(L10n.nowPlaying)
     }
 }

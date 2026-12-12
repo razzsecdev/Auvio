@@ -16,8 +16,8 @@ import Perception
 /// menu; pull to refresh fetches the feed again. The History button, the download manager and the
 /// account photo are the shared top bar's (Features/Account).
 struct LibraryScreen: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var model
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioAppModel) private var model
+    @RequiredEnvironment(\.auvioSettings) private var settings
 
     private var store: CollectionsStore { CollectionsStore.shared(for: model) }
 
@@ -193,7 +193,7 @@ struct LibraryGridShelf<Leading: View>: View {
                 }
                 .padding(.horizontal, CollectionsMetrics.gutter)
             }
-            .bitChordScrollClipDisabled()
+            .auvioScrollClipDisabled()
         }
         .padding(.bottom, 26)
         // A container, so the heading's Show all and the cards keep their own identifiers.

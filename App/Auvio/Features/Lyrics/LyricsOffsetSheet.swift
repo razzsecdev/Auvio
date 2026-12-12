@@ -35,7 +35,7 @@ struct LyricsOffsetControl {
 /// is that control on iOS, so the handle is the sheet's drag indicator. Like every player drawer
 /// it is dark whatever the app theme — it rises over the player.
 struct LyricsOffsetSheet: View {
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
 
     /// 19 sp on Android, so it grows with the reader's text size like the rest of the drawer.
     @ScaledMetric(relativeTo: .title3) private var titleSize: CGFloat = 19
@@ -63,8 +63,8 @@ struct LyricsOffsetSheet: View {
                 Text(control.readout)
                     .font(.system(.title, design: .default, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
-                    .bitChordNumericTextTransition(value: Double(control.offsetMs))
-                    .animation(BitChordAnimations.snappy(duration: 0.35), value: control.offsetMs)
+                    .auvioNumericTextTransition(value: Double(control.offsetMs))
+                    .animation(AuvioAnimations.snappy(duration: 0.35), value: control.offsetMs)
                     .accessibilityIdentifier("lyricsOffset.readout")
                 HStack(spacing: 8) {
                     OffsetStepButton(label: "−", accessibility: L10n.decreaseLyricsOffset, enabled: control.canDecrease) {
@@ -111,7 +111,7 @@ struct LyricsOffsetSheet: View {
         .frame(maxWidth: 640)
         .environment(\.colorScheme, .dark)
         .presentationDragIndicator(.visible)
-        .bitChordPresentationBackground { PlayerDrawerBackground() }
+        .auvioPresentationBackground { PlayerDrawerBackground() }
         // A container: without this the identifier lands on every child and hides theirs.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lyrics.offsetSheet")
@@ -147,7 +147,7 @@ private struct OffsetStepButton: View {
 /// The dark frosted ground every player drawer stands on (Android: HazeMaterials.regular over
 /// #141414, then #121212 at 90 %; solid #121212 with Reduce dynamic blur).
 struct PlayerDrawerBackground: View {
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
 
     var body: some View {
         WithPerceptionTracking {

@@ -6,7 +6,7 @@ import Perception
 // SearchField, QueueActionNotice, ArtworkBackdrop}.kt. Android faked Apple's materials with a
 // haze library; SwiftUI's materials are the real thing.
 
-struct BitChordGlass<S: InsettableShape>: ViewModifier {
+struct AuvioGlass<S: InsettableShape>: ViewModifier {
     let shape: S
     var reduceBlur = false
     @AppStorage("appearance.liquidGlass") private var liquidGlass = true
@@ -127,7 +127,7 @@ struct SearchField: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .modifier(BitChordGlass(shape: RoundedRectangle(cornerRadius: 12, style: .continuous)))
+        .modifier(AuvioGlass(shape: RoundedRectangle(cornerRadius: 12, style: .continuous)))
 
         }
     }
@@ -151,7 +151,7 @@ struct QueueNoticeView: View {
         .font(AppTheme.Typeface.bodySmall.weight(.semibold))
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .modifier(BitChordGlass(shape: Capsule()))
+        .modifier(AuvioGlass(shape: Capsule()))
         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
         .accessibilityIdentifier("queueNotice")
 

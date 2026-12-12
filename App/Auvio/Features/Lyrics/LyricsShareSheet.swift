@@ -93,7 +93,7 @@ final class LyricsShareModel {
 }
 
 struct LyricsShareSheet: View {
-    @Environment(\.bitChordOptionalPlayer) private var player
+    @Environment(\.auvioOptionalPlayer) private var player
     @State private var video = false
     @State private var movie: URL?
     @State private var previewPlayer: AVPlayer?
@@ -150,7 +150,7 @@ struct LyricsShareSheet: View {
 
             }
             .padding(8)
-            .modifier(BitChordGlass(shape: RoundedRectangle(cornerRadius: 18, style: .continuous)))
+            .modifier(AuvioGlass(shape: RoundedRectangle(cornerRadius: 18, style: .continuous)))
             .padding(.top, 12)
 
             preview
@@ -176,7 +176,7 @@ struct LyricsShareSheet: View {
             .disabled(!model.canToggleStory)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .modifier(BitChordGlass(shape: RoundedRectangle(cornerRadius: 16, style: .continuous)))
+            .modifier(AuvioGlass(shape: RoundedRectangle(cornerRadius: 16, style: .continuous)))
             .padding(.top, 12)
 
             if model.failed {

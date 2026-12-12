@@ -125,7 +125,7 @@ private struct NowPlayingGlyph: View {
 
         Image(systemName: isPlaying ? "waveform" : "play.fill")
             .font(.system(size: size * 0.8, weight: .semibold))
-            .bitChordSymbolEffect(.variableColorIterative, isActive: isPlaying)
+            .auvioSymbolEffect(.variableColorIterative, isActive: isPlaying)
             .foregroundStyle(Color.accentColor)
             .accessibilityLabel(L10n.nowPlaying)
 
@@ -169,7 +169,7 @@ struct LocalSongRow: View {
     let onMore: () -> Void
     let onSwipe: () -> Void
 
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
 
     var body: some View {
         WithPerceptionTracking {

@@ -12,7 +12,7 @@ import Perception
 /// scope that lets a third party set a user's presence, so the account's own token is the only
 /// credential that can; it goes to the Keychain and is only ever sent to Discord.
 struct DiscordLoginScreen: View {
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var controller: DiscordLoginWebController
     private let startsLoading: Bool

@@ -1852,13 +1852,13 @@ enum L10n {
     static var upNext: String { tr("up_next") }
     /// Update available: v%1$s
     static func updateAvailable(_ a1: String) -> String { String(format: tr("update_available"), locale: LanguageBundle.locale, a1) }
-    /// bitchord %1$s is available to download.
+    /// Auvio %1$s is available to download.
     static func updateAvailableBody(_ a1: String) -> String { String(format: tr("update_available_body"), locale: LanguageBundle.locale, a1) }
-    /// Downloading bitchord %1$s…
+    /// Downloading Auvio %1$s…
     static func updateDownloadingBody(_ a1: String) -> String { String(format: tr("update_downloading_body"), locale: LanguageBundle.locale, a1) }
-    /// Couldn’t download bitchord %1$s.
+    /// Couldn’t download Auvio %1$s.
     static func updateFailedBody(_ a1: String) -> String { String(format: tr("update_failed_body"), locale: LanguageBundle.locale, a1) }
-    /// bitchord %1$s is ready to install.
+    /// Auvio %1$s is ready to install.
     static func updateReadyBody(_ a1: String) -> String { String(format: tr("update_ready_body"), locale: LanguageBundle.locale, a1) }
     /// Track length tolerance
     static var upgradeLengthSlack: String { tr("upgrade_length_slack") }

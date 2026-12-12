@@ -8,7 +8,7 @@ import Perception
 /// over a two-column grid of coloured tiles, a tilted cover tucked into each tile's corner. Tapping
 /// a tile opens its playlists (``MoodGenreScreen``). Pull to refresh.
 struct ExploreScreen: View {
-    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.auvioAppModel) private var model
     @State private var explore = ExploreModel()
 
     var body: some View {
@@ -36,7 +36,7 @@ struct ExploreScreen: View {
         }
         .refreshable { await explore.refresh(model.repository) }
         #if DEBUG
-        .bitChordOnChange(of: explore.state.value?.first?.items.first) { _, first in
+        .auvioOnChange(of: explore.state.value?.first?.items.first) { _, first in
             if let first, BrowseDebugLaunch.take("moodGenre") != nil { model.router.open(.moodGenre(first)) }
         }
         #endif

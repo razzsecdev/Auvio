@@ -63,7 +63,7 @@ struct HomeShelfRow: View {
                 }
                 .padding(.horizontal, BrowseMetrics.gutter)
             }
-            .bitChordScrollClipDisabled()
+            .auvioScrollClipDisabled()
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
 
@@ -149,7 +149,7 @@ private struct HeroCardsRow: View {
             }
             .padding(.horizontal, BrowseMetrics.gutter)
         }
-        .bitChordScrollClipDisabled()
+        .auvioScrollClipDisabled()
 
         }
     }
@@ -210,7 +210,7 @@ struct RecentShelf: View {
     let onOpen: (ShelfItem) -> Void
     var onMenu: ((ShelfItem) -> Void)?
 
-    @RequiredEnvironment(\.bitChordSettings) private var settings
+    @RequiredEnvironment(\.auvioSettings) private var settings
     private static let tracksPerColumn = 4
 
     var body: some View {
@@ -235,7 +235,7 @@ struct RecentShelf: View {
                     .padding(.horizontal, BrowseMetrics.gutter)
                 }
                 // A free-scrolling row, as HomeScreen.kt's plain LazyRow (no snapping).
-                .bitChordScrollClipDisabled()
+                .auvioScrollClipDisabled()
             } else {
                 HeroCardsRow(items: shelf.items, width: width, onOpen: onOpen, onMenu: onMenu)
             }

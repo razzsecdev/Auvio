@@ -25,7 +25,7 @@ struct NowPlayingSquareWidget: Widget {
         .description(SharedStrings.widgetSquareDescription)
         .supportedFamilies([.systemSmall])
         // The band runs edge to edge over the cover, as on Android; the views pad themselves.
-        .bitChordContentMarginsDisabled()
+        .auvioContentMarginsDisabled()
     }
 }
 
@@ -40,7 +40,7 @@ struct NowPlayingWideWidget: Widget {
         .configurationDisplayName(SharedStrings.widgetWideLabel)
         .description(SharedStrings.widgetWideDescription)
         .supportedFamilies([.systemMedium])
-        .bitChordContentMarginsDisabled()
+        .auvioContentMarginsDisabled()
     }
 }
 
@@ -55,6 +55,6 @@ struct NowPlayingPillWidget: Widget {
         .configurationDisplayName(SharedStrings.widgetPillLabel)
         .description(SharedStrings.widgetPillDescription)
         .supportedFamilies([.systemMedium])
-        .bitChordContentMarginsDisabled()
+        .auvioContentMarginsDisabled()
     }
 }

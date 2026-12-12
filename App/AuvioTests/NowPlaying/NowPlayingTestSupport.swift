@@ -32,11 +32,11 @@ extension View {
     @MainActor
     func nowPlayingEnvironment(app: AppModel, harness: PlayerHarness) -> some View {
         environment(app)
-            .environment(\.bitChordPlayer, harness.player)
-            .environment(\.bitChordAppRouter, app.router)
-            .environment(\.bitChordSettings, harness.settings)
-            .environment(\.bitChordLikeState, app.likeState)
-            .environment(\.bitChordSearchHistory, app.searchHistory)
+            .environment(\.auvioPlayer, harness.player)
+            .environment(\.auvioAppRouter, app.router)
+            .environment(\.auvioSettings, harness.settings)
+            .environment(\.auvioLikeState, app.likeState)
+            .environment(\.auvioSearchHistory, app.searchHistory)
     }
 }
 

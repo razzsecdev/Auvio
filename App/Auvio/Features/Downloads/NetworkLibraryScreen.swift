@@ -12,7 +12,7 @@ import Perception
 struct NetworkLibraryScreen: View {
     let kind: NetworkLibraryKind
 
-    @RequiredEnvironment(\.bitChordAppModel) private var model
+    @RequiredEnvironment(\.auvioAppModel) private var model
     @State private var listing: LoadState<[Song]> = .loading
 
     var body: some View {
