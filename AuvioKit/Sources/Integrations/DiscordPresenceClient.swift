@@ -82,7 +82,7 @@ public final class DiscordPresenceClient: Sendable {
     private let socket: DiscordGatewaySocket
     let session: URLSession
     private let artworkCache = DiscordArtworkCache()
-    private let logger = Logger(subsystem: "com.music.bitchord", category: "Integrations")
+    private let logger = Logger(subsystem: "com.music.auvio", category: "Integrations")
 
     public init(
         token: String,

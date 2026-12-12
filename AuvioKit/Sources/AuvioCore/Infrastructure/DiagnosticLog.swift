@@ -41,7 +41,7 @@ public final class DiagnosticLog: @unchecked Sendable {
         [fileURL, rotatedFileURL].filter { FileManager.default.fileExists(atPath: $0.path) }
     }
 
-    private let queue = DispatchQueue(label: "com.music.bitchord.diagnostic-log", qos: .utility)
+    private let queue = DispatchQueue(label: "com.music.auvio.diagnostic-log", qos: .utility)
     private let now: @Sendable () -> Date
     private let timeZone: TimeZone
     private let lock = NSLock()
@@ -191,6 +191,6 @@ public final class DiagnosticLog: @unchecked Sendable {
 
     /// The line that opens the log: which build, on which device, in which time zone.
     public static func launchHeader() -> String {
-        "log started: BitChord \(TrackLog.buildDescription()) · \(TrackLog.deviceDescription()) · tz \(TimeZone.current.identifier)"
+        "log started: Auvio \(TrackLog.buildDescription()) · \(TrackLog.deviceDescription()) · tz \(TimeZone.current.identifier)"
     }
 }

@@ -217,7 +217,7 @@ final class FlacTaggerTests: XCTestCase {
         // Little-endian lengths, and no framing bit after the last field.
         let comment = blocks[2].1
         let vendorLength = le32(comment, 0)
-        XCTAssertEqual(String(decoding: comment[4..<(4 + vendorLength)], as: UTF8.self), "BitChord")
+        XCTAssertEqual(String(decoding: comment[4..<(4 + vendorLength)], as: UTF8.self), "Auvio")
         var at = 4 + vendorLength
         let count = le32(comment, at)
         at += 4

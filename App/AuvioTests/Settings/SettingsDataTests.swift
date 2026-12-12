@@ -54,7 +54,7 @@ final class SettingsBackupTests: XCTestCase {
         guard case .failure = result else { return XCTFail("a non-backup must be refused") }
         XCTAssertEqual(settings.crossfadeSeconds, 4)
         XCTAssertEqual(stats.exportAll().map(\.month), ["2026-07"])
-        XCTAssertEqual(SettingsBackup.importStatus(result.map { $0 }), L10n.importFailed("That doesn't look like a BitChord backup"))
+        XCTAssertEqual(SettingsBackup.importStatus(result.map { $0 }), L10n.importFailed("That doesn't look like an Auvio backup"))
     }
 
     func testTheRowsSayHowManyMonthsWent() {

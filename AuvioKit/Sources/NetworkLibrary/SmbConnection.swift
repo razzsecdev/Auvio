@@ -12,7 +12,7 @@ import os
 // credentials change, so a changed password can never keep reading on the
 // old one.
 
-private let smbLog = Logger(subsystem: "com.music.bitchord", category: "NetworkLibrary")
+private let smbLog = Logger(subsystem: "com.music.auvio", category: "NetworkLibrary")
 
 /// A connected AMSMB2 share as a ``SmbShareSession``.
 ///

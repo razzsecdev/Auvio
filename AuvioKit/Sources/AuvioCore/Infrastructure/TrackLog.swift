@@ -24,7 +24,7 @@ import os
 /// try await TrackLog.about(song.videoId) { try await resolver.resolveStream(for: song, request: r) }
 /// ```
 ///
-/// Lines are mirrored to `os.Logger` (subsystem `com.music.bitchord`, the given category) in debug
+/// Lines are mirrored to `os.Logger` (subsystem `com.music.auvio`, the given category) in debug
 /// builds, and every line of ``shared`` goes to the log file in every build (``DiagnosticLog``).
 public final class TrackLog: @unchecked Sendable {
     public enum Level: Character, Sendable {
@@ -185,7 +185,7 @@ public final class TrackLog: @unchecked Sendable {
         let window = since.filter { $0.track == nil || $0.track == song.videoId }
         let elsewhere = since.count - window.count
 
-        var out = "BitChord log — \(song.title) — \(song.artist)\n"
+        var out = "Auvio log — \(song.title) — \(song.artist)\n"
         out += "id=\(song.videoId) duration=\(song.durationText ?? "?") album=\(song.albumName ?? "?")\n"
         for line in context { out += line + "\n" }
         let windowStart = from.map(Self.clock) ?? "everything held"

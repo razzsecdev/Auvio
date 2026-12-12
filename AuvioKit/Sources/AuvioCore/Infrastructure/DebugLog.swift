@@ -3,9 +3,9 @@ import os
 
 // Ports data/DebugLog.kt onto os.Logger.
 
-/// The app's logging conventions: subsystem `com.music.bitchord`, category = module name.
+/// The app's logging conventions: subsystem `com.music.auvio`, category = module name.
 public enum AuvioLogging {
-    public static let subsystem = "com.music.bitchord"
+    public static let subsystem = "com.music.auvio"
 
     /// A logger for `category` (use your module name: "Lyrics", "Downloads", …).
     public static func logger(_ category: String) -> Logger {

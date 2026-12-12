@@ -43,7 +43,7 @@ import UniformTypeIdentifiers
 /// Remote URLs work too: `AVAssetReader` refuses non-local assets, so a remote asset is fetched to
 /// a temporary file first (see ``AutomixRemoteAudioFetcher``) and deleted after decoding.
 public enum AutomixAudioDecoder {
-    private static let logger = Logger(subsystem: "com.music.bitchord", category: "Automix")
+    private static let logger = Logger(subsystem: "com.music.auvio", category: "Automix")
 
     /// Where decode loops run. `copyNextSampleBuffer` decodes synchronously, so it belongs on a
     /// thread of its own rather than blocking Swift's cooperative pool for seconds at a time.

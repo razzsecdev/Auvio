@@ -92,7 +92,7 @@ final class SourceFormatDetectionTests: XCTestCase {
         """
         let text = reason(SourceFormats.detect(body, url: "https://host/registry.json"))
         XCTAssertTrue(text.contains("extensions"), text)
-        XCTAssertTrue(text.contains("not a format BitChord reads"), text)
+        XCTAssertTrue(text.contains("not a format Auvio reads"), text)
     }
 
     func testAnObjectWithNothingInItListsWhatItDidHold() {

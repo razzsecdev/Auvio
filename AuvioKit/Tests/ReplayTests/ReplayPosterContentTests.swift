@@ -65,7 +65,7 @@ final class ReplayPosterContentTests: XCTestCase {
         XCTAssertEqual(poster.artists.map(\.title), ["Top Artist"])
         XCTAssertEqual(poster.albums.map(\.title), ["Big Album"])
         XCTAssertEqual(poster.genres.map(\.title), ["Shoegaze", "Pop"])
-        XCTAssertEqual(poster.footer, "Counted on this device with BitChord")
+        XCTAssertEqual(poster.footer, "Counted on this device with Auvio")
     }
 
     func testCardBodiesMatchScreenCards() {

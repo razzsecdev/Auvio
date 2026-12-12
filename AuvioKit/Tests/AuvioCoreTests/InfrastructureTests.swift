@@ -262,7 +262,7 @@ final class TrackLogTests: XCTestCase {
         times.advance(1)
 
         let text = log.forTrack(song("A"), context: ["playing: aac · 128 kbps"])
-        XCTAssertTrue(text.contains("BitChord log — Title A — Artist"))
+        XCTAssertTrue(text.contains("Auvio log — Title A — Artist"))
         XCTAssertTrue(text.contains("playing: aac · 128 kbps"))
         XCTAssertTrue(text.contains("resolving A"))
         XCTAssertTrue(text.contains("general line"))

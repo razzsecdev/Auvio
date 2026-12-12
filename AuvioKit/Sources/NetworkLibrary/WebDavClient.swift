@@ -10,7 +10,7 @@ import os
 // parsed with Foundation's XMLParser so the parser stays pure and
 // unit-testable.
 
-private let webdavLog = Logger(subsystem: "com.music.bitchord", category: "NetworkLibrary")
+private let webdavLog = Logger(subsystem: "com.music.auvio", category: "NetworkLibrary")
 
 /// A minimal WebDAV client over an injected `URLSession` (so tests can stub
 /// it with `URLProtocolStub` from AuvioTestSupport).

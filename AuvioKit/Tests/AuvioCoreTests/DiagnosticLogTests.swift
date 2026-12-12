@@ -131,7 +131,7 @@ final class DiagnosticLogTests: XCTestCase {
 
     func testTheOpeningLineNamesTheBuildTheDeviceAndTheTimeZone() {
         let header = DiagnosticLog.launchHeader()
-        XCTAssertTrue(header.contains("BitChord"))
+        XCTAssertTrue(header.contains("Auvio"))
         XCTAssertTrue(header.contains(TimeZone.current.identifier))
         XCTAssertTrue(header.contains(ProcessInfo.processInfo.operatingSystemVersionString))
     }

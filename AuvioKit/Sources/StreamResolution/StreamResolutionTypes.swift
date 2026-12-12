@@ -2,8 +2,8 @@ import CryptoKit
 import Foundation
 import os
 
-/// One logger for the module, as the README asks: subsystem `com.music.bitchord`, category = module.
-let streamLog = Logger(subsystem: "com.music.bitchord", category: "StreamResolution")
+/// One logger for the module, as the README asks: subsystem `com.music.auvio`, category = module.
+let streamLog = Logger(subsystem: "com.music.auvio", category: "StreamResolution")
 
 // MARK: - Quality ceilings
 

@@ -1,8 +1,8 @@
 import Foundation
 import os
 
-/// Logging for the whole module: subsystem `com.music.bitchord`, category `Lyrics`.
-let lyricsLog = Logger(subsystem: "com.music.bitchord", category: "Lyrics")
+/// Logging for the whole module: subsystem `com.music.auvio`, category `Lyrics`.
+let lyricsLog = Logger(subsystem: "com.music.auvio", category: "Lyrics")
 
 // The Android code this module ports is Kotlin, and a good deal of its behaviour
 // rests on what Kotlin's string functions do rather than on what Swift's

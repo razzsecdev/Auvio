@@ -448,7 +448,7 @@ public func replayPosterContent(
     holder: String,
     memberSince: String?,
     minutesLabel: String = "Minutes listened",
-    footer: String = "Counted on this device with BitChord"
+    footer: String = "Counted on this device with Auvio"
 ) -> ReplayPosterContent {
     ReplayPosterContent(
         title: replayPosterTitle(periodLabel: summary.label),
