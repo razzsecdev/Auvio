@@ -48,31 +48,26 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             | xcbeautify --quiet --is-ci
 
-      - name: Package unsigned IPA
-        run: |
-          APP_PATH="$RUNNER_TEMP/BitChord.xcarchive/Products/Applications/BitChord.app"
-          test -d "$APP_PATH"
-          MINIMUM_IOS=$(plutil -extract MinimumOSVersion raw -o - "$APP_PATH/Info.plist")
-          test "$MINIMUM_IOS" = "16.0"
-          mkdir -p "$RUNNER_TEMP/ipa/Payload"
-          ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/BitChord.app"
-          STAGED="$RUNNER_TEMP/ipa/Payload/BitChord.app"
-          python3 scripts/ipa-icon-fallbacks.py "$STAGED"
-          # Preserve the project’s App Group in the binaries a sideloader will re-sign.
-          for name in BitChordWidget BitChordShare; do
-            codesign --force --sign - --entitlements "App/Config/$name.entitlements" "$STAGED/PlugIns/${name}Extension.appex"
-          done
-          codesign --force --sign - --entitlements App/Config/BitChord.entitlements "$STAGED"
-          for bundle in "$STAGED" "$STAGED"/PlugIns/*.appex; do
-            codesign -d --entitlements :- "$bundle" 2>/dev/null | python3 -c 'import sys, plistlib; print(plistlib.loads(sys.stdin.buffer.read())["com.apple.security.application-groups"][0])' | grep -Fx group.com.music.auvio
-          done
-          ditto -c -k --keepParent "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/Auvio-iOS16-unsigned.ipa"
-          unzip -Z1 "$RUNNER_TEMP/Auvio-iOS16-unsigned.ipa" | grep -Fx "Payload/BitChord.app/Info.plist"
+      - name: Install entitlement tool
+        run: command -v ldid || brew install ldid
 
-      - name: Upload IPA artifact
+      - name: Package and verify both IPAs
+        run: bash scripts/package-ipas.sh "$RUNNER_TEMP/BitChord.xcarchive/Products/Applications/BitChord.app" "$RUNNER_TEMP/ipas"
+
+      - name: Upload WithPlugins IPA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Auvio-iOS16-unsigned-ipa
-          path: ${{ runner.temp }}/Auvio-iOS16-unsigned.ipa
+          name: Auvio-iOS16-WithPlugins
+          path: |
+            ${{ runner.temp }}/ipas/Auvio-*.ipa
+            !${{ runner.temp }}/ipas/*-NoPlugins.ipa
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload NoPlugins IPA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Auvio-iOS16-NoPlugins
+          path: |
+            ${{ runner.temp }}/ipas/Auvio-*-NoPlugins.ipa
           if-no-files-found: error
           retention-days: 14

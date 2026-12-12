@@ -70,7 +70,12 @@ Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [B
 
 ## Install
 
-For an Auvio development build, open the [Unsigned IPA workflow](https://github.com/razzsecdev/Auvio/actions/workflows/ipa.yml), choose a successful run for `feature/ios16-glass`, and download **Auvio-iOS16-unsigned-ipa**. Extract the ZIP and install the IPA with a sideloading tool compatible with your device. Auvio uses `com.music.auvio` and installs separately from BitChord.
+Open a successful [Unsigned IPA workflow run](https://github.com/razzsecdev/Auvio/actions/workflows/ipa.yml) and download one artifact:
+
+- **Auvio-iOS16-WithPlugins** includes the widget and Share extension. Choose this if your signing setup supports a shared App Group.
+- **Auvio-iOS16-NoPlugins** contains only the main app and needs one App ID. Choose this for free-account sideloading when App Group registration fails.
+
+Extract the ZIP and install the IPA with your sideloading tool. Both variants use the bundle ID `com.music.auvio`.
 
 ## Building from source
 
@@ -123,8 +128,8 @@ scripts/kit-test.sh --filter LyricsTests # one module's tests
 scripts/kit-build-ios.sh                 # compile BitChordKit for the iOS Simulator
 scripts/app-build.sh                     # compile the app, extensions and test bundles
 scripts/sim-test.sh                      # run the BitChord test plan on the "iPhone 16" simulator
-scripts/make-ipa.sh                      # build an unsigned Release IPA in build/
-scripts/verify-ipa.sh build/<file>.ipa   # check an IPA's signature and app-group entitlements
+scripts/make-ipa.sh                      # build both Release IPAs in build/ (requires ldid)
+scripts/verify-ipa.sh build/<file>.ipa   # verify a standard or NoPlugins archive
 ```
 
 The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `BITCHORD_SIM_NAME` picks a different simulator for `sim-test.sh`, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:BitChordTests`.
