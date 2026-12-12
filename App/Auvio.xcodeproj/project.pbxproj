@@ -1,0 +1,900 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BC000000000000000000000E /* AuvioKit in Frameworks */ = {isa = PBXBuildFile; productRef = BC000000000000000000000C /* AuvioKit */; };
+		BC0000000000000000000060 /* Perception in Frameworks */ = {isa = PBXBuildFile; productRef = BC0000000000000000000063 /* Perception */; };
+		BC0000000000000000000061 /* Perception in Frameworks */ = {isa = PBXBuildFile; productRef = BC0000000000000000000064 /* Perception */; };
+		BC0000000000000000000065 /* IssueReporting in Frameworks */ = {isa = PBXBuildFile; productRef = BC0000000000000000000068 /* IssueReporting */; };
+		BC0000000000000000000066 /* IssueReporting in Frameworks */ = {isa = PBXBuildFile; productRef = BC0000000000000000000069 /* IssueReporting */; };
+		BC0000000000000000000010 /* AuvioWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000006 /* AuvioWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BC0000000000000000000041 /* AuvioShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000040 /* AuvioShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		BC000000000000000000001E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BC0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BC0000000000000000000013;
+			remoteInfo = AuvioWidgetExtension;
+		};
+		BC0000000000000000000020 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BC0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BC0000000000000000000011;
+			remoteInfo = Auvio;
+		};
+		BC0000000000000000000042 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BC0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BC0000000000000000000043;
+			remoteInfo = AuvioShareExtension;
+		};
+		BC0000000000000000000052 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BC0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BC0000000000000000000011;
+			remoteInfo = Auvio;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BC0000000000000000000017 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BC0000000000000000000010 /* AuvioWidgetExtension.appex in Embed Foundation Extensions */,
+				BC0000000000000000000041 /* AuvioShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		BC0000000000000000000004 /* Auvio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Auvio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000005 /* AuvioTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AuvioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000006 /* AuvioWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AuvioWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000030 /* Auvio-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Auvio-Info.plist"; sourceTree = "<group>"; };
+		BC0000000000000000000031 /* AuvioWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "AuvioWidget-Info.plist"; sourceTree = "<group>"; };
+		BC0000000000000000000032 /* Auvio.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Auvio.entitlements; sourceTree = "<group>"; };
+		BC0000000000000000000033 /* AuvioWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AuvioWidget.entitlements; sourceTree = "<group>"; };
+		BC0000000000000000000040 /* AuvioShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AuvioShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000048 /* AuvioShare-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "AuvioShare-Info.plist"; sourceTree = "<group>"; };
+		BC0000000000000000000049 /* AuvioShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AuvioShare.entitlements; sourceTree = "<group>"; };
+		BC0000000000000000000050 /* AuvioUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AuvioUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BC0000000000000000000007 /* Auvio */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Auvio;
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000008 /* AuvioTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AuvioTests;
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000009 /* AuvioWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AuvioWidget;
+			sourceTree = "<group>";
+		};
+		BC000000000000000000002E /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000044 /* AuvioShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AuvioShare;
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000054 /* AuvioUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AuvioUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BC0000000000000000000015 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BC000000000000000000000E /* AuvioKit in Frameworks */,
+				BC0000000000000000000060 /* Perception in Frameworks */,
+				BC0000000000000000000065 /* IssueReporting in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000019 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BC0000000000000000000061 /* Perception in Frameworks */,
+				BC0000000000000000000066 /* IssueReporting in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC000000000000000000001C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000045 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000055 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		BC0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				BC0000000000000000000007 /* Auvio */,
+				BC000000000000000000002E /* Shared */,
+				BC0000000000000000000009 /* AuvioWidget */,
+				BC0000000000000000000044 /* AuvioShare */,
+				BC0000000000000000000008 /* AuvioTests */,
+				BC0000000000000000000054 /* AuvioUITests */,
+				BC000000000000000000000A /* Config */,
+				BC0000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BC0000000000000000000004 /* Auvio.app */,
+				BC0000000000000000000005 /* AuvioTests.xctest */,
+				BC0000000000000000000006 /* AuvioWidgetExtension.appex */,
+				BC0000000000000000000040 /* AuvioShareExtension.appex */,
+				BC0000000000000000000050 /* AuvioUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BC000000000000000000000A /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				BC0000000000000000000030 /* Auvio-Info.plist */,
+				BC0000000000000000000032 /* Auvio.entitlements */,
+				BC0000000000000000000031 /* AuvioWidget-Info.plist */,
+				BC0000000000000000000033 /* AuvioWidget.entitlements */,
+				BC0000000000000000000048 /* AuvioShare-Info.plist */,
+				BC0000000000000000000049 /* AuvioShare.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BC0000000000000000000011 /* Auvio */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC0000000000000000000025 /* Build configuration list for PBXNativeTarget "Auvio" */;
+			buildPhases = (
+				BC0000000000000000000014 /* Sources */,
+				BC0000000000000000000015 /* Frameworks */,
+				BC0000000000000000000016 /* Resources */,
+				BC0000000000000000000017 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BC000000000000000000001F /* PBXTargetDependency */,
+				BC000000000000000000004A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BC0000000000000000000007 /* Auvio */,
+				BC000000000000000000002E /* Shared */,
+			);
+			name = Auvio;
+			packageProductDependencies = (
+				BC000000000000000000000C /* AuvioKit */,
+				BC0000000000000000000063 /* Perception */,
+				BC0000000000000000000068 /* IssueReporting */,
+			);
+			productName = Auvio;
+			productReference = BC0000000000000000000004 /* Auvio.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BC0000000000000000000012 /* AuvioTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC0000000000000000000028 /* Build configuration list for PBXNativeTarget "AuvioTests" */;
+			buildPhases = (
+				BC0000000000000000000018 /* Sources */,
+				BC0000000000000000000019 /* Frameworks */,
+				BC000000000000000000001A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BC0000000000000000000021 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BC0000000000000000000008 /* AuvioTests */,
+			);
+			name = AuvioTests;
+			packageProductDependencies = (
+				BC0000000000000000000064 /* Perception */,
+				BC0000000000000000000069 /* IssueReporting */,
+			);
+			productName = AuvioTests;
+			productReference = BC0000000000000000000005 /* AuvioTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		BC0000000000000000000013 /* AuvioWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC000000000000000000002B /* Build configuration list for PBXNativeTarget "AuvioWidgetExtension" */;
+			buildPhases = (
+				BC000000000000000000001B /* Sources */,
+				BC000000000000000000001C /* Frameworks */,
+				BC000000000000000000001D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BC0000000000000000000009 /* AuvioWidget */,
+				BC000000000000000000002E /* Shared */,
+			);
+			name = AuvioWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = AuvioWidgetExtension;
+			productReference = BC0000000000000000000006 /* AuvioWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		BC0000000000000000000043 /* AuvioShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC000000000000000000004B /* Build configuration list for PBXNativeTarget "AuvioShareExtension" */;
+			buildPhases = (
+				BC0000000000000000000047 /* Sources */,
+				BC0000000000000000000045 /* Frameworks */,
+				BC0000000000000000000046 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BC000000000000000000002E /* Shared */,
+				BC0000000000000000000044 /* AuvioShare */,
+			);
+			name = AuvioShareExtension;
+			packageProductDependencies = (
+			);
+			productName = AuvioShareExtension;
+			productReference = BC0000000000000000000040 /* AuvioShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		BC0000000000000000000053 /* AuvioUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC000000000000000000005B /* Build configuration list for PBXNativeTarget "AuvioUITests" */;
+			buildPhases = (
+				BC0000000000000000000057 /* Sources */,
+				BC0000000000000000000055 /* Frameworks */,
+				BC0000000000000000000056 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BC000000000000000000005A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				BC0000000000000000000054 /* AuvioUITests */,
+			);
+			name = AuvioUITests;
+			packageProductDependencies = (
+			);
+			productName = AuvioUITests;
+			productReference = BC0000000000000000000050 /* AuvioUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BC0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					BC0000000000000000000011 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					BC0000000000000000000012 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = BC0000000000000000000011;
+					};
+					BC0000000000000000000013 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					BC0000000000000000000043 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					BC0000000000000000000053 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = BC0000000000000000000011;
+					};
+				};
+			};
+			buildConfigurationList = BC0000000000000000000022 /* Build configuration list for PBXProject "Auvio" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				de,
+				es,
+				fr,
+				he,
+				hi,
+				id,
+				it,
+				ja,
+				pl,
+				pt,
+				ru,
+				th,
+				tr,
+				vi,
+				"zh-Hans",
+			);
+			mainGroup = BC0000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				BC000000000000000000000B /* XCLocalSwiftPackageReference "../AuvioKit" */,
+				BC0000000000000000000062 /* XCRemoteSwiftPackageReference "swift-perception" */,
+				BC0000000000000000000067 /* XCRemoteSwiftPackageReference "swift-issue-reporting" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BC0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BC0000000000000000000011 /* Auvio */,
+				BC0000000000000000000012 /* AuvioTests */,
+				BC0000000000000000000013 /* AuvioWidgetExtension */,
+				BC0000000000000000000043 /* AuvioShareExtension */,
+				BC0000000000000000000053 /* AuvioUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BC0000000000000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC000000000000000000001A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC000000000000000000001D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000046 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000056 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BC0000000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000018 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC000000000000000000001B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000047 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000057 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BC000000000000000000001F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BC0000000000000000000013 /* AuvioWidgetExtension */;
+			targetProxy = BC000000000000000000001E /* PBXContainerItemProxy */;
+		};
+		BC0000000000000000000021 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BC0000000000000000000011 /* Auvio */;
+			targetProxy = BC0000000000000000000020 /* PBXContainerItemProxy */;
+		};
+		BC000000000000000000004A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BC0000000000000000000043 /* AuvioShareExtension */;
+			targetProxy = BC0000000000000000000042 /* PBXContainerItemProxy */;
+		};
+		BC000000000000000000005A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BC0000000000000000000011 /* Auvio */;
+			targetProxy = BC0000000000000000000052 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BC0000000000000000000023 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BC0000000000000000000024 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BC0000000000000000000026 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconGlassDark AppIconGlassClear AppIconGlassClearDark AppIconMonochrome";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AuvioIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Auvio.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Auvio-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Auvio;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Auvio plays music from your library.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Auvio connects to SMB and WebDAV servers and Listen Together parties on your local network.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Auvio saves your Replay poster to Photos.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.music.auvio;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BC0000000000000000000027 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconGlassDark AppIconGlassClear AppIconGlassClearDark AppIconMonochrome";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AuvioIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Auvio.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Auvio-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Auvio;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSAppleMusicUsageDescription = "Auvio plays music from your library.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Auvio connects to SMB and WebDAV servers and Listen Together parties on your local network.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Auvio saves your Replay poster to Photos.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.music.auvio;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BC0000000000000000000029 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.music.auvio.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Auvio.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Auvio";
+			};
+			name = Debug;
+		};
+		BC000000000000000000002A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.music.auvio.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Auvio.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Auvio";
+			};
+			name = Release;
+		};
+		BC000000000000000000002C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/AuvioWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/AuvioWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Auvio;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.music.auvio.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BC000000000000000000002D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/AuvioWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/AuvioWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Auvio;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.music.auvio.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BC000000000000000000004C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/AuvioShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/AuvioShare-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Auvio;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.music.auvio.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BC000000000000000000004D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/AuvioShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/AuvioShare-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Auvio;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.music.auvio.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BC000000000000000000005C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.music.auvio.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Auvio;
+			};
+			name = Debug;
+		};
+		BC000000000000000000005D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 14;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.music.auvio.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Auvio;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		BC0000000000000000000022 /* Build configuration list for PBXProject "Auvio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000000000000000000023 /* Debug */,
+				BC0000000000000000000024 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC0000000000000000000025 /* Build configuration list for PBXNativeTarget "Auvio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000000000000000000026 /* Debug */,
+				BC0000000000000000000027 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC0000000000000000000028 /* Build configuration list for PBXNativeTarget "AuvioTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000000000000000000029 /* Debug */,
+				BC000000000000000000002A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC000000000000000000002B /* Build configuration list for PBXNativeTarget "AuvioWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC000000000000000000002C /* Debug */,
+				BC000000000000000000002D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC000000000000000000004B /* Build configuration list for PBXNativeTarget "AuvioShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC000000000000000000004C /* Debug */,
+				BC000000000000000000004D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC000000000000000000005B /* Build configuration list for PBXNativeTarget "AuvioUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC000000000000000000005C /* Debug */,
+				BC000000000000000000005D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		BC000000000000000000000B /* XCLocalSwiftPackageReference "../AuvioKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../AuvioKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		BC0000000000000000000062 /* XCRemoteSwiftPackageReference "swift-perception" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-perception";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.12;
+			};
+		};
+		BC0000000000000000000067 /* XCRemoteSwiftPackageReference "swift-issue-reporting" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-issue-reporting";
+			requirement = { kind = upToNextMajorVersion; minimumVersion = 2.1.0; };
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BC000000000000000000000C /* AuvioKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AuvioKit;
+		};
+		BC0000000000000000000063 /* Perception */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC0000000000000000000062 /* XCRemoteSwiftPackageReference "swift-perception" */;
+			productName = Perception;
+		};
+		BC0000000000000000000064 /* Perception */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC0000000000000000000062 /* XCRemoteSwiftPackageReference "swift-perception" */;
+			productName = Perception;
+		};
+		BC0000000000000000000068 /* IssueReporting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC0000000000000000000067 /* XCRemoteSwiftPackageReference "swift-issue-reporting" */;
+			productName = IssueReporting;
+		};
+		BC0000000000000000000069 /* IssueReporting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC0000000000000000000067 /* XCRemoteSwiftPackageReference "swift-issue-reporting" */;
+			productName = IssueReporting;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = BC0000000000000000000001 /* Project object */;
+}

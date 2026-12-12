@@ -8,7 +8,7 @@ app = Path(sys.argv[1])
 plist = app / "Info.plist"
 info = plistlib.loads(plist.read_bytes())
 icons = info.setdefault("CFBundleIcons", {}).setdefault("CFBundleAlternateIcons", {})
-previews = Path("App/BitChord/Assets.xcassets/AppIconPreviews")
+previews = Path("App/Auvio/Assets.xcassets/AppIconPreviews")
 for name in ("AppIconGlassDark", "AppIconGlassClear", "AppIconGlassClearDark", "AppIconMonochrome"):
     icon = icons.setdefault(name, {})
     files = icon.setdefault("CFBundleIconFiles", [])

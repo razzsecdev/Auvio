@@ -89,16 +89,16 @@ Extract the ZIP and install the IPA with your sideloading tool. Both variants us
 ```sh
 git clone --branch feature/ios16-glass https://github.com/razzsecdev/Auvio.git auvio-ios
 cd auvio-ios
-open BitChord.xcworkspace
+open Auvio.xcworkspace
 ```
 
-Open the workspace, not the `.xcodeproj`. It contains the app project and the `BitChordKit` package. Pick the `BitChord` scheme. Xcode resolves the two Swift package dependencies on first open.
+Open the workspace, not the `.xcodeproj`. It contains the app project and the `AuvioKit` package. Pick the `Auvio` scheme. Xcode resolves the two Swift package dependencies on first open.
 
 ### Signing for a device
 
 The project uses automatic signing with no team set, and the maintainer's identifiers. To run on your own device:
 
-1. Select your team under Signing & Capabilities for the `BitChord`, `BitChordWidgetExtension` and `BitChordShareExtension` targets.
+1. Select your team under Signing & Capabilities for the `Auvio`, `AuvioWidgetExtension` and `AuvioShareExtension` targets.
 2. Change the bundle identifiers to a prefix you own. The app is `com.music.auvio`, the widget is `com.music.auvio.widget` and the Share extension is `com.music.auvio.share`. The extensions must keep the app's identifier as their prefix.
 3. Change the app group `group.com.music.auvio` in the three files under `App/Config/*.entitlements` and in `App/Shared/SharedConstants.swift`. The widget and the Share extension read the app's data through this group.
 
@@ -109,12 +109,12 @@ Do not commit these changes in a pull request.
 The app reads two optional build settings, `LASTFM_API_KEY` and `LASTFM_API_SECRET`, into its `Info.plist`. Without them the app builds and runs, but Last.fm sign-in and scrobbling and the genre chart in Replay stay unavailable. To use them, get a key from [Last.fm](https://www.last.fm/api/account/create) and pass both on the command line:
 
 ```sh
-xcodebuild -workspace BitChord.xcworkspace -scheme BitChord \
+xcodebuild -workspace Auvio.xcworkspace -scheme Auvio \
   -destination 'generic/platform=iOS Simulator' \
   LASTFM_API_KEY=your_key LASTFM_API_SECRET=your_secret build
 ```
 
-In Xcode, add them as user-defined build settings on the `BitChord` target, and keep them out of commits. No `.xcconfig` file is attached to the project.
+In Xcode, add them as user-defined build settings on the `Auvio` target, and keep them out of commits. No `.xcconfig` file is attached to the project.
 
 The PaxSenix lyrics key is entered in the app under the lyrics sources, not at build time.
 
@@ -123,37 +123,37 @@ The PaxSenix lyrics key is entered in the app under the lyrics sources, not at b
 The scripts in `scripts/` wrap the common builds. They can be run from any directory.
 
 ```sh
-scripts/kit-test.sh                      # BitChordKit tests on the Mac, no simulator
+scripts/kit-test.sh                      # AuvioKit tests on the Mac, no simulator
 scripts/kit-test.sh --filter LyricsTests # one module's tests
-scripts/kit-build-ios.sh                 # compile BitChordKit for the iOS Simulator
+scripts/kit-build-ios.sh                 # compile AuvioKit for the iOS Simulator
 scripts/app-build.sh                     # compile the app, extensions and test bundles
-scripts/sim-test.sh                      # run the BitChord test plan on the "iPhone 16" simulator
+scripts/sim-test.sh                      # run the Auvio test plan on the "iPhone 16" simulator
 scripts/make-ipa.sh                      # build both Release IPAs in build/ (requires ldid)
 scripts/verify-ipa.sh build/<file>.ipa   # verify a standard or NoPlugins archive
 ```
 
-The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `BITCHORD_SIM_NAME` picks a different simulator for `sim-test.sh`, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:BitChordTests`.
+The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `BITCHORD_SIM_NAME` picks a different simulator for `sim-test.sh`, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:AuvioTests`.
 
 Tests that call real services are skipped unless `BITCHORD_LIVE_TESTS=1` is set, so the default run works offline.
 
 ## Project layout
 
 ```
-BitChord.xcworkspace      open this
+Auvio.xcworkspace      open this
 App/
-  BitChord.xcodeproj      app, widget, Share extension and app-hosted test targets
-  BitChord/               the SwiftUI app: screens, navigation, CarPlay, App Intents
-  BitChordWidget/         Home Screen widgets
-  BitChordShare/          Share extension
+  Auvio.xcodeproj      app, widget, Share extension and app-hosted test targets
+  Auvio/               the SwiftUI app: screens, navigation, CarPlay, App Intents
+  AuvioWidget/         Home Screen widgets
+  AuvioShare/          Share extension
   Shared/                 code compiled into the app and both extensions
-  BitChordTests/          app-hosted unit and view model tests
-  BitChordUITests/        UI and end-to-end tests
+  AuvioTests/          app-hosted unit and view model tests
+  AuvioUITests/        UI and end-to-end tests
   Config/                 Info.plists and entitlements
-  BitChord.xctestplan     the scheme's test plan: BitChordTests and every BitChordKit test target
-  BitChordE2E.xctestplan  the UI tests, some of which need the network
-BitChordKit/              Swift package with all non-UI logic, one module per subsystem
+  Auvio.xctestplan     the scheme's test plan: AuvioTests and every AuvioKit test target
+  AuvioE2E.xctestplan  the UI tests, some of which need the network
+AuvioKit/              Swift package with all non-UI logic, one module per subsystem
   Sources/
-    BitChordCore          shared models, settings, HTTP and logging
+    AuvioCore          shared models, settings, HTTP and logging
     InnerTube             YouTube Music API client, parser and Google sign-in
     StreamResolution      turns a video id into a playable audio stream
     Sources               add-on and JioSaavn sources, matching and fallback to YouTube
@@ -172,13 +172,13 @@ BitChordKit/              Swift package with all non-UI logic, one module per su
     Replay                listening statistics and backup
     Canvas                animated cover art lookups
     Theming               colours taken from artwork
-    BitChordTestSupport   test helpers, never shipped
+    AuvioTestSupport   test helpers, never shipped
   Tests/                  one test target per module
 scripts/                  build, test and packaging scripts
 docs/PORTING.md           feature checklist and porting decisions
 ```
 
-The top of `BitChordKit/Package.swift` lists the Android source each module ports. Android paths in code comments are relative to `app/src/main/java/com/music/bitchord/` in the [upstream repository](https://github.com/kushagrasinghx/BitChord).
+The top of `AuvioKit/Package.swift` lists the Android source each module ports. Android paths in code comments are relative to `app/src/main/java/com/music/bitchord/` in the [upstream repository](https://github.com/kushagrasinghx/BitChord).
 
 ## Contributing
 

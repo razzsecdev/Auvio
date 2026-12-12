@@ -1,5 +1,5 @@
-# Builds the BitChord scheme once, then runs its test plan (App/BitChord.xctestplan:
-# BitChordTests and every BitChordKit test target) on an iPhone 16 simulator.
+# Builds the Auvio scheme once, then runs its test plan (App/Auvio.xctestplan:
+# AuvioTests and every AuvioKit test target) on an iPhone 16 simulator.
 #
 # One job does both. The standard macOS runner has 3 cores, so the build dominates; splitting
 # the tests across jobs would add a runner start, an artifact download and a simulator boot per
@@ -24,7 +24,7 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
   SIM_NAME: iPhone 16
   XCB_FLAGS: >-
-    -workspace BitChord.xcworkspace -scheme BitChord
+    -workspace Auvio.xcworkspace -scheme Auvio
     -skipPackagePluginValidation -skipMacroValidation
     COMPILER_INDEX_STORE_ENABLE=NO
 
@@ -46,7 +46,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .spm
-          key: spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ hashFiles('BitChordKit/Package.resolved', 'BitChord.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          key: spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ hashFiles('AuvioKit/Package.resolved', 'Auvio.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ github.event.repository.name }}-${{ runner.os }}-
 
       - name: Render Auvio icon picker previews
@@ -92,10 +92,10 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
-          XCTESTRUN=$(find .derived-ci/Build/Products -maxdepth 1 -name 'BitChord_BitChord_*.xctestrun' | head -1)
+          XCTESTRUN=$(find .derived-ci/Build/Products -maxdepth 1 -name 'Auvio_Auvio_*.xctestrun' | head -1)
           xcodebuild test-without-building -xctestrun "$XCTESTRUN" \
             -destination "id=$SIM_UDID" \
-            -resultBundlePath "$RUNNER_TEMP/BitChord.xcresult" \
+            -resultBundlePath "$RUNNER_TEMP/Auvio.xcresult" \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 60 \
             -maximum-test-execution-time-allowance 180 \
             -retry-tests-on-failure -test-iterations 2 \
