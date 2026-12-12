@@ -24,8 +24,8 @@ struct SearchScreen: View {
     @RequiredEnvironment(\.auvioSearchHistory) private var history
     @State private var search: SearchModel
 
-    init(search: SearchModel = SearchModel()) {
-        _search = State(initialValue: search)
+    @MainActor init(search: SearchModel? = nil) {
+        _search = State(initialValue: search ?? SearchModel())
     }
     @State private var pendingPlay: String?
     @FocusState private var fieldFocused: Bool

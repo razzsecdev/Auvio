@@ -59,6 +59,7 @@ struct MiniPlayer: View {
 
     private func content(_ song: Song) -> some View {
         let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
+        let reduceBlur = settings.reduceDynamicBlur
         return HStack(spacing: 10) {
             ArtworkImage(song: song, pixels: ArtworkSize.row)
                 .frame(width: 44, height: 44)
@@ -109,7 +110,7 @@ struct MiniPlayer: View {
         .background {
             ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
                 shape.fill(.clear)
-                    .modifier(AuvioGlass(shape: shape, reduceBlur: settings.reduceDynamicBlur, tint: palette.accentColor))
+                    .modifier(AuvioGlass(shape: shape, reduceBlur: reduceBlur, tint: palette.accentColor))
             }
         }
         .overlay(alignment: .bottom) {

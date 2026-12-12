@@ -287,9 +287,9 @@ struct SettingsScreen: View {
             VStack(alignment: .leading, spacing: 12) {
                 Toggle("Floating glass navigation", isOn: $liquidGlass)
                 if liquidGlass && !energySaver {
-                    Text("Artwork tint").font(.subheadline).foregroundStyle(.secondary)
+                    Text("Glass intensity").font(.subheadline).foregroundStyle(.secondary)
                     Slider(value: $glassStrength, in: 0...1)
-                        .accessibilityLabel("Artwork tint")
+                        .accessibilityLabel("Glass intensity")
                         .accessibilityValue(Text(glassStrength, format: .percent.precision(.fractionLength(0))))
                 }
                 Toggle("Haptic feedback", isOn: $haptics)

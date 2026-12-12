@@ -194,8 +194,19 @@ extension View {
     @ViewBuilder
     func auvioSensoryFeedback<Value: Equatable>(_ feedback: AuvioFeedback, trigger: Value) -> some View {
         if #available(iOS 17.0, *) {
-            switch feedback { case .selection: sensoryFeedback(.selection, trigger: trigger) }
-        } else { onChange(of: trigger) { _ in UISelectionFeedbackGenerator().selectionChanged() } }
+            switch feedback {
+            case .selection:
+                sensoryFeedback(.selection, trigger: trigger) { _, _ in
+                    UserDefaults.standard.object(forKey: "appearance.haptics") as? Bool != false
+                }
+            }
+        } else {
+            onChange(of: trigger) { _ in
+                if UserDefaults.standard.object(forKey: "appearance.haptics") as? Bool != false {
+                    UISelectionFeedbackGenerator().selectionChanged()
+                }
+            }
+        }
     }
     @ViewBuilder
     func auvioSymbolEffect(_ effect: AuvioSymbolEffect, isActive: Bool = true, repeating: Bool = false) -> some View {

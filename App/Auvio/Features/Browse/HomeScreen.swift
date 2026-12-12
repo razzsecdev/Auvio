@@ -22,8 +22,8 @@ struct HomeScreen: View {
     @RequiredEnvironment(\.auvioSettings) private var settings
     @State private var feed: HomeFeedModel
 
-    init(feed: HomeFeedModel = HomeFeedModel()) {
-        _feed = State(initialValue: feed)
+    @MainActor init(feed: HomeFeedModel? = nil) {
+        _feed = State(initialValue: feed ?? HomeFeedModel())
     }
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []

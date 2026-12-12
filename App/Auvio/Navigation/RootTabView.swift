@@ -2,7 +2,7 @@ import AuvioCore
 import SwiftUI
 import Perception
 
-// Ports the scaffold of MainActivity.kt: four tabs (FloatingBottomBar), each with its own page
+// Ports the scaffold of MainActivity.kt: five tabs (FloatingBottomBar), each with its own page
 // stack, the mini player riding above the tab bar, the queue-action toast, sheets over everything,
 // and Now Playing rising from the mini player.
 
@@ -168,11 +168,11 @@ struct TabStack: View {
     @ViewBuilder
     private var root: some View {
         switch tab {
-        case .home: HomeScreen(feed: homeFeed ?? HomeFeedModel())
+        case .home: HomeScreen(feed: homeFeed)
         case .radio: RadioScreen(feed: homeFeed ?? HomeFeedModel())
         case .explore: ExploreScreen()
         case .library: LibraryScreen()
-        case .search: SearchScreen(search: searchModel ?? SearchModel())
+        case .search: SearchScreen(search: searchModel)
         }
     }
 }
@@ -184,6 +184,22 @@ private struct FloatingDock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.verticalSizeClass) private var height
     @Namespace private var selection
+    @Environment(\.accessibilityReduceTransparency) private var solid
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    @ViewBuilder private func selectionBubble(reduceBlur: Bool) -> some View {
+        if #available(iOS 26, *), !reduceBlur, !solid, contrast != .increased, motion.enabled {
+            Capsule().fill(.clear)
+                .glassEffect(.regular.tint(Color.primary.opacity(0.12)).interactive(), in: Capsule())
+                .glassEffectID("selected", in: selection)
+        } else {
+            Capsule()
+                .fill(.primary.opacity(contrast == .increased ? 0.22 : 0.12))
+                .overlay(Capsule().strokeBorder(.white.opacity(0.18)))
+                .matchedGeometryEffect(id: "selected", in: selection)
+        }
+    }
+
     var motion = AuvioMotion()
 
     var body: some View {
@@ -212,10 +228,7 @@ private struct FloatingDock: View {
                                 .contentShape(Rectangle())
                                 .background {
                                     if item == tab {
-                                        Capsule()
-                                            .fill(.primary.opacity(0.12))
-                                            .overlay(Capsule().strokeBorder(.white.opacity(0.18)))
-                                            .matchedGeometryEffect(id: "selected", in: selection)
+                                        selectionBubble(reduceBlur: reduceBlur)
                                     }
                                 }
                             }
@@ -239,6 +252,7 @@ private struct FloatingDock: View {
 }
 
 private struct BottomAccessory: View {
+    var motion = AuvioMotion()
     let tab: AppTab
     @RequiredEnvironment(\.auvioPlayer) private var player
 
@@ -252,7 +266,7 @@ private struct BottomAccessory: View {
                     .task(id: notice.id) {
                         try? await Task.sleep(for: .seconds(2.5))
                         guard player.notice?.id == notice.id else { return }
-                        withAnimation(.easeOut(duration: 0.25)) { player.notice = nil }
+                        withAnimation(motion.selection) { player.notice = nil }
                     }
             }
             if player.currentSong != nil {
@@ -261,8 +275,8 @@ private struct BottomAccessory: View {
             }
         }
         .padding(.bottom, player.currentSong == nil && player.notice == nil ? 0 : 8)
-        .animation(AuvioAnimations.spring(duration: 0.3), value: player.notice?.id)
-        .animation(AuvioAnimations.spring(duration: 0.3), value: player.currentSong == nil)
+        .animation(motion.selection, value: player.notice?.id)
+        .animation(motion.selection, value: player.currentSong == nil)
 
         }
     }

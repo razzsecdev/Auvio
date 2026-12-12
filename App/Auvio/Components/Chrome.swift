@@ -9,7 +9,7 @@ import Perception
 struct AuvioGlass<S: InsettableShape>: ViewModifier {
     let shape: S
     var reduceBlur = false
-    var tint: Color = .clear
+    var tint: Color?
     var interactive = false
     @AppStorage("appearance.liquidGlass") private var glass = true
     @AppStorage("appearance.glassStrength") private var strength = 0.55
@@ -18,15 +18,19 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.colorScheme) private var scheme
 
+    private var glassTint: Color {
+        (tint ?? (scheme == .dark ? Color.black : Color.white)).opacity(strength * 0.24)
+    }
+
     @ViewBuilder func body(content: Content) -> some View {
         if !glass || reduceBlur || opaque || saver || contrast == .increased {
-            content.background(Color(uiColor: .secondarySystemBackground), in: shape)
+            content.background(AppTheme.surface, in: shape)
         } else if #available(iOS 26, *) {
-            let material = Glass.regular.tint(tint.opacity(strength * 0.22))
+            let material = Glass.regular.tint(glassTint)
             content.glassEffect(interactive ? material.interactive() : material, in: shape)
         } else {
             content
-                .background(tint.opacity(0.19 * strength), in: shape)
+                .background(glassTint, in: shape)
                 .background(.thinMaterial, in: shape)
                 .overlay {
                     shape.strokeBorder(
@@ -41,7 +45,7 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
         }
     }
 
-    init(shape: S, reduceBlur: Bool = false, tint: Color = .clear, interactive: Bool = false) {
+    init(shape: S, reduceBlur: Bool = false, tint: Color? = nil, interactive: Bool = false) {
         self.shape = shape
         self.reduceBlur = reduceBlur
         self.tint = tint
