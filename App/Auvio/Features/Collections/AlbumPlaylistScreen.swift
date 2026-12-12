@@ -291,9 +291,10 @@ struct AlbumPlaylistScreen: View {
 
     /// The animated-canvas switch, with the player's Wi-Fi-only rule (Settings' "over cellular"
     /// switch) — a looping clip re-fetched on every loop is the same data cost on either page.
+    @Environment(\.accessibilityReduceMotion) private var limitMotion
     @AppStorage("appearance.energySaver") private var energySaver = false
     private var canvasAllowed: Bool {
-        !energySaver && CanvasPolicy.isAllowed(animatedCanvas: settings.animatedCanvas, canvasOverCellular: settings.canvasOverCellular,
+        !energySaver && !limitMotion && !settings.reduceAnimation && CanvasPolicy.isAllowed(animatedCanvas: settings.animatedCanvas, canvasOverCellular: settings.canvasOverCellular,
                                network: model.network.status)
     }
 

@@ -4,6 +4,23 @@ import PlaybackQueue
 import Perception
 import SwiftUI
 
+/// Preserve the priority of the current track, recommendations and queue.
+/// Local files are never valid seeds, including legacy rows with a URI as their ID.
+enum RadioSeeds {
+    static func playable(_ tracks: [Song], limit: Int = 16) -> [Song] {
+        var seen = Set<String>()
+        var result: [Song] = []
+        for song in tracks {
+            guard result.count < limit else { break }
+            let id = song.videoId.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard song.localUri == nil, !id.isEmpty, !id.contains("://"),
+                  seen.insert(id).inserted else { continue }
+            result.append(song)
+        }
+        return result
+    }
+}
+
 struct RadioScreen: View {
     let feed: HomeFeedModel
     @RequiredEnvironment(\.auvioAppModel) private var app
@@ -14,10 +31,12 @@ struct RadioScreen: View {
     @State private var recent: [Song] = []
     @State private var listener: String?
     var motion = AuvioMotion()
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         WithPerceptionTracking {
             let seeds = suggestions
+            let stations = listener == app.accounts.listenerKey ? recent : []
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if let feature = seeds.first {
@@ -35,8 +54,8 @@ struct RadioScreen: View {
                         .buttonStyle(.plain)
                         .padding(AppTheme.gutter)
                     }
-                    if !recent.isEmpty {
-                        stationShelf("Recent stations", songs: recent)
+                    if !stations.isEmpty {
+                        stationShelf("Recent stations", songs: stations)
                     }
                     if seeds.count > 1 {
                         stationShelf("Start a station", songs: Array(seeds.dropFirst()))
@@ -73,21 +92,23 @@ struct RadioScreen: View {
             }
         }
         tracks.append(contentsOf: player.songs.prefix(16))
-        tracks.append(contentsOf: recent)
-        var seen = Set<String>()
-        return Array(tracks.filter {
-            $0.localUri == nil && !$0.videoId.isEmpty && seen.insert($0.videoId).inserted
-        }.prefix(16))
+        if listener == app.accounts.listenerKey { tracks.append(contentsOf: recent) }
+        return RadioSeeds.playable(tracks)
     }
 
     private func station(_ song: Song) -> some View {
         Button { start(song) } label: {
-            HStack(spacing: 18) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+                : AnyLayout(HStackLayout(spacing: 18))
+            layout {
                 ArtworkImage(song: song, pixels: ArtworkSize.card, cornerRadius: 16)
                     .frame(width: 104, height: 104)
                     .rotationEffect(.degrees(-5))
                 VStack(alignment: .leading, spacing: 6) {
                     Image("AuvioMark").resizable().scaledToFit().frame(width: 34, height: 34)
+                        .scaleEffect(loadingID == song.videoId && motion.enabled ? 0.82 : 1)
+                        .animation(motion.selection, value: loadingID)
                         .accessibilityHidden(true)
                     Text(song.title).font(.title2.bold()).lineLimit(2)
                     Text(song.artist).font(.subheadline).lineLimit(2)
@@ -183,10 +204,10 @@ struct RadioScreen: View {
         Task {
             defer { loadingID = nil }
             let result = await player.startRadio(from: song)
-            guard account == app.accounts.listenerKey else { return }
+            guard account == listener, account == app.accounts.listenerKey else { return }
             if case .started = result {
                 let seed = Song(videoId: song.videoId, title: song.title, artist: song.artist, thumbnailUrl: song.thumbnailUrl)
-                recent = [seed] + Array(readHistory().filter { $0.videoId != song.videoId }.prefix(11))
+                recent = RadioSeeds.playable([seed] + readHistory(), limit: 12)
                 if let data = try? JSONEncoder().encode(recent) {
                     UserDefaults.standard.set(data, forKey: historyKey)
                 }
