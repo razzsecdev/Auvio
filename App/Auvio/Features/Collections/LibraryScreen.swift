@@ -57,6 +57,7 @@ struct LibraryScreen: View {
             }
         }
         .collectionsListBottomInset()
+        .background(AppTheme.canvas)
         .navigationTitle(L10n.library)
         .navigationBarTitleDisplayMode(.large)
         .refreshable {

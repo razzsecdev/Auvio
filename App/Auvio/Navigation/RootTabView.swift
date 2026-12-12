@@ -17,6 +17,8 @@ struct RootTabView: View {
     @Environment(\.locale) private var locale
     @Environment(\.layoutDirection) private var layoutDirection
     @AppStorage("appearance.liquidGlass") private var glass = true
+    @State private var searchModel = SearchModel()
+    @State private var homeFeed = HomeFeedModel()
     @State private var downloadsReady = false
 
     var body: some View {
@@ -25,12 +27,17 @@ struct RootTabView: View {
         @Perception.Bindable var router = router
         Group {
             if glass {
-                TabStack(tab: router.selectedTab)
+                TabStack(tab: router.selectedTab, searchModel: searchModel, homeFeed: homeFeed)
                     .id(router.selectedTab)
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        WithPerceptionTracking {
+                            FloatingDock(tab: router.selectedTab)
+                        }
+                    }
             } else {
                 TabView(selection: tabSelection) {
                     ForEach(AppTab.allCases) { tab in
-                        TabStack(tab: tab)
+                        TabStack(tab: tab, searchModel: searchModel, homeFeed: homeFeed)
                             .tabItem { Label(tab.title, systemImage: tab.symbol) }
                             .tag(tab)
                     }
@@ -131,6 +138,8 @@ struct RootTabView: View {
 /// player and the queue notice inset above the tab bar so every page scrolls clear of them.
 struct TabStack: View {
     let tab: AppTab
+    var searchModel: SearchModel?
+    var homeFeed: HomeFeedModel?
     @AppStorage("appearance.liquidGlass") private var glass = true
     @RequiredEnvironment(\.auvioAppRouter) private var router
 
@@ -146,10 +155,7 @@ struct TabStack: View {
                 }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 0) {
-                BottomAccessory(tab: tab)
-                if glass { AuvioTabBar(selection: tab, select: router.select) }
-            }
+            if !glass { BottomAccessory(tab: tab) }
         }
 
         }
@@ -162,50 +168,76 @@ struct TabStack: View {
     @ViewBuilder
     private var root: some View {
         switch tab {
-        case .home: HomeScreen()
+        case .home: HomeScreen(feed: homeFeed ?? HomeFeedModel())
+        case .radio: RadioScreen(feed: homeFeed ?? HomeFeedModel())
         case .explore: ExploreScreen()
         case .library: LibraryScreen()
-        case .search: SearchScreen()
+        case .search: SearchScreen(search: searchModel ?? SearchModel())
         }
     }
 }
 
-private struct AuvioTabBar: View {
-    let selection: AppTab
-    let select: (AppTab) -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+private struct FloatingDock: View {
+    let tab: AppTab
+    @RequiredEnvironment(\.auvioAppRouter) private var router
+    @RequiredEnvironment(\.auvioSettings) private var settings
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.verticalSizeClass) private var height
+    @Namespace private var selection
+    var motion = AuvioMotion()
 
     var body: some View {
-        HStack(spacing: 2) {
-            ForEach(AppTab.allCases) { item in
-                Button { select(item) } label: {
-                    VStack(spacing: 2) {
-                        Image(systemName: item.symbol).font(.title3)
-                        Text(item.title).font(.caption2).lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 46)
-                    .background {
-                        if item == selection {
-                            Capsule().fill(Color.primary.opacity(0.14))
+        WithPerceptionTracking {
+            let compact = height == .compact || typeSize.isAccessibilitySize
+            let reduceBlur = settings.reduceDynamicBlur
+            AuvioGlassGroup(spacing: 6) {
+                VStack(spacing: 0) {
+                    BottomAccessory(tab: tab)
+                    HStack(spacing: 0) {
+                        ForEach(AppTab.allCases) { item in
+                            Button {
+                                if tab != item { Haptics.shared.play(.select) }
+                                router.select(item)
+                            } label: {
+                                VStack(spacing: 3) {
+                                    Image(systemName: item.symbol)
+                                        .font(.system(size: 20, weight: .medium))
+                                    if !compact {
+                                        Text(item.title).font(.caption2.weight(.medium))
+                                            .lineLimit(1).minimumScaleFactor(0.75)
+                                    }
+                                }
+                                .foregroundStyle(item == tab ? Color.primary : Color.secondary)
+                                .frame(maxWidth: .infinity, minHeight: compact ? 44 : 52)
+                                .contentShape(Rectangle())
+                                .background {
+                                    if item == tab {
+                                        Capsule()
+                                            .fill(.primary.opacity(0.12))
+                                            .overlay(Capsule().strokeBorder(.white.opacity(0.18)))
+                                            .matchedGeometryEffect(id: "selected", in: selection)
+                                    }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(item.title)
+                            .accessibilityIdentifier(item.accessibilityID)
+                            .accessibilityAddTraits(item == tab ? .isSelected : [])
                         }
                     }
-                    .contentShape(Capsule())
+                    .padding(4)
+                    .modifier(AuvioGlass(shape: Capsule(), reduceBlur: reduceBlur))
+                    .animation(motion.selection, value: tab)
+                    .padding(.horizontal, AppTheme.gutter)
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(item == selection ? .isSelected : [])
             }
+            .frame(maxWidth: AppTheme.floatingBarMaxWidth)
+            .padding(.bottom, 5)
+            .shadow(color: .black.opacity(0.09), radius: 9, y: 4)
         }
-        .padding(4)
-        .modifier(AuvioGlass(shape: Capsule()))
-        .shadow(color: .black.opacity(0.14), radius: 8, y: 3)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
-        .frame(maxWidth: 520)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 4)
     }
 }
 
-/// The queue notice and the mini player, stacked above the tab bar.
 private struct BottomAccessory: View {
     let tab: AppTab
     @RequiredEnvironment(\.auvioPlayer) private var player

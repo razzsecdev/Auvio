@@ -117,6 +117,8 @@ struct TopBarAccountButton: View {
 
         let identity = AccountIdentity(model.accounts)
         AccountAvatar(url: identity.signedIn ? identity.account?.thumbnailUrl : nil, size: Self.avatarSize)
+            .frame(width: 40, height: 40)
+            .modifier(AuvioGlass(shape: Circle(), interactive: true))
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
             .offset(y: nudge)

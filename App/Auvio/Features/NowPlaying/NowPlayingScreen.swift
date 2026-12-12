@@ -224,8 +224,9 @@ struct NowPlayingScreen: View {
         "\(player.currentSong?.videoId ?? "")|\(player.currentSong?.thumbnailUrl ?? "")|\(settings.legacyMeshGradient)"
     }
 
+    @AppStorage("appearance.energySaver") private var energySaver = false
     private var canvasAllowed: Bool {
-        CanvasPolicy.isAllowed(animatedCanvas: settings.animatedCanvas, canvasOverCellular: settings.canvasOverCellular, network: app.network.status)
+        !energySaver && CanvasPolicy.isAllowed(animatedCanvas: settings.animatedCanvas, canvasOverCellular: settings.canvasOverCellular, network: app.network.status)
     }
 
     private var canvasKey: String {

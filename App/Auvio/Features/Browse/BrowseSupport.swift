@@ -95,7 +95,7 @@ enum BrowseMetrics {
     /// Space between cards in a shelf.
     static let cardSpacing: CGFloat = 14
     /// `HERO_CARD_RATIO` (width / height).
-    static let heroCardRatio: CGFloat = 0.92
+    static let heroCardRatio: CGFloat = 0.76
     /// Space under a shelf (`padding(bottom = 26.dp)`).
     static let shelfBottom: CGFloat = 26
     /// Where a divider under a search row starts (`ROW_DIVIDER_INSET`).

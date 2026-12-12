@@ -163,41 +163,56 @@ struct HeroCard: View {
     var body: some View {
         WithPerceptionTracking {
 
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        // The artwork is square and the card isn't: it fills the card's own frame and is cropped
-        // to it, rather than sizing the card.
-        Color.clear
-            .frame(width: width, height: width / BrowseMetrics.heroCardRatio)
-            .overlay { ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0) }
-            .overlay(alignment: .bottomLeading) { caption }
-            .clipShape(shape)
-            .overlay(shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
-            .contentShape(shape)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityIdentifier("heroCard")
-
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        ArtworkPaletteReader(artwork: item.thumbnailUrl, artPixels: ArtworkSize.card) { palette in
+            Color.clear
+                .frame(width: width, height: width / BrowseMetrics.heroCardRatio)
+                .overlay {
+                    ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0)
+                }
+                .overlay {
+                    LinearGradient(stops: [
+                        .init(color: .clear, location: 0.34),
+                        .init(color: palette.washColor.opacity(0.54), location: 0.74),
+                        .init(color: palette.washColor, location: 1)
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+                .overlay {
+                    LinearGradient(colors: [.clear, .black.opacity(0.86)],
+                                   startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom)
+                }
+                .overlay(alignment: .bottomLeading) { caption }
+                .clipShape(shape)
+                .contentShape(shape)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("heroCard")
+        }
         }
     }
 
     private var caption: some View {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title)
-                    .font(BrowseFont.titleLarge)
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                if !item.subtitle.trimmingCharacters(in: .whitespaces).isEmpty {
+        HStack(alignment: .bottom, spacing: 8) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(item.title).font(.title2.bold()).lineLimit(2)
+                if !item.subtitle.isEmpty {
                     Text(ShelfLocalization.cardSubtitle(item.subtitle))
-                        .font(BrowseFont.body)
-                        .foregroundStyle(.white.opacity(0.72))
-                        .lineLimit(2)
+                        .font(.subheadline).lineLimit(2)
+                        .foregroundStyle(.white.opacity(0.85))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.top, 34)
-            .padding(.bottom, 14)
-            .background(LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .top, endPoint: .bottom))
+            if item.shelfSong != nil {
+                Image(systemName: AppSymbol.play)
+                    .font(.headline)
+                    .frame(width: 44, height: 44)
+                    .modifier(AuvioGlass(shape: Circle()))
+                    .environment(\.colorScheme, .dark)
+                    .accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(16)
     }
 }
 
@@ -259,7 +274,7 @@ struct RecentShelf: View {
             Image(systemName: isList ? AppSymbol.gridView : AppSymbol.listView)
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(.secondary)
-                .frame(width: 32, height: 32)
+                .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

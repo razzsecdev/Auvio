@@ -41,7 +41,9 @@ struct PlayerThinSlider: View {
             let width = max(proxy.size.width, 1)
             let height = dragging ? activeHeight : idleHeight
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.26))
+                Capsule()
+                    .fill(Color.white.opacity(0.23))
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.26), lineWidth: 0.5))
                 if let window = transitionWindow, window.upperBound > window.lowerBound {
                     let from = width * min(max(window.lowerBound, 0), 1)
                     let to = width * min(max(window.upperBound, 0), 1)
@@ -275,7 +277,7 @@ struct PlayerTransportRow: View {
         WithPerceptionTracking {
 
         let skip: CGFloat = compact ? 30 : 36
-        let play: CGFloat = compact ? 40 : 50
+        let play: CGFloat = compact ? 32 : 39
         let touch: CGFloat = compact ? 64 : 84
         HStack {
             Spacer(minLength: 0)
@@ -308,6 +310,7 @@ struct PlayerTransportRow: View {
                 }
             }
             .frame(width: touch, height: touch)
+            .modifier(AuvioGlass(shape: Circle(), tint: .white, interactive: true))
             Spacer(minLength: 0)
             Button {
                 Haptics.shared.play(.skipNext)
@@ -462,7 +465,7 @@ struct PlayerCircleGlyph: View {
             .auvioReplaceTransition()
             .foregroundStyle(.white)
             .frame(width: 34, height: 34)
-            .background(Circle().fill(Color.white.opacity(active ? 0.34 : 0.18)))
+            .modifier(AuvioGlass(shape: Circle(), tint: active ? .white : .clear, interactive: true))
             .frame(width: 44, height: 44)
             .contentShape(Circle())
             .animation(.easeOut(duration: 0.18), value: active)
@@ -642,7 +645,7 @@ private struct Pill<Content: View>: View {
 
         HStack(spacing: 0) { content }
             .frame(height: 44)
-            .background(Capsule().fill(Color.white.opacity(0.12)))
+            .modifier(AuvioGlass(shape: Capsule()))
             .clipShape(Capsule())
 
         }

@@ -9,36 +9,67 @@ import Perception
 struct AuvioGlass<S: InsettableShape>: ViewModifier {
     let shape: S
     var reduceBlur = false
-    @AppStorage("appearance.liquidGlass") private var liquidGlass = true
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    init(shape: S, reduceBlur: Bool = false) {
-        self.shape = shape
-        self.reduceBlur = reduceBlur
-    }
+    var tint: Color = .clear
+    var interactive = false
+    @AppStorage("appearance.liquidGlass") private var glass = true
+    @AppStorage("appearance.glassStrength") private var strength = 0.55
+    @AppStorage("appearance.energySaver") private var saver = false
+    @Environment(\.accessibilityReduceTransparency) private var opaque
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var scheme
 
     @ViewBuilder func body(content: Content) -> some View {
-        if !liquidGlass || reduceBlur || reduceTransparency {
-            content.background(Color(.secondarySystemBackground), in: shape)
+        if !glass || reduceBlur || opaque || saver || contrast == .increased {
+            content.background(Color(uiColor: .secondarySystemBackground), in: shape)
         } else if #available(iOS 26, *) {
-            content.glassEffect(.regular, in: shape)
+            let material = Glass.regular.tint(tint.opacity(strength * 0.22))
+            content.glassEffect(interactive ? material.interactive() : material, in: shape)
         } else {
-            content.background(.ultraThinMaterial, in: shape)
-                .background { shape.fill(LinearGradient(colors: [.white.opacity(0.12), .clear, .black.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)) }
+            content
+                .background(tint.opacity(0.19 * strength), in: shape)
+                .background(.thinMaterial, in: shape)
                 .overlay {
                     shape.strokeBorder(
-                        LinearGradient(colors: [.white.opacity(0.42), .primary.opacity(0.08), .white.opacity(0.18)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing),
-                        lineWidth: 1
+                        LinearGradient(colors: [
+                            .white.opacity(scheme == .dark ? 0.38 : 0.84),
+                            .primary.opacity(0.05), .white.opacity(0.24)
+                        ], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        lineWidth: 0.8
                     )
                     .allowsHitTesting(false)
-                    .accessibilityHidden(true)
                 }
+        }
+    }
+
+    init(shape: S, reduceBlur: Bool = false, tint: Color = .clear, interactive: Bool = false) {
+        self.shape = shape
+        self.reduceBlur = reduceBlur
+        self.tint = tint
+        self.interactive = interactive
+    }
+}
+
+struct AuvioGlassGroup<Content: View>: View {
+    let spacing: CGFloat
+    @ViewBuilder let content: () -> Content
+
+    @ViewBuilder var body: some View {
+        if #available(iOS 26, *) {
+            GlassEffectContainer(spacing: spacing) { content() }
+        } else {
+            content()
         }
     }
 }
 
-/// A frosted bar background (FrostedTopBar.kt), or a solid one with "Reduce dynamic blur" on.
+struct AuvioMotion: DynamicProperty {
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @AppStorage("appearance.energySaver") private var saver = false
+    @AppStorage("reduce_animation") private var minimal = false
+    var enabled: Bool { !reduced && !saver && !minimal }
+    var selection: Animation? { enabled ? .spring(response: 0.34, dampingFraction: 0.86) : nil }
+}
+
 struct FrostedBackground: View {
     var reduceBlur = false
 
@@ -120,14 +151,16 @@ struct SearchField: View {
                     focus.wrappedValue = true
                 } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L10n.clearSearch)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .modifier(AuvioGlass(shape: RoundedRectangle(cornerRadius: 12, style: .continuous)))
+        .padding(.leading, 16)
+        .padding(.trailing, text.isEmpty ? 16 : 4)
+        .frame(minHeight: 48)
+        .modifier(AuvioGlass(shape: Capsule()))
 
         }
     }

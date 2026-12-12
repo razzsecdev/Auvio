@@ -47,7 +47,7 @@ struct PlayerTopStrip: View {
             if let caption, captionVisible {
                 Button(action: onCaption) {
                     Text(caption)
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
                         .lineLimit(1)
@@ -112,7 +112,7 @@ struct PlayerCredits: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: compact ? 0 : 1) {
                 HStack(spacing: 6) {
-                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .title3.weight(.bold), enabled: !compact)
+                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .title2.weight(.bold), enabled: !compact)
                         .accessibilityIdentifier("nowPlaying.title")
                     if song.isExplicit == true {
                         Image(systemName: AppSymbol.explicit)
@@ -138,7 +138,7 @@ struct PlayerCredits: View {
                         }
                     }
                     .lineLimit(1)
-                    .font(compact ? .subheadline.weight(.medium) : .title3.weight(.medium))
+                    .font(compact ? .subheadline : .body.weight(.medium))
                     .foregroundStyle(.white.opacity(0.7))
                 }
                 .accessibilityIdentifier("nowPlaying.artist")

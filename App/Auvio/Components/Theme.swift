@@ -15,19 +15,25 @@ enum AppTheme {
     static let artCorner: CGFloat = 8
     /// The floating bars never run wider than this on an iPad or in landscape
     /// (Android's `FLOATING_BAR_MAX_WIDTH`).
-    static let floatingBarMaxWidth: CGFloat = 640
+    static let floatingBarMaxWidth: CGFloat = 600
+    static let canvas = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? .black : UIColor(red: 245/255, green: 245/255, blue: 247/255, alpha: 1)
+    })
+    static let surface = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(red: 16/255, green: 16/255, blue: 20/255, alpha: 1) : .white
+    })
 
     /// Heavy, tight typography — the backbone of the Apple Music look (Theme.kt's type scale).
     enum Typeface {
-        static let display = Font.system(size: 34, weight: .heavy)
-        static let headlineLarge = Font.system(size: 30, weight: .heavy)
-        static let headline = Font.system(size: 22, weight: .bold)
-        static let titleLarge = Font.system(size: 20, weight: .bold)
-        static let title = Font.system(size: 16, weight: .semibold)
-        static let body = Font.system(size: 16)
-        static let bodySmall = Font.system(size: 14)
-        static let label = Font.system(size: 12, weight: .semibold)
-        static let labelSmall = Font.system(size: 11, weight: .semibold)
+        static let display = Font.largeTitle.bold()
+        static let headlineLarge = Font.title.bold()
+        static let headline = Font.title2.bold()
+        static let titleLarge = Font.title3.bold()
+        static let title = Font.body.weight(.semibold)
+        static let body = Font.body
+        static let bodySmall = Font.subheadline
+        static let label = Font.caption.weight(.semibold)
+        static let labelSmall = Font.caption2.weight(.semibold)
     }
 }
 

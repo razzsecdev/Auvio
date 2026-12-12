@@ -24,6 +24,9 @@ struct SettingsScreen: View {
     @RequiredEnvironment(\.auvioPlayer) private var player
 
     @AppStorage("appearance.liquidGlass") private var liquidGlass = true
+    @AppStorage("appearance.glassStrength") private var glassStrength = 0.55
+    @AppStorage("appearance.energySaver") private var energySaver = false
+    @AppStorage("appearance.haptics") private var haptics = true
     @State private var query = ""
     @State private var metered: Bool?
     @State private var picking: QualityTarget?
@@ -281,7 +284,22 @@ struct SettingsScreen: View {
             SettingsToggleRow(symbol: "circle.dashed", title: L10n.reduceAnimation,
                               subtitle: L10n.reduceAnimationSubtitle, isOn: $settings.reduceAnimation)
         case .liquidGlass:
-            SettingsToggleRow(symbol: "drop", title: "Liquid Glass", isOn: $liquidGlass)
+            VStack(alignment: .leading, spacing: 12) {
+                Toggle("Floating glass navigation", isOn: $liquidGlass)
+                if liquidGlass && !energySaver {
+                    Text("Artwork tint").font(.subheadline).foregroundStyle(.secondary)
+                    Slider(value: $glassStrength, in: 0...1)
+                        .accessibilityLabel("Artwork tint")
+                        .accessibilityValue(Text(glassStrength, format: .percent.precision(.fractionLength(0))))
+                }
+                Toggle("Haptic feedback", isOn: $haptics)
+                Toggle("Battery saver", isOn: $energySaver)
+                if energySaver {
+                    Text("Uses solid controls and pauses animated covers.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, 6)
         case .reduceDynamicBlur:
             SettingsToggleRow(symbol: "drop.halffull", title: L10n.reduceDynamicBlur,
                               subtitle: L10n.reduceDynamicBlurSubtitle, isOn: $settings.reduceDynamicBlur)

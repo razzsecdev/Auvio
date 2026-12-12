@@ -111,43 +111,39 @@ struct DetailArtworkHeaderBackground: View {
     /// page. Always running — there is no transport here to follow, and the page is only up while
     /// it is being read.
     var canvas: CanvasArtwork?
+    var space = "detail"
+    var motion = AuvioMotion()
+    @Environment(\.accessibilityReduceTransparency) private var solid
+    @AppStorage("appearance.energySaver") private var saver = false
 
     var body: some View {
         WithPerceptionTracking {
 
         ZStack(alignment: .top) {
-            art
-                .frame(height: artHeight)
-                .overlay {
-                    if let canvas {
-                        PlayerCanvasView(canvas: canvas, isPlaying: true)
-                            .accessibilityIdentifier("detail.canvas")
-                    }
-                }
-                .overlay {
-                    LinearGradient(stops: [
-                        .init(color: .clear, location: 0.55),
-                        .init(color: palette.wash.withAlpha(0.88).color, location: 1),
-                    ], startPoint: .top, endPoint: .bottom)
-                }
-                .clipped()
-            if !reduceBlur {
-                // The merge band: centred on the artwork's foot, arriving from nothing and leaving
-                // to nothing so it has no edge of its own.
+            GeometryReader { proxy in
+                let y = motion.enabled ? proxy.frame(in: .named(space)).minY : 0
+                let pull = max(0, y)
                 art
-                    .frame(height: artHeight)
-                    .blur(radius: 40, opaque: true)
-                    .overlay(palette.wash.withAlpha(0.35).color)
-                    .frame(height: 220, alignment: .bottom)
+                    .frame(width: proxy.size.width, height: artHeight + pull)
+                    .overlay {
+                        if let canvas, !saver {
+                            PlayerCanvasView(canvas: canvas, isPlaying: true)
+                                .accessibilityIdentifier("detail.canvas")
+                        }
+                    }
                     .clipped()
-                    .mask(LinearGradient(stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .black, location: 0.5),
-                        .init(color: .clear, location: 1),
-                    ], startPoint: .top, endPoint: .bottom))
-                    .offset(y: artHeight - 110)
-                    .allowsHitTesting(false)
+                    .offset(y: -pull + min(max(-y, 0), artHeight) * 0.20)
             }
+            .frame(height: artHeight)
+            .clipped()
+            LinearGradient(stops: [
+                .init(color: .black.opacity(0.20), location: 0),
+                .init(color: .clear, location: 0.30),
+                .init(color: palette.washColor.opacity(0.24), location: 0.52),
+                .init(color: palette.washColor, location: solid || reduceBlur ? 0.74 : 0.86),
+                .init(color: palette.washColor, location: 1)
+            ], startPoint: .top, endPoint: .bottom)
+            .allowsHitTesting(false)
         }
         .frame(height: artHeight + detailHeaderDrop, alignment: .top)
         .accessibilityHidden(true)
@@ -186,8 +182,7 @@ struct CircleIconButton: View {
                 .font(.system(size: size * 0.38, weight: .semibold))
                 .foregroundStyle(.primary)
                 .frame(width: size, height: size)
-                .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5))
+                .modifier(AuvioGlass(shape: Circle(), interactive: true))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

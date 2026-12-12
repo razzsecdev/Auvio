@@ -214,7 +214,7 @@ struct AlbumPlaylistScreen: View {
         let library = store.service.isSignedIn ? page.library : nil
         let circles = (library == nil ? 0 : 1) + 3
         let full = circles >= 4
-        let size: CGFloat = full ? 46 : 50
+        let size: CGFloat = full ? 44 : 50
         return HStack(spacing: full ? 8 : 10) {
             if let library {
                 // A tick, not a filled plus: the pair reads "not yet / done", which is the state.
@@ -227,7 +227,7 @@ struct AlbumPlaylistScreen: View {
             CircleIconButton(symbol: AppSymbol.shuffle, label: L10n.shuffle, size: size, haptic: .resume, identifier: "detail.shuffle") {
                 player.shufflePlay(songs, source: source(page))
             }
-            PlayPill(iconOnly: true, size: size) {
+            PlayPill(iconOnly: true, size: size + 6) {
                 player.play(songs, startAt: 0, source: source(page))
             }
             CircleIconButton(symbol: searching ? AppSymbol.close : AppSymbol.search,
@@ -291,8 +291,9 @@ struct AlbumPlaylistScreen: View {
 
     /// The animated-canvas switch, with the player's Wi-Fi-only rule (Settings' "over cellular"
     /// switch) — a looping clip re-fetched on every loop is the same data cost on either page.
+    @AppStorage("appearance.energySaver") private var energySaver = false
     private var canvasAllowed: Bool {
-        CanvasPolicy.isAllowed(animatedCanvas: settings.animatedCanvas, canvasOverCellular: settings.canvasOverCellular,
+        !energySaver && CanvasPolicy.isAllowed(animatedCanvas: settings.animatedCanvas, canvasOverCellular: settings.canvasOverCellular,
                                network: model.network.status)
     }
 
