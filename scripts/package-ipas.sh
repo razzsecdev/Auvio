@@ -17,10 +17,10 @@ python3 scripts/ipa-icon-fallbacks.py "$bundle"
 while IFS= read -r -d '' fw; do
   codesign --force --sign - --timestamp=none "$fw"
 done < <(find "$bundle" -depth -type d -name '*.framework' -print0)
-for target in BitChordWidget BitChordShare; do
+for target in AuvioWidget AuvioShare; do
   codesign --force --sign - --timestamp=none --entitlements "App/Config/$target.entitlements" "$bundle/PlugIns/${target}Extension.appex"
 done
-codesign --force --sign - --timestamp=none --entitlements App/Config/BitChord.entitlements "$bundle"
+codesign --force --sign - --timestamp=none --entitlements App/Config/Auvio.entitlements "$bundle"
 
 package() {
   local file="$output/Auvio-$version$1.ipa"

@@ -1,0 +1,152 @@
+{
+  "configurations": [
+    {
+      "id": "6F1C2B3A-0000-4000-8000-000000000001",
+      "name": "Default",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "targetForVariableExpansion": {
+      "containerPath": "container:Auvio.xcodeproj",
+      "identifier": "BC0000000000000000000011",
+      "name": "Auvio"
+    }
+  },
+  "testTargets": [
+    {
+      "target": {
+        "containerPath": "container:Auvio.xcodeproj",
+        "identifier": "BC0000000000000000000012",
+        "name": "AuvioTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "AuvioCoreTests",
+        "name": "AuvioCoreTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "InnerTubeTests",
+        "name": "InnerTubeTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "StreamResolutionTests",
+        "name": "StreamResolutionTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "PlaybackQueueTests",
+        "name": "PlaybackQueueTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "AudioDSPTests",
+        "name": "AudioDSPTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "PlaybackTests",
+        "name": "PlaybackTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "AutomixTests",
+        "name": "AutomixTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "LyricsTests",
+        "name": "LyricsTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "DownloadsTests",
+        "name": "DownloadsTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "SourcesTests",
+        "name": "SourcesTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "NetworkLibraryTests",
+        "name": "NetworkLibraryTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "ListenTogetherTests",
+        "name": "ListenTogetherTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "IntegrationsTests",
+        "name": "IntegrationsTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "ReplayTests",
+        "name": "ReplayTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "CanvasTests",
+        "name": "CanvasTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "ThemingTests",
+        "name": "ThemingTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "AudioCacheTests",
+        "name": "AudioCacheTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:../AuvioKit",
+        "identifier": "PlaybackPolicyTests",
+        "name": "PlaybackPolicyTests"
+      }
+    }
+  ],
+  "version": 1
+}

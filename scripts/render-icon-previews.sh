@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 tool="${DEVELOPER_DIR:-$(xcode-select -p)}/../Applications/Icon Composer.app/Contents/Executables/ictool"
-root=App/BitChord
+root=App/Auvio
 for name in AppIconMonochrome AppIconGlassDark AppIconGlassClear AppIconGlassClearDark; do
     folder="$root/Assets.xcassets/AppIconPreviews/${name}Preview.imageset"
     # These tiles identify the chosen icon design in both Settings appearances.

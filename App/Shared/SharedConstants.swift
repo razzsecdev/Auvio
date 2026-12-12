@@ -5,7 +5,7 @@ enum SharedConstants {
     /// App Group shared by the app and its extensions (the now-playing snapshot, the share inbox).
     static let appGroup = "group.com.music.auvio"
 
-    /// The app's own URL scheme (`CFBundleURLSchemes` in BitChord-Info.plist).
+    /// The app's own URL scheme (`CFBundleURLSchemes` in Auvio-Info.plist).
     static let urlScheme = "auvio"
 
     /// Opens the full player: the widget's tap target (Android's `PlayerDeepLink.EXTRA_OPEN_PLAYER`).
@@ -14,5 +14,5 @@ enum SharedConstants {
     /// The class the app registers under this Objective-C name to serve the widget's buttons and
     /// Siri. Looked up at run time because the widget and Share Extension are compiled from the same
     /// Shared sources but don't contain it (see ``SystemIntentBridge``).
-    static let intentHandlerClassName = "BitChordSystemIntentHandler"
+    static let intentHandlerClassName = "AuvioSystemIntentHandler"
 }

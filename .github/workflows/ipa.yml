@@ -28,7 +28,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .spm
-          key: spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ hashFiles('BitChordKit/Package.resolved', 'BitChord.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          key: spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ hashFiles('AuvioKit/Package.resolved', 'Auvio.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: spm-${{ github.event.repository.name }}-${{ runner.os }}-
 
       - name: Render Auvio icon picker previews
@@ -38,9 +38,9 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild archive \
-            -workspace BitChord.xcworkspace -scheme BitChord \
+            -workspace Auvio.xcworkspace -scheme Auvio \
             -destination "generic/platform=iOS" \
-            -archivePath "$RUNNER_TEMP/BitChord.xcarchive" \
+            -archivePath "$RUNNER_TEMP/Auvio.xcarchive" \
             -derivedDataPath .derived-ipa \
             -clonedSourcePackagesDirPath .spm \
             -skipPackagePluginValidation -skipMacroValidation \
@@ -52,7 +52,7 @@ jobs:
         run: command -v ldid || brew install ldid
 
       - name: Package and verify both IPAs
-        run: bash scripts/package-ipas.sh "$RUNNER_TEMP/BitChord.xcarchive/Products/Applications/BitChord.app" "$RUNNER_TEMP/ipas"
+        run: bash scripts/package-ipas.sh "$RUNNER_TEMP/Auvio.xcarchive/Products/Applications/Auvio.app" "$RUNNER_TEMP/ipas"
 
       - name: Upload WithPlugins IPA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

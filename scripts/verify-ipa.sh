@@ -7,11 +7,19 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 ditto -x -k "$ipa" "$tmp"
 app="$tmp/Payload/Auvio.app"
-[[ -d "$app" ]]
+check_product() {
+  local bundle="$1" expected="$2"
+  local info="$bundle/Info.plist"
+  [[ $(plutil -extract CFBundleExecutable raw -o - "$info") == "$expected" ]]
+  [[ $(plutil -extract CFBundleName raw -o - "$info") == "$expected" ]]
+  [[ -x "$bundle/$expected" ]]
+  echo "Verified $(basename "$bundle") executable: $expected"
+}
+check_product "$app" Auvio
 if [[ "$mode" == standard ]]; then
   codesign --verify --deep --strict "$app"
-  for target in BitChordWidget BitChordShare; do
-    test -d "$app/PlugIns/${target}Extension.appex"
+  for target in AuvioWidget AuvioShare; do
+    check_product "$app/PlugIns/${target}Extension.appex" "${target}Extension"
   done
   for bundle in "$app" "$app"/PlugIns/*.appex; do
     codesign -d --entitlements :- "$bundle" 2>/dev/null | python3 -c '

@@ -5,7 +5,7 @@ These are the notes the iOS port was planned and checked against. Code comments 
 Target: native iOS app in SwiftUI, iOS 17+.
 Source: [BitChord for Android](https://github.com/kushagrasinghx/BitChord), in Kotlin and Jetpack Compose (`app/`), plus a Go party server (`backend/`). The checklist was written against Android 1.7 ([tag v1.7](https://github.com/kushagrasinghx/BitChord/tree/v1.7)); items added from later Android releases say so, for example the app icon picker from 1.8.2.
 
-Android paths below are relative to [`app/src/main/java/com/music/bitchord/`](https://github.com/kushagrasinghx/BitChord/tree/v1.7/app/src/main/java/com/music/bitchord) in the upstream repository, unless they start with `app/`, `backend/`, `native/`, `docs/` or `res/` (short for `app/src/main/res/`), which are relative to the upstream repository root. Paths that start with `App/` or name an iOS test (`BitChordTests/…`, `LyricsTests/…`) are in this repository.
+Android paths below are relative to [`app/src/main/java/com/music/bitchord/`](https://github.com/kushagrasinghx/BitChord/tree/v1.7/app/src/main/java/com/music/bitchord) in the upstream repository, unless they start with `app/`, `backend/`, `native/`, `docs/` or `res/` (short for `app/src/main/res/`), which are relative to the upstream repository root. Paths that start with `App/` or name an iOS test (`AuvioTests/…`, `LyricsTests/…`) are in this repository.
 
 ---
 
@@ -29,8 +29,8 @@ Core features come first. Each item has: what the user can do, the source files,
   - User can load feeds, search, and resolve playable streams without signing in.
   - Files: `data/innertube/*`, `data/YtMusicRepository.kt`, `data/Http.kt`
   - Done: a signed-out user searches "Daft Punk" and a song plays.
-  - Tests: InnerTubeTests/InnerTubeRequestTests.testSignedOutBrowseIsAPlainWebRemixRequest, InnerTubeTests/YTMusicRepositoryTests.testEachFilterSendsItsParamsAndVideosOnlyAppearUnderVideos, BitChordTests/HomeFeedTests.testSupplementsJoinTheFeedWithoutRepeatingATitle
-  - Note: The live search-and-play run (`BitChordUITests/SearchAndPlayE2ETests.testSearchingDaftPunkAndTappingTheFirstSongPlaysIt`) is in `BitChordE2E.xctestplan`, which the default test plan does not include; the offline tests above carry the coverage.
+  - Tests: InnerTubeTests/InnerTubeRequestTests.testSignedOutBrowseIsAPlainWebRemixRequest, InnerTubeTests/YTMusicRepositoryTests.testEachFilterSendsItsParamsAndVideosOnlyAppearUnderVideos, AuvioTests/HomeFeedTests.testSupplementsJoinTheFeedWithoutRepeatingATitle
+  - Note: The live search-and-play run (`AuvioUITests/SearchAndPlayE2ETests.testSearchingDaftPunkAndTappingTheFirstSongPlaysIt`) is in `BitChordE2E.xctestplan`, which the default test plan does not include; the offline tests above carry the coverage.
 - [x] **Stream resolving (signature, `n` throttling, PoToken)**
   - The app gets a playable audio URL for any track.
   - Files: `data/innertube/StreamResolver.kt`, `PlayerClient.kt`, `InnerTubeXResolver.kt`, `potoken/*`, `app/src/main/assets/po_token.html`
@@ -47,28 +47,28 @@ Core features come first. Each item has: what the user can do, the source files,
   - User can play next, add to queue, jump to a row, drag to reorder, remove and clear. The queue survives an app restart.
   - Files: `playback/QueueCoordinator.kt`, `QueueBuilder.kt`, `QueueHistory.kt`, `LastPlayed.kt`, `ui/player/PlayerQueue.kt`
   - Done: user adds 3 songs, reorders them, kills the app, reopens it and sees the same queue.
-  - Tests: PlaybackQueueTests/QueueRestartTests.testAQueueBuiltAndReorderedSurvivesARestart, PlaybackQueueTests/QueueCoordinatorTests.testPlayNextInsertsRightAfterTheCurrentEntry, PlaybackQueueTests/PlaybackQueueControllerTests.testDraggingMovesRowsWithinTheirOwnSectionOnly, BitChordTests/QueuePanelTests.testTheUserJumpsReordersRemovesAndClearsTheirQueue
+  - Tests: PlaybackQueueTests/QueueRestartTests.testAQueueBuiltAndReorderedSurvivesARestart, PlaybackQueueTests/QueueCoordinatorTests.testPlayNextInsertsRightAfterTheCurrentEntry, PlaybackQueueTests/PlaybackQueueControllerTests.testDraggingMovesRowsWithinTheirOwnSectionOnly, AuvioTests/QueuePanelTests.testTheUserJumpsReordersRemovesAndClearsTheirQueue
 - [x] **Shuffle and repeat**
   - Shuffle reorders the queue and restores the old order when turned off. Repeat is off, all or one.
   - Files: `playback/QueueShuffle.kt`, `ui/player/PlayerControls.kt`
   - Done: turning shuffle on then off puts the queue back in its original order.
-  - Tests: PlaybackQueueTests/QueueShuffleToggleTests.testTurningShuffleOnThenOffPutsTheQueueBackInItsOriginalOrder, PlaybackQueueTests/QueueShuffleTests.testShufflingThenRestoringReturnsTheOriginalRunningOrder, PlaybackQueueTests/PlaybackQueueControllerTests.testRepeatCyclesOffAllOneAndPersists, BitChordTests/QualityUpgradeWiringTests.testARepeatOnePlayKeepsItsResolvedStream
+  - Tests: PlaybackQueueTests/QueueShuffleToggleTests.testTurningShuffleOnThenOffPutsTheQueueBackInItsOriginalOrder, PlaybackQueueTests/QueueShuffleTests.testShufflingThenRestoringReturnsTheOriginalRunningOrder, PlaybackQueueTests/PlaybackQueueControllerTests.testRepeatCyclesOffAllOneAndPersists, AuvioTests/QualityUpgradeWiringTests.testARepeatOnePlayKeepsItsResolvedStream
 - [x] **Autoplay and radio**
   - When the queue ends, the app keeps playing related songs. "Start radio" works from any song.
   - Files: `playback/Autoplay.kt`, `playback/PlayerConnection.kt`
   - Done: the last song in a playlist ends and a related song starts on its own.
-  - Tests: PlaybackQueueTests/AutoplayQueueTests.testTheLastSongOfAPlaylistIsFollowedByRelatedSongs, BitChordTests/PlayerControllerWiringTests.testWhenTheLastSongEndsAutoplayFetchesRelatedSongsAndPlaysOn, PlaybackQueueTests/RadioTests.testRadioFromAnotherSongReplacesTheQueueAndNamesTheStation
+  - Tests: PlaybackQueueTests/AutoplayQueueTests.testTheLastSongOfAPlaylistIsFollowedByRelatedSongs, AuvioTests/PlayerControllerWiringTests.testWhenTheLastSongEndsAutoplayFetchesRelatedSongsAndPlaysOn, PlaybackQueueTests/RadioTests.testRadioFromAnotherSongReplacesTheQueueAndNamesTheStation
   - Note: No test drives `PlayerController.startRadio` or the song sheet's radio row; the radio queue logic itself is covered by `RadioTests`.
 - [x] **Audio quality per network**
   - User sets separate quality limits for Wi-Fi and mobile data (Low, Medium, High, Lossless).
   - Files: `data/settings/AppSettings.kt`, `data/sources/SourceResolver.kt`, `ui/screens/SettingsSheet.kt`
   - Done: on cellular with "Low" set, stats for nerds shows about 64 kbps.
-  - Tests: PlaybackPolicyTests/QualityCeilingTests.testOnCellularWithLowSetStatsShowAbout64Kbps, BitChordCoreTests/AudioQualityTests.testLowOnCellularAsksYouTubeForAbout64Kbps, BitChordTests/PlayerControllerWiringTests.testTheResolverIsAskedUnderThePerNetworkCeiling
+  - Tests: PlaybackPolicyTests/QualityCeilingTests.testOnCellularWithLowSetStatsShowAbout64Kbps, AuvioCoreTests/AudioQualityTests.testLowOnCellularAsksYouTubeForAbout64Kbps, AuvioTests/PlayerControllerWiringTests.testTheResolverIsAskedUnderThePerNetworkCeiling
 - [x] **Audio cache**
   - Played audio is cached on disk. The next track is fetched ahead. User sets the cache size (up to 10 GB) and can clear it.
   - Files: `playback/AudioCache.kt`, `DynamicLruCacheEvictor.kt`, `ChunkedDataSource.kt`
   - Done: replaying a cached song in airplane mode works.
-  - Tests: AudioCacheTests/ResourceLoaderPlaybackTests.testFullyCachedTrackDecodesCompletelyInAirplaneMode, AudioCacheTests/ReadAheadTests.testNextTrackIsCachedWholeAndTheOneAfterOnlyWarmed, AudioCacheTests/CacheStorageControlTests.testClearFreesTheSpaceItReports, BitChordTests/SongCacheLimitTests.testTheSliderRunsFrom512MBTo10GBIn512MBNotches
+  - Tests: AudioCacheTests/ResourceLoaderPlaybackTests.testFullyCachedTrackDecodesCompletelyInAirplaneMode, AudioCacheTests/ReadAheadTests.testNextTrackIsCachedWholeAndTheOneAfterOnlyWarmed, AudioCacheTests/CacheStorageControlTests.testClearFreesTheSpaceItReports, AuvioTests/SongCacheLimitTests.testTheSliderRunsFrom512MBTo10GBIn512MBNotches
 
 ### 2.2 Navigation and main screens
 
@@ -76,64 +76,64 @@ Core features come first. Each item has: what the user can do, the source files,
   - Four tabs: Home, Explore, Library, Search. A mini player sits above the tabs.
   - Files: `MainActivity.kt`, `ui/MainViewModel.kt`, `ui/components/FloatingBottomBar.kt`, `MiniPlayer.kt`
   - Done: user switches tabs, and tapping the mini player opens Now Playing.
-  - Tests: BitChordTests/TabNavigationTests.testTabsKeepTheirOwnPagesAndReselectingPopsToTheRoot, BitChordTests/MiniPlayerTests.testTappingTheMiniPlayerOpensNowPlaying, BitChordTests/MiniPlayerTests.testTheMiniPlayerSitsAboveTheTabBar
+  - Tests: AuvioTests/TabNavigationTests.testTabsKeepTheirOwnPagesAndReselectingPopsToTheRoot, AuvioTests/MiniPlayerTests.testTappingTheMiniPlayerOpensNowPlaying, AuvioTests/MiniPlayerTests.testTheMiniPlayerSitsAboveTheTabBar
   - Note: a SwiftUI tap gesture can't be sent from a test, so `MiniPlayerTests.testTappingTheMiniPlayerOpensNowPlaying` fires the mini player's "Now playing" accessibility action, which `MiniPlayer` wires to the same request as the tap.
 - [x] **Mini player**
   - User can play/pause, skip, and swipe left or right to change track.
   - Files: `ui/components/MiniPlayer.kt`
   - Done: swiping the mini player left plays the next song.
-  - Tests: BitChordTests/MiniPlayerTests.testSwipingTheMiniPlayerLeftPlaysTheNextSong, BitChordTests/MiniPlayerTests.testTheSwipeDecidesOnReleasePastTheThreshold
+  - Tests: AuvioTests/MiniPlayerTests.testSwipingTheMiniPlayerLeftPlaysTheNextSong, AuvioTests/MiniPlayerTests.testTheSwipeDecidesOnReleasePastTheThreshold
   - Note: Swipe right and the play/pause button are tested only as the swipe-to-action mapping, not by driving the view.
 - [x] **Home feed**
   - User sees YouTube Music shelves (Quick picks, Listen again, Mixed for you, Charts, New releases and so on). "Recently played" comes first when signed in. Scrolling loads more. Pull to refresh.
   - Files: `ui/screens/HomeScreen.kt`, `ui/MainViewModel.kt`
   - Done: Home loads shelves; tapping a song starts a radio; tapping an album opens it.
-  - Tests: BitChordTests/HomeFeedTests.testHomeRendersItsShelvesFromAStubbedInnerTube, BitChordTests/HomeFeedTests.testRecentsLeadWhenSignedInAndReplaceAStaleCopyFromTheFeed, BitChordTests/HomeFeedTests.testMoreShelvesAreAppendedFromTheContinuation, BitChordTests/HomeFeedTests.testPullToRefreshKeepsTheFeedOnScreenAndSwapsItInPlace
+  - Tests: AuvioTests/HomeFeedTests.testHomeRendersItsShelvesFromAStubbedInnerTube, AuvioTests/HomeFeedTests.testRecentsLeadWhenSignedInAndReplaceAStaleCopyFromTheFeed, AuvioTests/HomeFeedTests.testMoreShelvesAreAppendedFromTheContinuation, AuvioTests/HomeFeedTests.testPullToRefreshKeepsTheFeedOnScreenAndSwapsItInPlace
   - Note: Tapping a song card is tested through `player.playSong`, not through the card's tap handler. Album taps: `HomeFeedTests.testTappingAnAlbumCardOpensItAndHoldingItOpensItsMenu`.
 - [x] **Explore**
   - User browses a Moods and Genres grid and opens a category's playlists.
   - Files: `ui/screens/ExploreScreen.kt`, `ui/MainViewModel.kt`
   - Done: tapping "Chill" shows a list of playlists.
-  - Tests: BitChordTests/ExploreTests.testMoodsAndGenresLoadFromAStubbedInnerTubeAndBorrowTheirCovers, BitChordTests/ExploreTests.testACategoryOpensItsPlaylistShelves
+  - Tests: AuvioTests/ExploreTests.testMoodsAndGenresLoadFromAStubbedInnerTubeAndBorrowTheirCovers, AuvioTests/ExploreTests.testACategoryOpensItsPlaylistShelves
 - [x] **Search**
   - Suggestions while typing; filters for All, Songs, Videos, Albums, Artists and Playlists; a top-result card; paging; up to 20 recent searches that can be removed.
   - Files: `ui/screens/SearchScreen.kt`, `data/settings/SearchHistory.kt`, `data/model/Models.kt`
   - Done: user filters by Albums, opens one, and sees it in recent searches afterwards.
-  - Tests: BitChordTests/SearchTests.testTypingShowsTheTypedTextThenCompletions, BitChordTests/SearchTests.testSubmittingASearchShowsTheTopResultAndGroupedSectionsFromAStubbedInnerTube, BitChordTests/SearchTests.testTheNextPageIsFetchedAtTheEndAndMergedWithoutRepeats, BitChordTests/SearchTests.testFilteringByAlbumsOpeningOneAndFindingItInRecentSearches
+  - Tests: AuvioTests/SearchTests.testTypingShowsTheTypedTextThenCompletions, AuvioTests/SearchTests.testSubmittingASearchShowsTheTopResultAndGroupedSectionsFromAStubbedInnerTube, AuvioTests/SearchTests.testTheNextPageIsFetchedAtTheEndAndMergedWithoutRepeats, AuvioTests/SearchTests.testFilteringByAlbumsOpeningOneAndFindingItInRecentSearches
 - [x] **Album and playlist pages**
   - User can play, shuffle, save to library, filter tracks, sort, and expand the description.
   - Files: `ui/screens/DetailScreen.kt`
   - Done: user opens an album, taps Shuffle, and the queue is that album shuffled.
-  - Tests: BitChordTests/AlbumPlaylistPageTests.testOpeningAnAlbumAndTappingShuffleQueuesThatAlbumShuffled, BitChordTests/AlbumPlaylistPageTests.testSavingToTheLibraryIsOptimisticAndRolledBackOnRefusal, BitChordTests/DetailPageLogicTests.testFilteringKeepsTheReleasesOwnTrackNumbers, BitChordTests/SortOptionsTests.testSortingAPlaylistByTitleAToZReordersIt
+  - Tests: AuvioTests/AlbumPlaylistPageTests.testOpeningAnAlbumAndTappingShuffleQueuesThatAlbumShuffled, AuvioTests/AlbumPlaylistPageTests.testSavingToTheLibraryIsOptimisticAndRolledBackOnRefusal, AuvioTests/DetailPageLogicTests.testFilteringKeepsTheReleasesOwnTrackNumbers, AuvioTests/SortOptionsTests.testSortingAPlaylistByTitleAToZReordersIt
   - Note: "Expand the description" is a view-local toggle with no test, and the shuffle test calls `player.shufflePlay` rather than tapping the button.
 - [x] **Artist pages**
   - User sees top songs and releases, and can subscribe.
   - Files: `ui/screens/DetailScreen.kt`
   - Done: user opens an artist, sees top songs, and subscribing survives a refresh.
-  - Tests: BitChordTests/ArtistPageTests.testSubscribingToAnArtistSurvivesARefresh, BitChordTests/ArtistPageTests.testTopSongsAndReleaseShelvesAreCapped, InnerTubeTests/YTMusicRepositoryTests.testArtistPageFillsTopSongsAndEveryShelfWithAMoreLink
+  - Tests: AuvioTests/ArtistPageTests.testSubscribingToAnArtistSurvivesARefresh, AuvioTests/ArtistPageTests.testTopSongsAndReleaseShelvesAreCapped, InnerTubeTests/YTMusicRepositoryTests.testArtistPageFillsTopSongsAndEveryShelfWithAMoreLink
 - [x] **Song actions menu**
   - Like, dislike, add to or remove from playlist, download, start radio, play next, add to queue, open album, open artist, sleep timer, lyrics offset, share.
   - Files: `ui/components/SongActionsSheet.kt`
   - Done: every row works on a song from Search.
-  - Tests: BitChordTests/SongActionsMenuTests.testEveryRowWorksOnASongFromSearch, BitChordTests/SongActionsMenuTests.testTheSleepTimerPickerArmsAndCancels, BitChordTests/SongActionsMenuTests.testRemoveFromPlaylistIsOfferedOnlyOnTheAccountsOwnPlaylist, BitChordTests/LikesAndDislikesTests.testDislikingThePlayingSongFromTheMenuSkipsIt
+  - Tests: AuvioTests/SongActionsMenuTests.testEveryRowWorksOnASongFromSearch, AuvioTests/SongActionsMenuTests.testTheSleepTimerPickerArmsAndCancels, AuvioTests/SongActionsMenuTests.testRemoveFromPlaylistIsOfferedOnlyOnTheAccountsOwnPlaylist, AuvioTests/LikesAndDislikesTests.testDislikingThePlayingSongFromTheMenuSkipsIt
   - Note: The tests host the sheet but call the underlying player, store and router actions instead of tapping rows. Radio, add-to-playlist and lyrics offset are covered only at their own level (`RadioTests`, `PlaylistManagementTests`, `LyricsOffsetUITests`).
 - [x] **Album and playlist actions menu**
   - Play, shuffle, play next, add to queue, download all, share, pin, rename, delete.
   - Files: `ui/components/BrowseActionsSheet.kt`
   - Done: "Download all" on an album saves every track.
-  - Tests: BitChordTests/BrowseActionsMenuTests.testDownloadAllOnAnAlbumCardQueuesEveryTrack, BitChordTests/BrowseActionsMenuTests.testQueueRowsFetchTheListingForACard, BitChordTests/PlaylistManagementTests.testPinningIsCappedAtFive, BitChordTests/PlaylistManagementTests.testRemovingASongAndDeletingAPlaylist
+  - Tests: AuvioTests/BrowseActionsMenuTests.testDownloadAllOnAnAlbumCardQueuesEveryTrack, AuvioTests/BrowseActionsMenuTests.testQueueRowsFetchTheListingForACard, AuvioTests/PlaylistManagementTests.testPinningIsCappedAtFive, AuvioTests/PlaylistManagementTests.testRemovingASongAndDeletingAPlaylist
   - Note: Rename is covered by `PlaylistManagementTests.testCreatingAddingTwoSongsAndRenamingShowsEverywhere`. The sheet's Play, Shuffle and Share rows are not driven individually; the sheet is only rendered (`BrowseActionsMenuTests.testTheSheetFromThePageUsesThePagesRows`).
 - [x] **Swipe to queue**
   - Swiping a song row runs "play next" or "add to queue", depending on a setting.
   - Files: `ui/screens/SearchScreen.kt`, `MainActivity.kt`
   - Done: swiping a search result adds it to the queue.
-  - Tests: BitChordTests/SearchTests.testSwipingASearchHitQueuesItNextOrLastPerTheSetting
+  - Tests: AuvioTests/SearchTests.testSwipingASearchHitQueuesItNextOrLastPerTheSetting
   - Note: The test calls `PlayerController.queueFromSwipe` directly rather than performing the row gesture.
 - [x] **Sort options**
   - Library grids can be sorted by title. Album and playlist pages can be sorted by title or by date added.
   - Files: `data/settings/AppSettings.kt` (`LibrarySort`, `SongSort`), `MainActivity.kt`
   - Done: sorting a playlist by Title A–Z reorders it.
-  - Tests: BitChordTests/SortOptionsTests.testSortingAPlaylistByTitleAToZReordersIt, BitChordTests/SortOptionsTests.testDateAddedUsesTheRunningOrderUnlessRowsAreDated, BitChordTests/SortOptionsTests.testALibraryGridSortsByTitleAndAnExplicitSortOutranksPins, BitChordTests/SortOptionsTests.testTheSortIsRememberedPerPageAndTheDateRowFlips
+  - Tests: AuvioTests/SortOptionsTests.testSortingAPlaylistByTitleAToZReordersIt, AuvioTests/SortOptionsTests.testDateAddedUsesTheRunningOrderUnlessRowsAreDated, AuvioTests/SortOptionsTests.testALibraryGridSortsByTitleAndAnExplicitSortOutranksPins, AuvioTests/SortOptionsTests.testTheSortIsRememberedPerPageAndTheDateRowFlips
   - Note: Description corrected: on Android `LibrarySort` is only DEFAULT, TITLE_ASC and TITLE_DESC (`data/settings/AppSettings.kt:161`); date added exists only in `SongSort`, for album and playlist pages. iOS matches.
 
 ### 2.3 Now Playing
@@ -142,29 +142,29 @@ Core features come first. Each item has: what the user can do, the source files,
   - Artwork, seek bar, controls, quality badge, "Playing from", and a drawer that holds the lyrics and queue panels.
   - Files: `ui/player/NowPlayingScreen.kt`, `PlayerControls.kt`, `PlayerDrawer.kt`, `ThinSlider.kt`
   - Done: user can scrub, skip and open the lyrics and queue panels.
-  - Tests: BitChordTests/NowPlayingScreenTests.testTheUserCanScrubSkipAndOpenTheLyricsAndQueuePanels, BitChordTests/NowPlayingScreenTests.testAReleasedScrubHoldsTheDropPointUntilThePlayerCatchesUp, BitChordTests/NowPlayingScreenTests.testThePlayerRendersOnEverySurface, BitChordTests/StatsForNerdsTests.testDolbyAtmosAndLossyTiersGetTheirBadges
+  - Tests: AuvioTests/NowPlayingScreenTests.testTheUserCanScrubSkipAndOpenTheLyricsAndQueuePanels, AuvioTests/NowPlayingScreenTests.testAReleasedScrubHoldsTheDropPointUntilThePlayerCatchesUp, AuvioTests/NowPlayingScreenTests.testThePlayerRendersOnEverySurface, AuvioTests/StatsForNerdsTests.testDolbyAtmosAndLossyTiersGetTheirBadges
   - Note: "Playing from" is asserted on `PlayerController.playingFrom`, not on the drawn label.
 - [x] **Artwork-driven background**
   - A colour mesh taken from the album art, which crossfades when the track changes.
   - Files: `ui/player/MeshGradient.kt`, `ArtworkMeshBackdrop.kt`, `ui/theme/ArtworkPalette.kt`
   - Done: the background colours change with each new song.
-  - Tests: BitChordTests/ArtworkBackgroundTests.testTheBackgroundColoursChangeWithEachNewSong, BitChordTests/CanvasBackdropTests.testTheCrossfadeKeepsTheOldMeshOpaqueUnderTheNewOne, BitChordTests/CanvasBackdropTests.testAChangeMidFadeStartsFromWhatIsOnScreen, ThemingTests/ArtworkMeshCrossfadeTests.testNewMeshFadesInOverTheOldOne
+  - Tests: AuvioTests/ArtworkBackgroundTests.testTheBackgroundColoursChangeWithEachNewSong, AuvioTests/CanvasBackdropTests.testTheCrossfadeKeepsTheOldMeshOpaqueUnderTheNewOne, AuvioTests/CanvasBackdropTests.testAChangeMidFadeStartsFromWhatIsOnScreen, ThemingTests/ArtworkMeshCrossfadeTests.testNewMeshFadesInOverTheOldOne
 - [x] **Landscape layout**
   - Artwork and lyrics side by side.
   - Files: `ui/player/LandscapePlayer.kt`
   - Done: rotating the iPhone shows artwork and lyrics side by side.
-  - Tests: BitChordTests/LandscapeLayoutTests.testRotatingShowsTheArtworkBesideTheLyrics, BitChordTests/LandscapeLayoutTests.testASidewaysPhoneGetsTheTwoColumnPlayerAndAnUprightTabletDoesNot
+  - Tests: AuvioTests/LandscapeLayoutTests.testRotatingShowsTheArtworkBesideTheLyrics, AuvioTests/LandscapeLayoutTests.testASidewaysPhoneGetsTheTwoColumnPlayerAndAnUprightTabletDoesNot
   - Note: The rotation test checks that the two-column view lays out, not where artwork and lyrics sit; the portrait/landscape choice is asserted in the second test.
 - [x] **Stats for nerds**
   - Shows codec, bitrate, sample rate and bit depth, plus Lossless and Hi-Res badges.
   - Files: `data/NerdStats.kt`, `ui/player/PlayerControls.kt`
   - Done: turning on the toggle shows real stream stats.
-  - Tests: BitChordTests/StatsForNerdsTests.testTurningOnTheToggleShowsRealStreamStatsOnTheSleeve, BitChordTests/StatsForNerdsTests.testAHiResFlacReadsAsHiResLosslessWithItsFigures, PlaybackPolicyTests/NerdStatsTests.testALosslessMeasurementReportsItsPCMRate
+  - Tests: AuvioTests/StatsForNerdsTests.testTurningOnTheToggleShowsRealStreamStatsOnTheSleeve, AuvioTests/StatsForNerdsTests.testAHiResFlacReadsAsHiResLosslessWithItsFigures, PlaybackPolicyTests/NerdStatsTests.testALosslessMeasurementReportsItsPCMRate
 - [x] **Animated cover art (Canvas)**
   - A looping video over the cover, from Spotify, Apple Music, Tidal or a community index. It can be turned off, or allowed on Wi-Fi only.
   - Files: `data/canvas/*`, `ui/player/CanvasArtworkPlayer.kt`, `ui/screens/SpotifyCanvasAuthScreen.kt`
   - Done: a popular track shows motion artwork on Wi-Fi.
-  - Tests: BitChordTests/AnimatedCoverArtTests.testAPopularTrackShowsItsClipOnWiFiAndNothingOnceItIsNotAllowed, BitChordTests/AnimatedCoverArtTests.testTheClipIsOffWhenSwitchedOffAndWiFiOnlyKeepsItOffCellular, CanvasTests/CanvasRepositoryTests.testFirstHitWinsAndHitsAreCached, CanvasTests/CanvasPolicyTests.testCellularNeedsTheOptIn
+  - Tests: AuvioTests/AnimatedCoverArtTests.testAPopularTrackShowsItsClipOnWiFiAndNothingOnceItIsNotAllowed, AuvioTests/AnimatedCoverArtTests.testTheClipIsOffWhenSwitchedOffAndWiFiOnlyKeepsItOffCellular, CanvasTests/CanvasRepositoryTests.testFirstHitWinsAndHitsAreCached, CanvasTests/CanvasPolicyTests.testCellularNeedsTheOptIn
   - Note: Real clips need the network and the Spotify web login screen has no UI test; the provider logic is tested per provider in `CanvasTests`.
 
 ### 2.4 Lyrics
@@ -173,23 +173,23 @@ Core features come first. Each item has: what the user can do, the source files,
   - Line and word-level highlighting, duet sides, backing vocals, instrumental gaps, and blur on lines that aren't focused.
   - Files: `data/lyrics/*`, `ui/player/PlayerLyrics.kt`, `LyricClock.kt`, `LyricFocus.kt`
   - Done: a known track shows word-by-word highlighting in time with the music.
-  - Tests: BitChordTests/SyncedLyricsPanelTests.testAKnownTrackHighlightsWordByWordInTimeWithTheMusic, BitChordTests/SyncedLyricsPanelTests.testInstrumentalBreaksDuetSidesAndBackingVocals, BitChordTests/SyncedLyricsPanelTests.testUnfocusedLinesFallAwayAndBlurUnlessBrowsingOrSwitchedOff, LyricsTests/WordSyncTests.testLaysADuetOutOnAlternatingSides
+  - Tests: AuvioTests/SyncedLyricsPanelTests.testAKnownTrackHighlightsWordByWordInTimeWithTheMusic, AuvioTests/SyncedLyricsPanelTests.testInstrumentalBreaksDuetSidesAndBackingVocals, AuvioTests/SyncedLyricsPanelTests.testUnfocusedLinesFallAwayAndBlurUnlessBrowsingOrSwitchedOff, LyricsTests/WordSyncTests.testLaysADuetOutOnAlternatingSides
 - [x] **Lyrics providers**
   - 16 providers that the user can turn on or off and reorder, plus a picker to choose a provider for the current track.
   - Files: `data/lyrics/LyricsSource.kt`, `LyricsRepository.kt`, `ui/components/LyricsSourcesDialog.kt`, `ui/player/LyricsProviderSheet.kt`
   - Done: turning off the top provider makes lyrics load from the next one.
-  - Tests: BitChordTests/LyricsProviderUITests.testTurningOffTheTopProviderLoadsFromTheNextOne, BitChordTests/LyricsProviderUITests.testTheLastSourceStandingCantBeUntickedAndOrderIsIndependent, BitChordTests/LyricsProviderUITests.testPickingAFoundProviderSwitchesTheLyrics, LyricsTests/LyricsProviderPriorityTests.testTurningOffTheTopProviderLoadsFromTheNextOne
+  - Tests: AuvioTests/LyricsProviderUITests.testTurningOffTheTopProviderLoadsFromTheNextOne, AuvioTests/LyricsProviderUITests.testTheLastSourceStandingCantBeUntickedAndOrderIsIndependent, AuvioTests/LyricsProviderUITests.testPickingAFoundProviderSwitchesTheLyrics, LyricsTests/LyricsProviderPriorityTests.testTurningOffTheTopProviderLoadsFromTheNextOne
   - Note: Providers are tested with recorded answers; the live provider tests are opt-in.
 - [x] **Lyrics offset**
   - User shifts lyric timing.
   - Files: `ui/player/LyricsOffsetSheet.kt`
   - Done: +500 ms moves the highlight later.
-  - Tests: BitChordTests/LyricsOffsetUITests.testPlusFiveHundredMillisecondsMovesTheHighlightLater, BitChordTests/LyricsOffsetUITests.testTheButtonsClampAndTheSliderSnapsToTheStep, LyricsTests/LyricsOffsetTests.testPlusFiveHundredMillisecondsMovesTheHighlightLater
+  - Tests: AuvioTests/LyricsOffsetUITests.testPlusFiveHundredMillisecondsMovesTheHighlightLater, AuvioTests/LyricsOffsetUITests.testTheButtonsClampAndTheSliderSnapsToTheStep, LyricsTests/LyricsOffsetTests.testPlusFiveHundredMillisecondsMovesTheHighlightLater
 - [x] **Lyrics translation and romanization**
   - Translate into the app's language, or into a chosen one from about 130 languages.
   - Files: `data/lyrics/LyricsTranslation.kt`, `TranslationLanguages.kt`, `ui/components/TranslationLanguageDialog.kt`, [`docs/LYRICS_TRANSLATION.md`](https://github.com/kushagrasinghx/BitChord/blob/v1.7/docs/LYRICS_TRANSLATION.md)
   - Done: Japanese lyrics become English, and the timing still matches.
-  - Tests: BitChordTests/LyricsTranslationUITests.testJapaneseLyricsBecomeEnglishAndTheTimingStillMatches, BitChordTests/LyricsTranslationUITests.testTheLanguagePickerListsAboutOneHundredThirtyAndFiltersInEitherLanguage, LyricsTests/LyricsTranslationTests.testRomanizationKeepsTheTimingToo
+  - Tests: AuvioTests/LyricsTranslationUITests.testJapaneseLyricsBecomeEnglishAndTheTimingStillMatches, AuvioTests/LyricsTranslationUITests.testTheLanguagePickerListsAboutOneHundredThirtyAndFiltersInEitherLanguage, LyricsTests/LyricsTranslationTests.testRomanizationKeepsTheTimingToo
   - Note: Translation is tested against recorded answers; a live translation needs the network.
 
 ### 2.5 Account and library
@@ -198,36 +198,36 @@ Core features come first. Each item has: what the user can do, the source files,
   - User signs in on Google's real web page and picks a Personal or Brand profile.
   - Files: `auth/YtMusicLoginScreen.kt`, `auth/WebSession.kt`, `auth/AuthStore.kt`
   - Done: user logs in and sees their own "Recently played" on Home.
-  - Tests: BitChordTests/GoogleSignInTests.testTheSignInPageIsGooglesOwnAndReturnsToYouTubeMusic, BitChordTests/GoogleSignInTests.testAnAcceptedSignInLandsOnLibraryWithTheAccountPagesClosed, InnerTubeTests/YouTubeAccountManagerTests.testAValidatedSignInIsStoredAndActsAsTheCapturedIdentity, BitChordTests/HomeFeedTests.testRecentsLeadWhenSignedInAndReplaceAStaleCopyFromTheFeed
+  - Tests: AuvioTests/GoogleSignInTests.testTheSignInPageIsGooglesOwnAndReturnsToYouTubeMusic, AuvioTests/GoogleSignInTests.testAnAcceptedSignInLandsOnLibraryWithTheAccountPagesClosed, InnerTubeTests/YouTubeAccountManagerTests.testAValidatedSignInIsStoredAndActsAsTheCapturedIdentity, AuvioTests/HomeFeedTests.testRecentsLeadWhenSignedInAndReplaceAStaleCopyFromTheFeed
   - Note: Signing in on Google's real page with a real account can't run in an automated test (network and a real account).
 - [x] **Multiple accounts and profiles**
   - Add accounts, switch profile, remove an account, sign out. Swiping on the avatar changes profile.
   - Files: `auth/AccountSessions.kt`, `ui/components/AccountProfileSelector.kt`, `ui/screens/AccountAndScrobblingScreen.kt`
   - Done: switching profile reloads Home and Library with the other profile's content.
-  - Tests: BitChordTests/ProfileSwitchingTests.testSwitchingProfileChangesTheListenerHomeAndLibraryReloadFor, BitChordTests/ProfileSwitchingTests.testSwipingTheAvatarStepsThroughProfilesAndStopsAtTheEnds, BitChordTests/ProfileSwitchingTests.testRemovingAnAccountFallsBackToTheOtherAndSigningOutTheLastSignsOut, BitChordTests/LibraryTests.testAStaleOrSomeoneElsesLibraryIsFetchedAgain
+  - Tests: AuvioTests/ProfileSwitchingTests.testSwitchingProfileChangesTheListenerHomeAndLibraryReloadFor, AuvioTests/ProfileSwitchingTests.testSwipingTheAvatarStepsThroughProfilesAndStopsAtTheEnds, AuvioTests/ProfileSwitchingTests.testRemovingAnAccountFallsBackToTheOtherAndSigningOutTheLastSignsOut, AuvioTests/LibraryTests.testAStaleOrSomeoneElsesLibraryIsFetchedAgain
   - Note: The view-level `.task(id:)` that starts the Home/Library reload is not exercised; tests cover the listener-key change and the reload rules.
-  - Beyond Android: switching back to a listener paints their Home from the shelves they had when we left (Android blanks Home to Loading on every switch); the fresh first page merges into it shelf by shelf, and signing out drops the snapshots. Tests: BitChordTests/HomeFeedTests.testSwitchingBackPaintsTheListenersHomeFromTheirSnapshot, BitChordTests/HomeFeedTests.testOverASnapshotTheShelvesThatLandBeforeTheCoreFeedStay, BitChordTests/HomeFeedTests.testOverASnapshotTheCoreFeedLandingFirstLeavesRoomForTheRest, BitChordTests/HomeFeedTests.testSigningOutDropsTheHomeSnapshots
+  - Beyond Android: switching back to a listener paints their Home from the shelves they had when we left (Android blanks Home to Loading on every switch); the fresh first page merges into it shelf by shelf, and signing out drops the snapshots. Tests: AuvioTests/HomeFeedTests.testSwitchingBackPaintsTheListenersHomeFromTheirSnapshot, AuvioTests/HomeFeedTests.testOverASnapshotTheShelvesThatLandBeforeTheCoreFeedStay, AuvioTests/HomeFeedTests.testOverASnapshotTheCoreFeedLandingFirstLeavesRoomForTheRest, AuvioTests/HomeFeedTests.testSigningOutDropsTheHomeSnapshots
 - [x] **Library**
   - Playlists, Albums, Artists and Subscriptions shelves, each with "Show all". Liked Music appears as a playlist. Signed-out users see a sign-in prompt.
   - Files: `ui/screens/LibraryScreen.kt`, `ui/MainViewModel.kt`
   - Done: a signed-in user sees the same playlists as in the official app.
-  - Tests: BitChordTests/LibraryTests.testASignedInListenerSeesTheirShelvesWithLikedMusicAsAPlaylist, BitChordTests/LibraryTests.testSignedOutTheLibraryIsNotFetched, BitChordTests/LibraryTests.testShowAllRendersTheWholeShelf, BitChordTests/LibraryShelfLogicTests.testAShelfRowStopsAtFiveCardsWithShowAllBeyond
+  - Tests: AuvioTests/LibraryTests.testASignedInListenerSeesTheirShelvesWithLikedMusicAsAPlaylist, AuvioTests/LibraryTests.testSignedOutTheLibraryIsNotFetched, AuvioTests/LibraryTests.testShowAllRendersTheWholeShelf, AuvioTests/LibraryShelfLogicTests.testAShelfRowStopsAtFiveCardsWithShowAllBeyond
 - [x] **Likes and dislikes**
   - Like and dislike sync with the account. Disliking the song that's playing skips it.
   - Files: `data/LikeState.kt`, `ui/MainViewModel.kt`
   - Done: a song liked in the app shows as liked on music.youtube.com.
-  - Tests: InnerTubeTests/AccountWriteTests.testRatingsUseTheLikeEndpointsWithAVideoTarget, BitChordTests/LikesAndDislikesTests.testDislikingThePlayingSongFromTheMenuSkipsIt, PlaybackQueueTests/DislikeSkipPolicyTests.testDislikingThePlayingSongMovesTheQueueOn, BitChordTests/RatingsReachTheAccountTests.testLikingAndDislikingASongSendsTheRatingToYouTubeMusic
+  - Tests: InnerTubeTests/AccountWriteTests.testRatingsUseTheLikeEndpointsWithAVideoTarget, AuvioTests/LikesAndDislikesTests.testDislikingThePlayingSongFromTheMenuSkipsIt, PlaybackQueueTests/DislikeSkipPolicyTests.testDislikingThePlayingSongMovesTheQueueOn, AuvioTests/RatingsReachTheAccountTests.testLikingAndDislikingASongSendsTheRatingToYouTubeMusic
 - [x] **Playlist management**
   - Create (Private, Unlisted or Public), rename, delete, pin, add or remove songs, add from the suggested songs.
   - Files: `ui/components/PlaylistPickerSheet.kt`, `BrowseActionsSheet.kt`, `ui/MainViewModel.kt`
   - Done: user creates a playlist, adds 2 songs, renames it, and the changes appear on the web.
-  - Tests: BitChordTests/PlaylistManagementTests.testCreatingAddingTwoSongsAndRenamingShowsEverywhere, BitChordTests/PlaylistManagementTests.testRemovingASongAndDeletingAPlaylist, BitChordTests/PlaylistManagementTests.testAddingASuggestedSongMovesItIntoThePlaylist, InnerTubeTests/AccountWriteTests.testCreatingAPlaylistSendsPrivacyAndSeedsAndReadsTheId
+  - Tests: AuvioTests/PlaylistManagementTests.testCreatingAddingTwoSongsAndRenamingShowsEverywhere, AuvioTests/PlaylistManagementTests.testRemovingASongAndDeletingAPlaylist, AuvioTests/PlaylistManagementTests.testAddingASuggestedSongMovesItIntoThePlaylist, InnerTubeTests/AccountWriteTests.testCreatingAPlaylistSendsPrivacyAndSeedsAndReadsTheId
   - Note: Only an Unlisted create is tested end to end; Private and Public use the same code path. Pinning: `PlaylistManagementTests.testPinningIsCappedAtFive`.
 - [x] **History**
   - The account's listening history. Tapping a row plays from that point.
   - Files: `ui/screens/HistoryScreen.kt`
   - Done: the last song played appears at the top.
-  - Tests: BitChordTests/HistoryTests.testTheHistoryLoadsAndTappingARowPlaysFromThere, BitChordTests/HistoryTests.testSignedOutOrEmptyHistorySaysSo
+  - Tests: AuvioTests/HistoryTests.testTheHistoryLoadsAndTappingARowPlaysFromThere, AuvioTests/HistoryTests.testSignedOutOrEmptyHistorySaysSo
 
 ### 2.6 Downloads and offline
 
@@ -241,7 +241,7 @@ Core features come first. Each item has: what the user can do, the source files,
   - Songs, Artists and Albums tabs; search; sort; multi-select delete.
   - Files: `ui/screens/LocalMusicScreen.kt`, `download/DownloadStore.kt`
   - Done: user selects 3 downloads, deletes them, and the storage is freed.
-  - Tests: BitChordTests/DownloadsScreenTests.testSelectingThreeDownloadsAndDeletingThemFreesTheirStorage, BitChordTests/DownloadsScreenTests.testTheTabsGroupSortAndFilterTheFolder, DownloadsTests/DownloadLibraryStorageTests.testMultiSelectDeleteFreesTheStorageItReports
+  - Tests: AuvioTests/DownloadsScreenTests.testSelectingThreeDownloadsAndDeletingThemFreesTheirStorage, AuvioTests/DownloadsScreenTests.testTheTabsGroupSortAndFilterTheFolder, DownloadsTests/DownloadLibraryStorageTests.testMultiSelectDeleteFreesTheStorageItReports
 - [x] **Download settings**
   - Download quality (Standard, High, Lossless) and Wi-Fi only.
   - Files: `ui/screens/SettingsSheet.kt`, `data/settings/AppSettings.kt`
@@ -254,7 +254,7 @@ Core features come first. Each item has: what the user can do, the source files,
   - Two tracks overlap during the transition.
   - Files: `playback/CrossfadeController.kt`
   - Done: with a 6 s crossfade, the songs audibly overlap.
-  - Tests: PlaybackTests/CrossfadePlaybackTests.testBothTracksOverlapWithEqualPowerGains, PlaybackTests/CrossfadeCurveTests.testEqualPowerGainsHoldConstantPowerAcrossTheFade, BitChordCoreTests/AppSettingsTests.testRangesAreClamped
+  - Tests: PlaybackTests/CrossfadePlaybackTests.testBothTracksOverlapWithEqualPowerGains, PlaybackTests/CrossfadeCurveTests.testEqualPowerGainsHoldConstantPowerAcrossTheFade, AuvioCoreTests/AppSettingsTests.testRangesAreClamped
   - Note: Overlap is asserted on the gains of two real decks; hearing it is a device check.
 - [x] **Automix (beta)**
   - DJ-style transitions chosen by beat, tempo and vocal analysis.
@@ -266,7 +266,7 @@ Core features come first. Each item has: what the user can do, the source files,
   - Dynamic tone pad, or 7 manual bands with 16 presets; balance; automatic preamp.
   - Files: `playback/EqualizerProcessor.kt`, `EqualizerPreset.kt`, `EqualizerCurve.kt`, `ui/screens/EqualizerScreen.kt`
   - Done: the "Bass Boost" preset audibly boosts the low end.
-  - Tests: AudioDSPTests/EqualizerFrequencyResponseTests.testBassBoostRaisesTheLowEndAgainstA4kHzSine, AudioDSPTests/EqualizerFrequencyResponseTests.testBalanceTrimsOneSideOnly, AudioDSPTests/EqualizerPresetTests.testThereAreSixteenPresetsPlusCustom, BitChordTests/EqualizerScreenTests.testTheAutomaticPreampTakesBackBoost
+  - Tests: AudioDSPTests/EqualizerFrequencyResponseTests.testBassBoostRaisesTheLowEndAgainstA4kHzSine, AudioDSPTests/EqualizerFrequencyResponseTests.testBalanceTrimsOneSideOnly, AudioDSPTests/EqualizerPresetTests.testThereAreSixteenPresetsPlusCustom, AuvioTests/EqualizerScreenTests.testTheAutomaticPreampTakesBackBoost
 - [x] **Spatial audio (stereo widen)**
   - The app's own stereo widening, turned on with a toggle.
   - Files: `playback/SpatialAudioProcessor.kt`
@@ -284,22 +284,22 @@ Core features come first. Each item has: what the user can do, the source files,
   - 15, 30, 45 or 60 minutes, or "end of this track".
   - Files: `playback/SleepTimer.kt`, `ui/components/SongActionsSheet.kt`
   - Done: playback pauses when the 15 min timer runs out.
-  - Tests: PlaybackQueueTests/SleepTimerTests.testThePresetsAreTheFourTheMenuOffers, PlaybackTests/SleepTimerEngineTests.testTheTimerPausesAtItsDeadline, PlaybackTests/SleepTimerEngineTests.testEndOfTrackPausesOnTheNextTrackWithoutPlayingIt, BitChordTests/SleepTimerTests.testPlaybackPausesWhenTheTimerRunsOut
+  - Tests: PlaybackQueueTests/SleepTimerTests.testThePresetsAreTheFourTheMenuOffers, PlaybackTests/SleepTimerEngineTests.testTheTimerPausesAtItsDeadline, PlaybackTests/SleepTimerEngineTests.testEndOfTrackPausesOnTheNextTrackWithoutPlayingIt, AuvioTests/SleepTimerTests.testPlaybackPausesWhenTheTimerRunsOut
 - [x] **Quality upgrade and revert to original**
   - The app switches to a better copy of the same track while it plays. User can pin a track back to the YouTube original.
   - Files: `playback/QualityUpgrade.kt`, `OriginalVersion.kt`, `StreamChoice.kt`, `PlaybackFallback.kt`
   - Done: "Revert to original" plays YouTube's own upload, and stays that way after a relaunch.
-  - Tests: BitChordTests/QualityUpgradeWiringTests.testABelowRequestStreamIsSwappedForTheBetterCopyOnce, BitChordTests/RevertToOriginalTests.testRevertToOriginalPinsTheTrackAndTheMenuThenOffersTheWayBack, PlaybackPolicyTests/OriginalVersionPinTests.testAPinSurvivesARelaunch
+  - Tests: AuvioTests/QualityUpgradeWiringTests.testABelowRequestStreamIsSwappedForTheBetterCopyOnce, AuvioTests/RevertToOriginalTests.testRevertToOriginalPinsTheTrackAndTheMenuThenOffersTheWayBack, PlaybackPolicyTests/OriginalVersionPinTests.testAPinSurvivesARelaunch
 - [x] **Switch between song and music video**
   - Changes version and lines up the playback position across the two.
   - Files: `playback/smart/VersionAudioAligner.kt`, `playback/PlayerConnection.kt`
   - Done: switching versions carries on from about the same spot in the song.
-  - Tests: BitChordTests/VersionSwitchWiringTests.testSwitchingVersionsLandsAtTheAlignedPosition, BitChordTests/VersionSwitchTests.testConvertingToVideoCarriesOnFromAboutTheSameSpot, AutomixTests/VersionAudioAlignerTests.testAMusicVideoWithAnIntroSkitLinesUpWithTheSong
+  - Tests: AuvioTests/VersionSwitchWiringTests.testSwitchingVersionsLandsAtTheAlignedPosition, AuvioTests/VersionSwitchTests.testConvertingToVideoCarriesOnFromAboutTheSameSpot, AutomixTests/VersionAudioAlignerTests.testAMusicVideoWithAnIntroSkitLinesUpWithTheSong
 - [ ] **Audio output picker**
   - Lists outputs with a volume control.
   - Files: `ui/player/AudioOutputSheet.kt`, `ui/player/AudioOutput.kt`, `playback/AudioRouting.kt`
   - Done on iOS: the system route picker opens and switches to AirPods.
-  - Tests (what exists): BitChordTests/AudioOutputPickerTests.testTheSheetCarriesTheSystemRoutePickerAndTheVolume, PlaybackPolicyTests/AudioRoutingTests.testOneRowPerDeviceWithTheMediaProfilePreferred
+  - Tests (what exists): AuvioTests/AudioOutputPickerTests.testTheSheetCarriesTheSystemRoutePickerAndTheVolume, PlaybackPolicyTests/AudioRoutingTests.testOneRowPerDeviceWithTheMediaProfilePreferred
   - Gap: device-only: switching to AirPods through the system route picker needs hardware. The sheet with the `AVRoutePickerView` and the volume control, and the output listing, are tested (tests above).
 - [x] **Audio pipeline dialog**
   - Shows the chain from source to output, and whether the audio is changed along the way.
@@ -308,7 +308,7 @@ Core features come first. Each item has: what the user can do, the source files,
     track on a 48 kHz route reads "Passthrough"; the route's own rate and its conversion sit on
     Output Device's "System" row, and the verdict names iOS as the converter. With EQ on, the
     dialog shows the signal as altered. A tap-less item's DSP rows read "Bypassed" / "—".
-  - Tests: PlaybackPolicyTests/AudioPipelineTests.testTheResamplerStageSeparatesTheAppStageFromTheRoute, BitChordTests/AudioPipelineDialogTests.testWithTheEqualizerOnTheSignalReadsAsAltered, BitChordTests/AudioPipelineDialogTests.testTheDialogRendersAndMarksAnAlteredSignal, PlaybackPolicyTests/AudioSignalAlterationTests.testTheEqualizerAltersTheSignal
+  - Tests: PlaybackPolicyTests/AudioPipelineTests.testTheResamplerStageSeparatesTheAppStageFromTheRoute, AuvioTests/AudioPipelineDialogTests.testWithTheEqualizerOnTheSignalReadsAsAltered, AuvioTests/AudioPipelineDialogTests.testTheDialogRendersAndMarksAnAlteredSignal, PlaybackPolicyTests/AudioSignalAlterationTests.testTheEqualizerAltersTheSignal
 
 ### 2.8 Sources
 
@@ -316,29 +316,29 @@ Core features come first. Each item has: what the user can do, the source files,
   - User adds HTTP add-on URLs, tests them, and drags to reorder.
   - Files: `data/sources/AddonSource.kt`, `data/sources/addon/*`, `ui/screens/SourcesScreen.kt`
   - Done: with a working add-on, stats for nerds shows FLAC.
-  - Tests: BitChordTests/SourcesScreenModelTests.testAddingAnAddonTestsItThenSavesItUnderItsOwnName, SourcesTests/AddonSourceTests.testCheckIdentifiesProbesAndSavesAnAddon, SourcesTests/AddonSourceTests.testTheRoutingFieldsBecomeTheFormatThePlayerIsToldAbout, SourcesTests/AddonOrderTests.testReorderingPutsTheAddonsInTheOrderGiven
+  - Tests: AuvioTests/SourcesScreenModelTests.testAddingAnAddonTestsItThenSavesItUnderItsOwnName, SourcesTests/AddonSourceTests.testCheckIdentifiesProbesAndSavesAnAddon, SourcesTests/AddonSourceTests.testTheRoutingFieldsBecomeTheFormatThePlayerIsToldAbout, SourcesTests/AddonOrderTests.testReorderingPutsTheAddonsInTheOrderGiven
 - [x] **JioSaavn source**
   - Optional source for AAC up to 320 kbps.
   - Files: `data/jiosaavn/JioSaavnService.kt`, `data/sources/JioSaavnSource.kt`
   - Done: with the toggle on and quality set to "High", some tracks play at 320 kbps.
-  - Tests: SourcesTests/JioSaavnTests.testStreamDecryptsTheDetailsAnswerIntoA320AacStream, SourcesTests/JioSaavnTests.testDecryptsTheRecordedMediaURLAndPicksThe320Rendition, SourcesTests/SourceRegistryTests.testThePlaybackListFollowsTheConnectionsCeiling, BitChordTests/SourcesScreenModelTests.testTurningJioSaavnOnAsksFirstThenEnablesIt
+  - Tests: SourcesTests/JioSaavnTests.testStreamDecryptsTheDetailsAnswerIntoA320AacStream, SourcesTests/JioSaavnTests.testDecryptsTheRecordedMediaURLAndPicksThe320Rendition, SourcesTests/SourceRegistryTests.testThePlaybackListFollowsTheConnectionsCeiling, AuvioTests/SourcesScreenModelTests.testTurningJioSaavnOnAsksFirstThenEnablesIt
 - [x] **Legacy JS module sources**
   - Existing module configs still run, in JavaScriptCore on iOS (QuickJS on Android). New ones can't be added.
   - Files: `data/sources/ModuleSource.kt`, `data/sources/module/*`
   - Done: see open question Q4.
-  - Tests: SourcesTests/ModuleSourceTests.testTheEngineKeepsModuleStateBetweenCallsAndPassesArgumentsAsValues, SourcesTests/ModuleSourceTests.testSearchFansOutToEveryModuleAndInterleavesTheirAnswers, SourcesTests/SourceFormatDetectionTests.testTheRegistryRefusesToAddANewModuleIndexButKeepsEditingAnExistingOne, BitChordTests/SourcesScreenModelTests.testAStoredLegacyModuleIsListedEditableAndRemovable
+  - Tests: SourcesTests/ModuleSourceTests.testTheEngineKeepsModuleStateBetweenCallsAndPassesArgumentsAsValues, SourcesTests/ModuleSourceTests.testSearchFansOutToEveryModuleAndInterleavesTheirAnswers, SourcesTests/SourceFormatDetectionTests.testTheRegistryRefusesToAddANewModuleIndexButKeepsEditingAnExistingOne, AuvioTests/SourcesScreenModelTests.testAStoredLegacyModuleIsListedEditableAndRemovable
   - Note: Description corrected: the iOS engine runs module configs in JavaScriptCore (`ModuleScriptEngine.swift`), not QuickJS (see section 4). Q4 recommended dropping them, but they were ported.
 - [x] **SMB network library**
   - Browse and stream from an SMB share.
   - Files: `data/smb/*`, `playback/SmbDataSource.kt`
   - Done: user connects to a NAS and plays a FLAC file.
-  - Tests: NetworkLibraryTests/RemoteAudioSourceTests.testSmbSourceReadsRanges, BitChordTests/NetworkLibraryScreenTests.testAnSmbShareListsItsFlacFilesAsAlbums, AudioCacheTests/ResourceLoaderPlaybackTests.testCustomDataSourcePlugsIn, BitChordTests/NetworkSourceWiringTests.testAnSmbRowGetsASourceOnlyWhileAShareIsSaved
+  - Tests: NetworkLibraryTests/RemoteAudioSourceTests.testSmbSourceReadsRanges, AuvioTests/NetworkLibraryScreenTests.testAnSmbShareListsItsFlacFilesAsAlbums, AudioCacheTests/ResourceLoaderPlaybackTests.testCustomDataSourcePlugsIn, AuvioTests/NetworkSourceWiringTests.testAnSmbRowGetsASourceOnlyWhileAShareIsSaved
   - Note: the SMB test stops at the source, because a share can't be stood up in a test; reading from a real server is only in the opt-in `NetworkLibraryLiveTests` (macOS, `BITCHORD_LIVE_TESTS=1`).
 - [x] **WebDAV network library**
   - Browse and stream from a WebDAV server, and upload local tracks to it.
   - Files: `data/webdav/*`
   - Done: user connects, plays a track, and uploads a download.
-  - Tests: NetworkLibraryTests/RemoteAudioSourceTests.testWebDavSourceReadsRanges, NetworkLibraryTests/WebDavUploadsTests.testBatchUploadsNewFiles, BitChordTests/NetworkLibraryScreenTests.testUploadingADownloadAsksAboutAClashAndReportsTheSummary, BitChordTests/NetworkSourceWiringTests.testAWebDavRowIsReadFromItsServerWithTheSavedLogin
+  - Tests: NetworkLibraryTests/RemoteAudioSourceTests.testWebDavSourceReadsRanges, NetworkLibraryTests/WebDavUploadsTests.testBatchUploadsNewFiles, AuvioTests/NetworkLibraryScreenTests.testUploadingADownloadAsksAboutAClashAndReportsTheSummary, AuvioTests/NetworkSourceWiringTests.testAWebDavRowIsReadFromItsServerWithTheSavedLogin
 
 ### 2.9 Social and integrations
 
@@ -346,19 +346,19 @@ Core features come first. Each item has: what the user can do, the source files,
   - Create or join a party with a 6-character code, a QR code or a link. Up to 5 devices share playback and queue. The host can lock controls, kick members and set the party size. Custom server supported.
   - Files: `data/listentogether/*`, `playback/PartySync.kt`, `PartyPersonalQueueStash.kt`, `ui/screens/ListenTogetherScreen.kt`, `ListenTogetherSheets.kt`, `PartyServerEditor.kt`, `ui/player/ListenTogetherMembersSheet.kt`, `ui/components/QrCode.kt`, `backend/`
   - Done: an iPhone and an Android phone join the same party, and play, pause and skip stay in sync.
-  - Tests: BitChordTests/ListenTogetherFlowTests.testTheHostSetsTheSizeWithinItsBoundsLocksControlsAndRemovesPeople, BitChordTests/ListenTogetherFlowTests.testATypedCodeIsLettersAndDigitsUpperCasedAndSixLong, ListenTogetherTests/PartySyncCoordinatorTests.testFollowsHostPause, ListenTogetherTests/JamInviteLinkTests.testSchemeRoundTrip
+  - Tests: AuvioTests/ListenTogetherFlowTests.testTheHostSetsTheSizeWithinItsBoundsLocksControlsAndRemovesPeople, AuvioTests/ListenTogetherFlowTests.testATypedCodeIsLettersAndDigitsUpperCasedAndSixLong, ListenTogetherTests/PartySyncCoordinatorTests.testFollowsHostPause, ListenTogetherTests/JamInviteLinkTests.testSchemeRoundTrip
   - Note: The QR code and custom server are covered by `ListenTogetherFlowTests.testTheInviteQRCodeDrawsOneDotPerDarkModule` and `PartyServerEditorTests.testTestSaysWhetherTheServerAnswersAndSaveStoresIt`. An iPhone and an Android phone in one party is a manual check; the only live end-to-end test (`ListenTogetherTests/PartyLiveE2ETests.testHostAndGuestStayInSync`) is opt-in and macOS-only.
 - [x] **Scrobbling**
   - Last.fm and Libre.fm (username/password or browser login) and ListenBrainz (token), with timing options.
   - Files: `data/scrobbling/*`, `ui/screens/AccountAndScrobblingScreen.kt`
   - Done: a played track appears on the user's Last.fm profile.
-  - Tests: IntegrationsTests/ScrobbleTimingTests.testHalfDurationBelowTheCap, IntegrationsTests/LastFMRequestTests.testScrobbleEncodingUsesIndexedKeys, IntegrationsTests/ListenBrainzPayloadTests.testSubmitSendsTokenHeader, BitChordTests/ScrobblingSettingsTests.testTheTimingOptionsStepLikeAndroid, BitChordTests/ScrobblingWiringTests.testThePasswordLoginSendsASignedMobileSessionRequestAndReturnsTheSession, BitChordTests/ScrobblingWiringTests.testAPlayedTrackIsSentToLastfmAsNowPlayingThenScrobbled, BitChordTests/ScrobblingWiringTests.testPlayingNowAndTheFinishedListenReachListenBrainzWithTheToken
+  - Tests: IntegrationsTests/ScrobbleTimingTests.testHalfDurationBelowTheCap, IntegrationsTests/LastFMRequestTests.testScrobbleEncodingUsesIndexedKeys, IntegrationsTests/ListenBrainzPayloadTests.testSubmitSendsTokenHeader, AuvioTests/ScrobblingSettingsTests.testTheTimingOptionsStepLikeAndroid, AuvioTests/ScrobblingWiringTests.testThePasswordLoginSendsASignedMobileSessionRequestAndReturnsTheSession, AuvioTests/ScrobblingWiringTests.testAPlayedTrackIsSentToLastfmAsNowPlayingThenScrobbled, AuvioTests/ScrobblingWiringTests.testPlayingNowAndTheFinishedListenReachListenBrainzWithTheToken
   - Note: "Browser login" is not in the Android UI either (`LastFM.kt` defines `getToken`/`getSession`/`getAuthUrl` but nothing calls them), and Libre.fm works only through the `lastfmEndpoint` setting on both platforms (`LastFMRequestTests.testLibreFmAuthURL`).
 - [ ] **Discord Rich Presence**
   - Shows the current song as a Discord status.
   - Files: `data/discord/*`, `com/my/kizzy/*`, `auth/DiscordLoginScreen.kt`, `ui/screens/DiscordScreen.kt`
   - Done: see open question Q3.
-  - Tests (what exists): IntegrationsTests/DiscordGatewayHandshakeTests.testHelloIdentifyHeartbeatPresence, IntegrationsTests/DiscordGatewayCloseCodeTests.testRejectedTokenStopsTheGatewayForGood, IntegrationsTests/DiscordGatewayCloseCodeTests.testANewSessionPublishesThePresenceOnce, IntegrationsTests/DiscordPresenceBuildingTests.testButtonsResolveVariablesAndCarryURLs, BitChordTests/DiscordPresenceScreenTests.testAPastedTokenIsVerifiedBeforeItIsSaved
+  - Tests (what exists): IntegrationsTests/DiscordGatewayHandshakeTests.testHelloIdentifyHeartbeatPresence, IntegrationsTests/DiscordGatewayCloseCodeTests.testRejectedTokenStopsTheGatewayForGood, IntegrationsTests/DiscordGatewayCloseCodeTests.testANewSessionPublishesThePresenceOnce, IntegrationsTests/DiscordPresenceBuildingTests.testButtonsResolveVariablesAndCarryURLs, AuvioTests/DiscordPresenceScreenTests.testAPastedTokenIsVerifiedBeforeItIsSaved
   - Gap: device-only: a real status on a Discord account needs a live account and gateway, and iOS suspends the socket in the background (section 4). The gateway handshake is tested against a local fake server. Nothing tests `DiscordPresenceObserver`. `DiscordGatewayHandshakeTests.testAReadyOverOneMebibyteStillOpensTheSession` used to flake because the fake gateway's 100 ms heartbeat interval raced its 3 MiB READY. Q3 recommends not shipping this in v1, though it is built.
 
 ### 2.10 Replay (listening recap)
@@ -367,22 +367,22 @@ Core features come first. Each item has: what the user can do, the source files,
   - Top songs, artists, albums and genres, plus listening habits, for this month, this year or all time.
   - Files: `ui/replay/ReplayScreen.kt`, `ReplayModel.kt`, `ReplayCard.kt`, `data/stats/*`
   - Done: after an hour of listening, Replay shows the right top artist.
-  - Tests: ReplayTests/ReplayAggregationTests.testPeriodsFilterMonths, ReplayTests/ReplayAggregationTests.testRanksByMinutesThenPlays, ReplayTests/ReplayRecorderThresholdTests.testPlayCountedOnceAtThreshold, BitChordTests/ReplayStatsPageTests.testThePageOpensOnThisYearAndSwitchingPeriodReadsThatPeriod
+  - Tests: ReplayTests/ReplayAggregationTests.testPeriodsFilterMonths, ReplayTests/ReplayAggregationTests.testRanksByMinutesThenPlays, ReplayTests/ReplayRecorderThresholdTests.testPlayCountedOnceAtThreshold, AuvioTests/ReplayStatsPageTests.testThePageOpensOnThisYearAndSwitchingPeriodReadsThatPeriod
 - [x] **Replay stories**
   - 8 full-screen cards. Tap to move, hold to pause.
   - Files: `ui/replay/ReplayStories.kt`
   - Done: user taps through all 8 cards.
-  - Tests: BitChordTests/ReplayStoriesTests.testTappingOnTheRightWalksThroughAllEightCardsAndTheLeftGoesBack, BitChordTests/ReplayStoriesTests.testHoldingStopsTheClockAndACardMovesOnAfterFourteenSeconds
+  - Tests: AuvioTests/ReplayStoriesTests.testTappingOnTheRightWalksThroughAllEightCardsAndTheLeftGoesBack, AuvioTests/ReplayStoriesTests.testHoldingStopsTheClockAndACardMovesOnAfterFourteenSeconds
 - [x] **Share Replay poster**
   - Share the poster as an image, or save it to Photos.
   - Files: `ui/replay/ReplayPoster.kt`, `ReplayShareSheet.kt`
   - Done: the poster opens in the iOS share sheet and saves to Photos.
-  - Tests: BitChordTests/ReplayPosterShareTests.testThePosterIsNineBySixteenAtTenEightyByNineteenTwenty, BitChordTests/ReplayPosterShareTests.testSaveDrawsThePosterAndSavesItOnceToPhotos, BitChordTests/ReplayPosterShareTests.testARefusedSaveCanBeTriedAgain
+  - Tests: AuvioTests/ReplayPosterShareTests.testThePosterIsNineBySixteenAtTenEightyByNineteenTwenty, AuvioTests/ReplayPosterShareTests.testSaveDrawsThePosterAndSavesItOnceToPhotos, AuvioTests/ReplayPosterShareTests.testARefusedSaveCanBeTriedAgain
   - Note: The photo saver is injected and the system share sheet is only render-tested; the real Photos write and share sheet are a device check.
 - [x] **"Play your Replay"**
   - Files: `ui/replay/ReplayScreen.kt`
   - Done: tapping it opens the Replay stories at the first card.
-  - Tests: BitChordTests/PlayYourReplayTests.testPlayYourReplayOpensTheStoriesAtTheIntro, BitChordTests/ReplayStatsPageTests.testAPeriodWithNothingPlayedShowsTheEmptyState
+  - Tests: AuvioTests/PlayYourReplayTests.testPlayYourReplayOpensTheStoriesAtTheIntro, AuvioTests/ReplayStatsPageTests.testAPeriodWithNothingPlayedShowsTheEmptyState
   - Note: Done line corrected: on Android the button runs `onOpenStory(ReplayStoryPage.INTRO)` (`ui/replay/ReplayScreen.kt:183-185`), so it opens the stories at the first card and queues nothing. iOS matches. `replayQueueSongs` exists and is tested (`ReplayTests/ReplayStoryContentTests.testReplayQueueIsRankedSongs`) but nothing calls it.
 
 ### 2.11 Settings and app-level
@@ -391,47 +391,47 @@ Core features come first. Each item has: what the user can do, the source files,
   - Sections: Audio quality, Downloads, Playback, Appearance, Performance, Local music, Storage, Your data, Miscellaneous, Language, Advanced.
   - Files: `ui/screens/SettingsSheet.kt`, `data/settings/AppSettings.kt`
   - Done: searching "crossfade" finds the setting.
-  - Tests: BitChordTests/SettingsSearchTests.testSearchingCrossfadeFindsTheSetting, BitChordTests/SettingsSearchTests.testABlankQueryShowsEveryGroupInAndroidsOrder, BitChordTests/SettingsSearchTests.testAHiddenRowsKeywordFindsTheSwitchThatShowsIt
+  - Tests: AuvioTests/SettingsSearchTests.testSearchingCrossfadeFindsTheSetting, AuvioTests/SettingsSearchTests.testABlankQueryShowsEveryGroupInAndroidsOrder, AuvioTests/SettingsSearchTests.testAHiddenRowsKeywordFindsTheSwitchThatShowsIt
   - Note: iOS has no Performance or Local music groups, by design (section 3: the system handles ProMotion, and MediaStore scanning is out of scope); `SettingsSearchTests.testAndroidOnlyRowsAreNotListed` pins that.
 - [x] **Theme**
   - System, Light or Dark. Reduce animation, reduce blur, full-screen cover art.
   - Files: `ui/theme/Theme.kt`, `ui/screens/SettingsSheet.kt`
   - Done: switching to Light changes every screen.
-  - Tests: BitChordTests/SettingsThemeTests.testTheThemeRowOffersSystemLightAndDarkAndLightForcesLight, BitChordTests/ThemeModeTests.testThemeModesMapOntoTheColorScheme, BitChordTests/CanvasBackdropTests.testReducedMotionCuts, BitChordTests/ThemeWiringTests.testLightAndDarkAreForcedOnEveryScreenWhateverTheDeviceUses, BitChordTests/ThemeWiringTests.testReduceBlurTakesTheBlurOffTheLyricsLikeSwitchingTheLyricsBlurOff
+  - Tests: AuvioTests/SettingsThemeTests.testTheThemeRowOffersSystemLightAndDarkAndLightForcesLight, AuvioTests/ThemeModeTests.testThemeModesMapOntoTheColorScheme, AuvioTests/CanvasBackdropTests.testReducedMotionCuts, AuvioTests/ThemeWiringTests.testLightAndDarkAreForcedOnEveryScreenWhateverTheDeviceUses, AuvioTests/ThemeWiringTests.testReduceBlurTakesTheBlurOffTheLyricsLikeSwitchingTheLyricsBlurOff
   - Note: Reduce blur is checked on the lyrics panel. The other places that read the setting (the mini player, the sheet and alert backgrounds, the player backdrop) are not each asserted.
 - [x] **App icon** (Android 1.8.2)
   - Settings → Advanced → App icon: Default, Monochrome, Liquid Glass Dark, Liquid Glass Clear, Liquid Glass Clear Dark.
   - Files: `AppIcon.kt`, `ui/screens/SettingsSheet.kt`, `AndroidManifest.xml` (activity-aliases)
   - Done: picking a tile changes the home-screen icon after the system's confirmation.
-  - Tests: BitChordTests/AppIconPickerTests.testEveryChoiceShipsAsAnAlternateIcon, BitChordTests/AppIconPickerTests.testEveryChoiceHasItsPreviewTileInLightAndDark, BitChordTests/AppIconPickerTests.testTheRowSitsInAdvancedAndAnswersAndroidsKeywords
+  - Tests: AuvioTests/AppIconPickerTests.testEveryChoiceShipsAsAnAlternateIcon, AuvioTests/AppIconPickerTests.testEveryChoiceHasItsPreviewTileInLightAndDark, AuvioTests/AppIconPickerTests.testTheRowSitsInAdvancedAndAnswersAndroidsKeywords
   - Note: Android's Liquid Glass (light) is the iOS default icon, and its light, dark and clear forms are also the home screen's own Dark, Clear and Tinted styles. The Samsung and Pixel variants differ only in their mask, and iOS draws one shape, so they aren't ported, and the three Neon icons are left out on size (each icon is about 6 MB of pre-rendered images in the IPA). Mac Catalyst has no row (`supportsAlternateIcons` is false). Device-only: the icon change itself and the system alert can't be driven from tests.
 - [x] **App language**
   - English plus 15 languages: de, es, fr, he (right-to-left), hi, id, it, ja, pl, pt, ru, th, tr, vi, zh.
   - Files: `res/values-*/strings.xml`, `ui/components/AppLanguageDialog.kt`
   - Done: switching to Hebrew mirrors the layout right to left.
-  - Tests: BitChordTests/AppLanguageTests.testTheSixteenLanguagesInAndroidsOrderAllShip, BitChordTests/AppLanguageTests.testChoosingHebrewMirrorsTheLayoutAndRebuildsTheUI, BitChordTests/LocalizationTests.testEveryShippedLanguageHasALocalizationBundle
+  - Tests: AuvioTests/AppLanguageTests.testTheSixteenLanguagesInAndroidsOrderAllShip, AuvioTests/AppLanguageTests.testChoosingHebrewMirrorsTheLayoutAndRebuildsTheUI, AuvioTests/LocalizationTests.testEveryShippedLanguageHasALocalizationBundle
 - [x] **Backup and restore**
   - Export or import settings and listening stats as JSON. Credentials are not included.
   - Files: `data/stats/Backup.kt`
   - Done: a file exported on one iPhone restores stats on another.
-  - Tests: BitChordTests/SettingsBackupTests.testAFileExportedOnOnePhoneRestoresStatsAndSettingsOnAnother, BitChordCoreTests/SettingsBackupTests.testCredentialsAndDeviceLocalKeysAreNeverExported, BitChordCoreTests/SettingsBackupTests.testRestoresABackupWrittenByAndroid, ReplayTests/ReplayBackupTests.testRoundTrip
+  - Tests: AuvioTests/SettingsBackupTests.testAFileExportedOnOnePhoneRestoresStatsAndSettingsOnAnother, AuvioCoreTests/SettingsBackupTests.testCredentialsAndDeviceLocalKeysAreNeverExported, AuvioCoreTests/SettingsBackupTests.testRestoresABackupWrittenByAndroid, ReplayTests/ReplayBackupTests.testRoundTrip
   - Note: The `.fileExporter`/`.fileImporter` UI is not driven; the export and restore logic is.
 - [x] **Storage controls**
   - Song cache limit, clear song cache, clear image cache.
   - Files: `ui/screens/SettingsSheet.kt`, `playback/AudioCache.kt`
   - Done: "Clear song cache" frees the space it reports.
-  - Tests: BitChordTests/SettingsStorageTests.testClearSongCacheFreesTheSpaceItReports, BitChordTests/SettingsStorageTests.testClearImageCacheEmptiesTheDiskCache, BitChordTests/SongCacheLimitTests.testTheSliderRunsFrom512MBTo10GBIn512MBNotches
+  - Tests: AuvioTests/SettingsStorageTests.testClearSongCacheFreesTheSpaceItReports, AuvioTests/SettingsStorageTests.testClearImageCacheEmptiesTheDiskCache, AuvioTests/SongCacheLimitTests.testTheSliderRunsFrom512MBTo10GBIn512MBNotches
 - [ ] **Deep links and sharing into the app**
   - Opens `music.youtube.com`, `youtube.com` and `youtu.be` links, shared text, and party invites.
   - Files: `playback/MusicLink.kt`, `data/listentogether/JamInviteLink.kt`, `MainActivity.kt`
   - Done: tapping a YouTube Music album link in Messages opens that album in the app.
-  - Tests (what exists): BitChordTests/DeepLinkRoutingTests.testAYouTubeMusicAlbumLinkOpensThatAlbum, BitChordTests/DeepLinkRoutingTests.testAPartyInviteOpensListenTogetherWithTheCodeWaiting, BitChordTests/DeepLinkShareTests.testSharedTextWithALinkInItOpensTheSong, InnerTubeTests/MusicLinkTests.testWatchLinksOnEveryYouTubeHostPlayTheVideo
+  - Tests (what exists): AuvioTests/DeepLinkRoutingTests.testAYouTubeMusicAlbumLinkOpensThatAlbum, AuvioTests/DeepLinkRoutingTests.testAPartyInviteOpensListenTogetherWithTheCodeWaiting, AuvioTests/DeepLinkShareTests.testSharedTextWithALinkInItOpensTheSong, InnerTubeTests/MusicLinkTests.testWatchLinksOnEveryYouTubeHostPlayTheVideo
   - Gap: Universal Links are not set up: `App/Config/BitChord.entitlements` has no associated-domains entry, so `https://bitchord.kushagrasingh.in/...` party invites can't open the app (Q13: needs the `apple-app-site-association` file hosted). Only the `bitchord://` scheme and the share extension work. Tapping a YouTube Music link in Messages can't open the app on iOS (section 4), so the share extension is the equivalent; the extension is tested only at the handoff logic level.
 - [x] **Haptics**
   - Named haptic patterns that respect the system setting.
   - Files: `ui/haptics/Haptics.kt`
   - Done: liking a song gives a light tap.
-  - Tests: BitChordTests/HapticPatternTests.testLikingASongIsALightTap, BitChordTests/HapticNamedPatternTests.testOppositePatternsMirrorEachOther
+  - Tests: AuvioTests/HapticPatternTests.testLikingASongIsALightTap, AuvioTests/HapticNamedPatternTests.testOppositePatternsMirrorEachOther
   - Note: The like button's call into `Haptics` isn't tested; respecting the system haptics setting is left to the system feedback generators and can't be tested.
 
 ### 2.12 System surfaces
@@ -440,19 +440,19 @@ Core features come first. Each item has: what the user can do, the source files,
   - Android has 3 sizes (2×2, 4×2, 4×1) with play/pause, previous, next, like and shuffle.
   - Files: `widget/*`, `res/xml/widget_media_*.xml`
   - Done: the small and medium widgets show the current song, and play/pause works.
-  - Tests (what exists): BitChordTests/HomeScreenWidgetTests.testTheWidgetsButtonsDriveThePlayer, BitChordTests/HomeScreenWidgetTests.testEachWidgetIntentReachesTheAppsHandler, BitChordTests/HomeScreenWidgetTests.testTheWidgetShowsTheCurrentSongAndTheToggleFollowsPlayWhenReady, BitChordTests/WidgetSnapshotTests.testPlayingWritesWhatTheWidgetShows
+  - Tests (what exists): AuvioTests/HomeScreenWidgetTests.testTheWidgetsButtonsDriveThePlayer, AuvioTests/HomeScreenWidgetTests.testEachWidgetIntentReachesTheAppsHandler, AuvioTests/HomeScreenWidgetTests.testTheWidgetShowsTheCurrentSongAndTheToggleFollowsPlayWhenReady, AuvioTests/WidgetSnapshotTests.testPlayingWritesWhatTheWidgetShows
   - Gap: device-only: the widgets' timelines and the extension-to-app intent hop need a device (or a widget-capable simulator session). The app-side logic and a render smoke test are covered (tests above).
 - [ ] **Car integration**
   - Android Auto has a browse tree (Recents, Quick picks, Playlists, Liked, Downloads, Local), search, and Radio and Revert buttons.
   - Files: `playback/PlaybackService.kt`, `res/xml/automotive_app_desc.xml`, `app/src/androidTest/.../AndroidAutoMediaLibraryTest.kt`
   - Done: see open question Q7.
-  - Tests (what exists): BitChordTests/CarIntegrationTests.testTheRootHasTheAndroidAutoFoldersInOrder, BitChordTests/CarIntegrationTests.testSearchListsSongsThenPagesOnceEachAndIsCached, BitChordTests/CarIntegrationTests.testNowPlayingCarriesFavoriteShuffleRadioAndRevert, BitChordTests/CarIntegrationTests.testTheTemplatesAreBuiltForEveryFolder
+  - Tests (what exists): AuvioTests/CarIntegrationTests.testTheRootHasTheAndroidAutoFoldersInOrder, AuvioTests/CarIntegrationTests.testSearchListsSongsThenPagesOnceEachAndIsCached, AuvioTests/CarIntegrationTests.testNowPlayingCarriesFavoriteShuffleRadioAndRevert, AuvioTests/CarIntegrationTests.testTheTemplatesAreBuiltForEveryFolder
   - Gap: device-only: nothing has been run in the CarPlay simulator or a head unit, and `BitChord.entitlements` has no `com.apple.developer.carplay-audio` entitlement (Q7: request it from Apple). The browse tree, search and now-playing templates are built and tested.
 - [ ] **Voice "play X"**
   - A spoken request plays the best match. A bare "play music" resumes.
   - Files: `playback/MusicLink.kt`
   - Done: "Hey Siri, play Daft Punk in BitChord" plays a Daft Punk song.
-  - Tests (what exists): BitChordTests/VoicePlayTests.testPlayDaftPunkPlaysTheBestMatch, BitChordTests/VoicePlayTests.testABarePlayMusicResumesWhatWasPlaying, BitChordTests/VoicePlayTests.testSirisMediaSearchBecomesTheQuery, InnerTubeTests/MusicLinkTests.testAVoiceRequestPlaysItsBestMatchAndAnEmptyOneResumes
+  - Tests (what exists): AuvioTests/VoicePlayTests.testPlayDaftPunkPlaysTheBestMatch, AuvioTests/VoicePlayTests.testABarePlayMusicResumesWhatWasPlaying, AuvioTests/VoicePlayTests.testSirisMediaSearchBecomesTheQuery, InnerTubeTests/MusicLinkTests.testAVoiceRequestPlaysItsBestMatchAndAnEmptyOneResumes
   - Gap: the free-text path ("play Daft Punk in BitChord") goes through `INPlayMediaIntent`, but neither `BitChord.entitlements` nor the project has the Siri capability (`com.apple.developer.siri`), so Siri probably won't hand the app a spoken request; add the capability. The real Siri round trip is also device-only. The query parsing, best-match playing and bare "play music" resume are tested.
 
 ---
