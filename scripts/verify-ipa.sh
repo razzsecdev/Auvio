@@ -1,25 +1,37 @@
 #!/bin/bash
-# Check a sideload IPA the way a sideloader will read it: the signature verifies, and the app and
-# each extension carry the app-group entitlement (the sideloader remaps it; without it the widget
-# and share extension can't see the app's data). Prints the signature and entitlements for the log.
-#   scripts/verify-ipa.sh build/BitChord-<version>-<build>.ipa
 set -euo pipefail
-IPA=${1:?usage: verify-ipa.sh <ipa>}
-[ -f "$IPA" ] || { echo "no IPA at $IPA" >&2; exit 1; }
-
-DIR=$(mktemp -d)
-trap 'rm -rf "$DIR"' EXIT
-ditto -x -k "$IPA" "$DIR"
-APP="$DIR/Payload/BitChord.app"
-[ -d "$APP" ] || { echo "$IPA has no Payload/BitChord.app" >&2; exit 1; }
-
-# --deep covers the extensions and frameworks; --strict rejects a bundle changed after signing.
-codesign --verify --deep --strict --verbose=2 "$APP"
-for b in "$APP" "$APP"/PlugIns/*.appex; do
-  echo "== $(basename "$b")"
-  codesign -dv "$b" 2>&1 | grep -E '^(Identifier|Signature|Format)=' || true
-  ENT=$(codesign -d --entitlements :- "$b" 2>/dev/null)
-  echo "$ENT"
-  grep -q "group.com.music.auvio" <<<"$ENT" \
-    || { echo "$(basename "$b") lacks the app-group entitlement" >&2; exit 1; }
-done
+ipa=${1:?IPA required}
+mode=${2:-standard}
+[[ "$ipa" == *-NoPlugins.ipa ]] && mode=no-plugins
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+ditto -x -k "$ipa" "$tmp"
+app="$tmp/Payload/Auvio.app"
+[[ -d "$app" ]]
+if [[ "$mode" == standard ]]; then
+  codesign --verify --deep --strict "$app"
+  for target in BitChordWidget BitChordShare; do
+    test -d "$app/PlugIns/${target}Extension.appex"
+  done
+  for bundle in "$app" "$app"/PlugIns/*.appex; do
+    codesign -d --entitlements :- "$bundle" 2>/dev/null | python3 -c '
+import plistlib, sys
+assert plistlib.load(sys.stdin.buffer)["com.apple.security.application-groups"] == ["group.com.music.auvio"]
+'
+  done
+elif [[ "$mode" == no-plugins ]]; then
+  [[ ! -e "$app/PlugIns" && ! -e "$app/Watch" && ! -e "$app/_CodeSignature" ]]
+  [[ -z $(find "$app" \( -name "*.appex" -o -name "*.app" -o -name embedded.mobileprovision \) -mindepth 1 -print) ]]
+  exe=$(plutil -extract CFBundleExecutable raw -o - "$app/Info.plist")
+  ldid -e "$app/$exe" > "$tmp/entitlements.plist"
+  echo "NoPlugins binary entitlements:"
+  cat "$tmp/entitlements.plist"
+  python3 - "$tmp/entitlements.plist" <<'PY'
+import plistlib, sys
+with open(sys.argv[1], 'rb') as source:
+    entitlements = plistlib.load(source)
+assert not entitlements.keys() & {'com.apple.security.application-groups', 'aps-environment', 'com.apple.developer.siri'}
+PY
+else
+  exit 2
+fi

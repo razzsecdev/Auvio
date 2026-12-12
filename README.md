@@ -123,8 +123,8 @@ scripts/kit-test.sh --filter LyricsTests # one module's tests
 scripts/kit-build-ios.sh                 # compile BitChordKit for the iOS Simulator
 scripts/app-build.sh                     # compile the app, extensions and test bundles
 scripts/sim-test.sh                      # run the BitChord test plan on the "iPhone 16" simulator
-scripts/make-ipa.sh                      # build an unsigned Release IPA in build/
-scripts/verify-ipa.sh build/<file>.ipa   # check an IPA's signature and app-group entitlements
+scripts/make-ipa.sh                      # build both Release IPAs in build/ (requires ldid)
+scripts/verify-ipa.sh build/<file>.ipa   # verify a standard or NoPlugins archive
 ```
 
 The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `BITCHORD_SIM_NAME` picks a different simulator for `sim-test.sh`, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:BitChordTests`.
