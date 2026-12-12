@@ -23,11 +23,10 @@ enum RadioSeeds {
 
 struct RadioScreen: View {
     let feed: HomeFeedModel
+    let explore: ExploreModel
     @RequiredEnvironment(\.auvioAppModel) private var app
     @RequiredEnvironment(\.auvioPlayer) private var player
     @State private var loadingID: String?
-    @State private var moods: [MoodGenreSection] = []
-    @State private var error = false
     @State private var recent: [Song] = []
     @State private var listener: String?
     var motion = AuvioMotion()
@@ -36,6 +35,7 @@ struct RadioScreen: View {
     var body: some View {
         WithPerceptionTracking {
             let seeds = suggestions
+            let categories = explore.state
             let stations = listener == app.accounts.listenerKey ? recent : []
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -60,13 +60,17 @@ struct RadioScreen: View {
                     if seeds.count > 1 {
                         stationShelf("Start a station", songs: Array(seeds.dropFirst()))
                     }
-                    if error {
-                        BrowseMessage(message: L10n.couldntLoadTracks, actionTitle: L10n.retry) {
-                            Task { await loadMoods() }
+                    switch categories {
+                    case .loading:
+                        ProgressView().frame(maxWidth: .infinity).padding()
+                    case .error(let message):
+                        BrowseMessage(message: message, actionTitle: L10n.retry) {
+                            Task { await explore.load(app.repository) }
                         }
-                    }
-                    ForEach(moods, id: \.title) { section in
-                        MoodGenreGrid(section: section) { app.router.open(.moodGenre($0)) }
+                    case .success(let sections):
+                        ForEach(sections, id: \.title) { section in
+                            MoodGenreGrid(section: section) { app.router.open(.moodGenre($0)) }
+                        }
                     }
                 }
                 .padding(.bottom, 20)
@@ -76,9 +80,9 @@ struct RadioScreen: View {
             .task(id: app.accounts.listenerKey) {
                 listener = app.accounts.listenerKey
                 recent = readHistory()
-                await loadMoods()
+                if !explore.hasLoaded { Task { await explore.load(app.repository) } }
             }
-            .refreshable { await loadMoods() }
+            .refreshable { await explore.refresh(app.repository) }
             .accessibilityIdentifier("screen.radio")
         }
     }
@@ -176,17 +180,6 @@ struct RadioScreen: View {
             .disabled(loadingID != nil)
         }
         .padding(.bottom, 22)
-    }
-
-    private func loadMoods() async {
-        do {
-            let sections = try await app.repository.moodAndGenres()
-            guard !Task.isCancelled else { return }
-            moods = sections
-            error = false
-        } catch {
-            if !Task.isCancelled { self.error = moods.isEmpty }
-        }
     }
 
     private var historyKey: String { "radio.seeds." + (listener ?? "guest") }

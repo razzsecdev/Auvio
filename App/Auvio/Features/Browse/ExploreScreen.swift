@@ -1,5 +1,6 @@
 import AuvioCore
 import SwiftUI
+import PlaybackQueue
 import Perception
 
 /// Explore (ports ui/screens/ExploreScreen.kt and its place on the Explore tab in MainActivity.kt).
@@ -9,27 +10,36 @@ import Perception
 /// a tile opens its playlists (``MoodGenreScreen``). Pull to refresh.
 struct ExploreScreen: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
-    @State private var explore = ExploreModel()
+    let feed: HomeFeedModel?
+    @State private var explore: ExploreModel
+
+    @MainActor init(feed: HomeFeedModel? = nil, explore: ExploreModel? = nil) {
+        self.feed = feed
+        _explore = State(initialValue: explore ?? ExploreModel())
+    }
 
     var body: some View {
         WithPerceptionTracking {
 
         let state = explore.state
+        let discovery = feed.flatMap { $0.isLoaded(for: model.accounts.listenerKey) ? $0.discovery : nil } ?? []
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                // One container per state (see HomeScreen: rows of different branches sharing ids
-                // in one lazy stack keep drawing the old branch).
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(discovery.prefix(2), id: \.feedKey) { shelf in
+                    recommendations(shelf)
+                }
                 switch state {
                 case .loading:
                     ExploreSkeleton()
                 case .error(let message):
                     BrowseMessage(message: message, actionTitle: L10n.retry) { reload() }
                 case .success(let sections):
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(sections, id: \.title) { section in
-                            MoodGenreGrid(section: section) { model.router.open(.moodGenre($0)) }
-                        }
+                    ForEach(sections, id: \.title) { section in
+                        MoodGenreGrid(section: section) { model.router.open(.moodGenre($0)) }
                     }
+                }
+                ForEach(discovery.dropFirst(2), id: \.feedKey) { shelf in
+                    recommendations(shelf)
                 }
             }
             .padding(.bottom, 16)
@@ -52,6 +62,14 @@ struct ExploreScreen: View {
         .accessibilityIdentifier("screen.explore")
 
         }
+    }
+
+    private func recommendations(_ shelf: HomeShelf) -> some View {
+        HomeShelfRow(shelf: shelf, onOpen: { item in
+            BrowseNavigator(app: model).openCard(item, source: QueueSource(title: shelf.title, type: .explore))
+        }, onMenu: { item in
+            BrowseNavigator(app: model).openCardMenu(item)
+        })
     }
 
     private func reload() {

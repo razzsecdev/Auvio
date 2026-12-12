@@ -19,6 +19,7 @@ struct RootTabView: View {
     @AppStorage("appearance.liquidGlass") private var glass = true
     @State private var searchModel = SearchModel()
     @State private var homeFeed = HomeFeedModel()
+    @State private var explore = ExploreModel()
     @State private var downloadsReady = false
 
     var body: some View {
@@ -27,7 +28,7 @@ struct RootTabView: View {
         @Perception.Bindable var router = router
         Group {
             if glass {
-                TabStack(tab: router.selectedTab, searchModel: searchModel, homeFeed: homeFeed)
+                TabStack(tab: router.selectedTab, searchModel: searchModel, homeFeed: homeFeed, explore: explore)
                     .id(router.selectedTab)
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         WithPerceptionTracking {
@@ -37,7 +38,7 @@ struct RootTabView: View {
             } else {
                 TabView(selection: tabSelection) {
                     ForEach(AppTab.allCases) { tab in
-                        TabStack(tab: tab, searchModel: searchModel, homeFeed: homeFeed)
+                        TabStack(tab: tab, searchModel: searchModel, homeFeed: homeFeed, explore: explore)
                             .tabItem { Label(tab.title, systemImage: tab.symbol) }
                             .tag(tab)
                     }
@@ -140,6 +141,7 @@ struct TabStack: View {
     let tab: AppTab
     var searchModel: SearchModel?
     var homeFeed: HomeFeedModel?
+    var explore: ExploreModel?
     @AppStorage("appearance.liquidGlass") private var glass = true
     @RequiredEnvironment(\.auvioAppRouter) private var router
 
@@ -169,8 +171,8 @@ struct TabStack: View {
     private var root: some View {
         switch tab {
         case .home: HomeScreen(feed: homeFeed)
-        case .radio: RadioScreen(feed: homeFeed ?? HomeFeedModel())
-        case .explore: ExploreScreen()
+        case .radio: RadioScreen(feed: homeFeed ?? HomeFeedModel(), explore: explore ?? ExploreModel())
+        case .explore: ExploreScreen(feed: homeFeed, explore: explore)
         case .library: LibraryScreen()
         case .search: SearchScreen(search: searchModel)
         }
