@@ -64,7 +64,7 @@ struct LyricsSourcesSheet: View {
 
             List {
                 ForEach(settings.lyricsSourceOrder, id: \.self) { source in
-                    sourceRow(source)
+                    WithPerceptionTracking { sourceRow(source) }
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 8))
                 }

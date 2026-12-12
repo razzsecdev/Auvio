@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Perception
 import AuvioCore
 
@@ -429,3 +430,8 @@ public final class NerdStats: Perceptible, @unchecked Sendable {
         onMainThread { [self] in registrar.withMutation(of: self, keyPath: keyPath) {} }
     }
 }
+
+// Manual Perception registrars need the same dual conformance as @Perceptible.
+// On iOS 17+ the registrar stores a native ObservationRegistrar.
+@available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+extension NerdStats: Observation.Observable {}

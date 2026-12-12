@@ -295,7 +295,9 @@ final class MiniPlayerTests: XCTestCase {
             let profile = ProfileHub()
                 .nowPlayingEnvironment(app: app, harness: harness)
                 .environment(\.colorScheme, scheme)
-            assertRendered(hostAndLayOut(profile, size: size))
+            let host = hostInScene(profile, test: self, size: size)
+            assertRendered(host)
+            host.view.window?.isHidden = true
         }
     }
 

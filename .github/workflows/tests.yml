@@ -98,6 +98,7 @@ jobs:
           xcodebuild test-without-building -xctestrun "$XCTESTRUN" \
             -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
             -resultBundlePath "$RUNNER_TEMP/Listening.xcresult" \
+            -only-testing:PlaybackPolicyTests/QualityCeilingTests/testManualPlaybackRegistrarsTrackStartupReadsAndChanges \
             -only-testing:InnerTubeTests/PlaylistOwnershipTests \
             -only-testing:AuvioTests/AlbumPlaylistPageTests/testDiscoveredPlaylistCanBeSavedFromACardAndRemovedWithoutTakingOwnership \
             -only-testing:AuvioTests/AlbumPlaylistPageTests/testSavingToTheLibraryIsOptimisticAndRolledBackOnRefusal \
@@ -107,6 +108,15 @@ jobs:
             -only-testing:AuvioTests/MiniPlayerTests/testGlassDockDoesNotDuplicateNativeTabsOrOverlapTheMiniPlayer \
             -collect-test-diagnostics never \
             | xcbeautify --is-ci --renderer github-actions
+
+      - name: Keep focused failure reports available during the full run
+        if: steps.listening.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: listening-xcresult
+          path: ${{ runner.temp }}/Listening.xcresult
+          if-no-files-found: warn
+          retention-days: 7
 
       # Each test may take 60 s (180 s at most); a failed test is retried once.
       - name: Test
@@ -128,6 +138,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: xcresult
-          path: ${{ runner.temp }}/*.xcresult
+          path: ${{ runner.temp }}/Auvio.xcresult
           if-no-files-found: ignore
           retention-days: 7
