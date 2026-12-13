@@ -101,11 +101,27 @@ enum BrowseMetrics {
     /// Where a divider under a search row starts (`ROW_DIVIDER_INSET`).
     static let rowDividerInset: CGFloat = gutter + 60
 
-    /// `heroCardWidth`: 70% of the row, never past 320 pt, so the next card peeks in.
-    static func heroCardWidth(_ available: CGFloat) -> CGFloat { min(available * 0.70, 320) }
+    /// Keep a peek of the next cover. On short screens make the card a little
+    /// less tall before narrowing it, so the title still has room to wrap.
+    static func heroCardSize(_ available: CGFloat, heightLimit: CGFloat) -> CGSize {
+        let preferredWidth = min(max(0, available) * 0.70, 320)
+        let height = min(preferredWidth / heroCardRatio, max(252, heightLimit))
+        return CGSize(width: min(preferredWidth, height * 0.90), height: height)
+    }
 
     /// `trackColumnWidth`: 88% of the row, never past 400 pt.
     static func trackColumnWidth(_ available: CGFloat) -> CGFloat { min(available * 0.88, 400) }
+}
+
+private struct HomeHeroHeightLimit: EnvironmentKey {
+    static let defaultValue = CGFloat.infinity
+}
+
+extension EnvironmentValues {
+    var homeHeroHeightLimit: CGFloat {
+        get { self[HomeHeroHeightLimit.self] }
+        set { self[HomeHeroHeightLimit.self] = newValue }
+    }
 }
 
 /// The Material type roles the Android screens use, as Dynamic Type text styles so they scale with

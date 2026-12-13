@@ -135,15 +135,16 @@ private struct HeroCardsRow: View {
     let width: CGFloat
     let onOpen: (ShelfItem) -> Void
     var onMenu: ((ShelfItem) -> Void)?
+    @Environment(\.homeHeroHeightLimit) private var heightLimit
 
     var body: some View {
         WithPerceptionTracking {
 
-        let cardWidth = BrowseMetrics.heroCardWidth(width)
+        let cardSize = BrowseMetrics.heroCardSize(width, heightLimit: heightLimit)
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: BrowseMetrics.cardSpacing) {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                    HeroCard(item: item, width: cardWidth)
+                    HeroCard(item: item, size: cardSize)
                         .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
                         .overlay(alignment: .topTrailing) {
                             if let onMenu, item.shelfBrowseItem?.type == .playlist {
@@ -175,7 +176,8 @@ private struct HeroCardsRow: View {
 /// `HeroCard`: artwork with the caption laid over a dark scrim, as on Apple Music's Listen Now.
 struct HeroCard: View {
     let item: ShelfItem
-    let width: CGFloat
+    let size: CGSize
+    private var width: CGFloat { size.width }
 
     var body: some View {
         WithPerceptionTracking {
@@ -183,7 +185,7 @@ struct HeroCard: View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         ArtworkPaletteReader(artwork: item.thumbnailUrl, artPixels: ArtworkSize.card) { palette in
             Color.clear
-                .frame(width: width, height: width / BrowseMetrics.heroCardRatio)
+                .frame(width: width, height: size.height)
                 .overlay {
                     if item.shelfBrowseItem?.type == .playlist {
                         // Float the original square sleeve above a matching vinyl edge.
@@ -204,7 +206,7 @@ struct HeroCard: View {
                                     .shadow(color: .black.opacity(0.24), radius: 8, y: 5)
                             }
                             .frame(width: width * 0.62, height: width * 0.62)
-                            .padding(.top, width * 0.14)
+                            .padding(.top, min(width * 0.14, size.height * 0.09))
                         }
                     } else {
                         ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0)
@@ -226,6 +228,8 @@ struct HeroCard: View {
                 .contentShape(shape)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(Text(verbatim: item.title))
+                .accessibilityValue(Text(verbatim: ShelfLocalization.cardSubtitle(item.subtitle)))
                 .accessibilityIdentifier("heroCard")
         }
         }

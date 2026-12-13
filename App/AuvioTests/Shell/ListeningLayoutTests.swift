@@ -9,6 +9,20 @@ import XCTest
 final class ListeningLayoutTests: XCTestCase {
     private var tablet: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
+    func testLeadCardAdaptsToShortAndTallViewports() {
+        let layouts: [(CGFloat, CGFloat)] = [(375, 281), (414, 389), (440, 510), (820, 818)]
+        for (width, heightLimit) in layouts {
+            let size = BrowseMetrics.heroCardSize(width, heightLimit: heightLimit)
+            XCTAssertLessThanOrEqual(size.height, heightLimit)
+            XCTAssertLessThan(size.width, size.height)
+            XCTAssertLessThan(size.width + 2 * BrowseMetrics.gutter, width)
+            XCTAssertLessThanOrEqual(size.width, 320)
+        }
+        let tablet = BrowseMetrics.heroCardSize(820, heightLimit: 818)
+        XCTAssertEqual(tablet.width, 320)
+        XCTAssertEqual(tablet.height, 320 / BrowseMetrics.heroCardRatio, accuracy: 0.01)
+    }
+
     func testOnlyTheProfileFloatsWhenHomeScrolls() async throws {
         await enableAccessibilityTree()
         let harness = PlayerHarness(test: self)
@@ -43,7 +57,18 @@ final class ListeningLayoutTests: XCTestCase {
             }
         }
         await waitUntil("Home has enough content to scroll") { feedScroll() != nil }
+        await waitUntil("The fixture is playing") { harness.engine.isPlaying }
+        let cover = try XCTUnwrap(song.thumbnailUrl.flatMap { URL(string: $0) })
+        let artwork = await ArtworkImageCache.shared.image(for: cover, pixels: ArtworkSize.card)
+        XCTAssertNotNil(artwork)
         try await capture(view, named: "Home")
+        let card = try XCTUnwrap(view.dockElement("heroCard", buttonLabel: item.title))
+        let mini = try XCTUnwrap(view.accessibilityParent(ofLabel: L10n.widgetNext))
+        XCTAssertGreaterThan(card.accessibilityFrame.height, 160)
+        XCTAssertLessThanOrEqual(card.accessibilityFrame.maxY, mini.accessibilityFrame.minY,
+                                 "The first recommendation should be readable above the player")
+        let signIn = try XCTUnwrap(view.dockElement("home.signInBanner", buttonLabel: L10n.signInYoutubeMusic))
+        XCTAssertGreaterThanOrEqual(signIn.accessibilityFrame.height, 44)
         let before = try XCTUnwrap(profile()).accessibilityFrame
         XCTAssertGreaterThanOrEqual(before.width, 44)
         XCTAssertFalse(view.allSubviews.contains { $0 is UINavigationBar && !$0.isHidden && $0.alpha > 0 })
@@ -55,6 +80,44 @@ final class ListeningLayoutTests: XCTestCase {
         let after = try XCTUnwrap(profile()).accessibilityFrame
         XCTAssertEqual(after.midY, before.midY, accuracy: 1)
         XCTAssertEqual(after.midX, before.midX, accuracy: 1)
+    }
+
+    func testProfileSettingsReachableWithLargeTextAndReducedEffects() async throws {
+        await enableAccessibilityTree()
+        let harness = PlayerHarness(test: self)
+        let app = makeAppModel(self, settings: harness.settings)
+        let suite = "auvio.profile.layout.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.set(true, forKey: "reduce_dynamic_blur")
+        defaults.set(true, forKey: "reduce_animation")
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let screen = ProfileHub().nowPlayingEnvironment(app: app, harness: harness)
+            .environment(\.colorScheme, .dark)
+            .environment(\.dynamicTypeSize, .accessibility3)
+            .defaultAppStorage(defaults)
+        // Large iPhone and narrow iPad split view.
+        let size = tablet ? CGSize(width: 350, height: 744) : CGSize(width: 440, height: 956)
+        let host = hostInScene(screen, test: self, size: size)
+        defer { host.view.window?.isHidden = true }
+        let view = try XCTUnwrap(host.viewIfLoaded)
+        func scrollingContent() -> UIScrollView? {
+            view.allSubviews.compactMap { $0 as? UIScrollView }.first {
+                $0.bounds.height > 200 && $0.contentSize.height > 0
+            }
+        }
+        await waitUntil("Large-text profile has laid out its content") { scrollingContent() != nil }
+        let scroller = try XCTUnwrap(scrollingContent())
+        let end = max(-scroller.adjustedContentInset.top,
+                      scroller.contentSize.height - scroller.bounds.height + scroller.adjustedContentInset.bottom)
+        scroller.setContentOffset(CGPoint(x: 0, y: end), animated: false)
+        try await capture(view, named: "ProfileLargeText")
+        let settings = try XCTUnwrap(view.dockElement("profile.settings", buttonLabel: L10n.settings))
+        let window = try XCTUnwrap(view.window)
+        let screenSpace = try XCTUnwrap(window.windowScene?.screen.coordinateSpace)
+        let rect = window.convert(settings.accessibilityFrame, from: screenSpace)
+        XCTAssertGreaterThanOrEqual(rect.height, 44)
+        XCTAssertGreaterThanOrEqual(rect.minY, 0)
+        XCTAssertLessThanOrEqual(rect.maxY, size.height + 1)
     }
 
     func testProfileAndPlayerActionsStayDistinct() async throws {

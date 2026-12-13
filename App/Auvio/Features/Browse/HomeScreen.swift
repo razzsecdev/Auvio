@@ -12,8 +12,7 @@ import Perception
 ///
 /// Tapping a song card plays it as a one-off (MainActivity's `playRadio`: it plays, the listener's
 /// queue follows, AutoPlay carries on); tapping any other card opens its page. Holding a card opens
-/// the song or album/playlist menu (none for artists). There is no toolbar of its own: the shared
-/// top bar is the only chrome.
+/// the song or album/playlist menu (none for artists).
 struct HomeScreen: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
     @RequiredEnvironment(\.auvioSettings) private var settings
@@ -24,6 +23,8 @@ struct HomeScreen: View {
     }
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
+    @State private var headerHeight: CGFloat?
+    @ScaledMetric(relativeTo: .title2) private var sectionHeadingSpace: CGFloat = 66
 
     var body: some View {
         WithPerceptionTracking {
@@ -32,13 +33,16 @@ struct HomeScreen: View {
         TrackedGeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    AuvioMasthead()
-                        .padding(.top, 8)
-                        .padding(.trailing, 60)
-                    if !model.accounts.isSignedIn {
-                        SignInBanner { model.router.present(.googleSignIn) }
-                            .padding(.bottom, 8)
+                    VStack(alignment: .leading, spacing: 0) {
+                        AuvioMasthead()
+                            .padding(.top, 8)
+                            .padding(.trailing, 60)
+                        if !model.accounts.isSignedIn {
+                            SignInBanner { model.router.present(.googleSignIn) }
+                                .padding(.bottom, 8)
+                        }
                     }
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
                     // Each state gets a container of its own. The shell's version switched states
                     // inside one LazyVStack, skeletons as `ForEach(0..<4, id: \.self)` and shelves as
                     // `ForEach(…, id: \.offset)`: the same ids, so the lazy stack kept the skeleton
@@ -69,6 +73,10 @@ struct HomeScreen: View {
                     }
                 }
                 .padding(.bottom, 16)
+                // The viewport already excludes the active dock and mini player.
+                // Measure the header once per size change, independent of the scroll offset.
+                .environment(\.homeHeroHeightLimit, proxy.size.height
+                    - (headerHeight ?? (model.accounts.isSignedIn ? 76 : 128)) - sectionHeadingSpace)
             }
             .coordinateSpace(name: "home.feed")
             .overlay(alignment: .topTrailing) {
@@ -195,48 +203,46 @@ extension HomeShelf {
     var feedKey: String { title.lowercased() }
 }
 
-/// Common.kt's `SignInBanner`: a rounded panel inviting the guest to sign in.
+/// A single sign-in action. When the explanation needs more space it is
+/// available in the profile sheet and as a VoiceOver hint.
 struct SignInBanner: View {
     let onSignIn: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var typeSize
-
     var body: some View {
-        WithPerceptionTracking {
-
-        // Side by side as on Android; at the accessibility text sizes the button drops under the
-        // text, or the pair runs off the screen's edge.
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-            : AnyLayout(HStackLayout(spacing: 12))
-        layout {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.signInYoutubeMusic)
-                    .font(BrowseFont.title)
-                    .foregroundStyle(.primary)
-                Text(L10n.personalizedRecommendations)
-                    .font(BrowseFont.body)
+        Button(action: onSignIn) {
+            HStack(spacing: 12) {
+                Image(systemName: "person.badge.plus")
+                    .font(.body.weight(.medium))
+                ViewThatFits(in: .horizontal) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.signInYoutubeMusic).font(BrowseFont.title)
+                        Text(L10n.personalizedRecommendations)
+                            .font(BrowseFont.body)
+                            .foregroundStyle(.secondary)
+                    }
+                    .fixedSize()
+                    .padding(.vertical, 8)
+                    Text(L10n.signInYoutubeMusic)
+                        .font(BrowseFont.title)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 6)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.bold())
                     .foregroundStyle(.secondary)
-                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Button(L10n.signIn, action: onSignIn)
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 44)
+            .padding(.horizontal, 14)
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .onTapGesture(perform: onSignIn)
+        .buttonStyle(.plain)
         .padding(.horizontal, BrowseMetrics.gutter)
-        .padding(.vertical, 8)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { onSignIn() }
+        .accessibilityLabel(L10n.signInYoutubeMusic)
+        .accessibilityHint(L10n.personalizedRecommendations)
         .accessibilityIdentifier("home.signInBanner")
-
-        }
     }
 }
 

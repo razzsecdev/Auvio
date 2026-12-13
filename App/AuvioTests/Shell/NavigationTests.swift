@@ -360,7 +360,7 @@ extension UIView {
 
 }
 
-private extension UIView {
+extension UIView {
     /// The accessibility element that directly holds the one labelled `label`: SwiftUI's container
     /// for a group of controls, which is what a tap on the group lands on.
     func accessibilityParent(ofLabel label: String) -> NSObject? {

@@ -20,7 +20,8 @@ struct ProfileHub: View {
                 HStack(spacing: 9) {
                     Image("AuvioMark").resizable().scaledToFit().frame(width: 32, height: 32)
                         .accessibilityHidden(true)
-                    Text("Auvio").font(.title.bold()).accessibilityAddTraits(.isHeader)
+                    Text("Auvio").font(.title.bold()).lineLimit(1).minimumScaleFactor(0.65)
+                        .accessibilityAddTraits(.isHeader)
                     Spacer()
                     Button { router.dismissSheet() } label: {
                         Image(systemName: "xmark").font(.headline)
@@ -91,7 +92,7 @@ struct ProfileHub: View {
                         .modifier(AuvioGlass(shape: Circle()))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(signedIn ? name : L10n.signInYoutubeMusic)
-                            .font(.title2.bold()).lineLimit(2)
+                            .font(.title2.bold()).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                         Text(signedIn ? L10n.accountIntegrations : L10n.personalizedRecommendations)
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
