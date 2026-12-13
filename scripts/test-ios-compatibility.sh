@@ -43,7 +43,27 @@ trap cleanup EXIT
 echo "Launching Auvio on $device with iOS $version"
 xcrun simctl bootstatus "$udid" -b >/dev/null
 xcrun simctl install "$udid" "$app"
-launch=$(xcrun simctl launch "$udid" "$bundle")
+# The 18.5 simulator has the Swift WebKit overlay in its OS cryptex.
+# https://bugs.webkit.org/show_bug.cgi?id=293831
+# Set the fallback on this simulated process only. Other runtimes use normal lookup.
+launch_app() {
+    if [[ "$version" == 18.5 ]]; then
+        local root overlay
+        root=$(xcrun simctl list runtimes -j | python3 -c '
+import json, os, sys
+r = next(r for r in json.load(sys.stdin)["runtimes"] if r["identifier"] == sys.argv[1])
+print(r.get("runtimeRoot") or os.path.join(r["bundlePath"], "Contents/Resources/RuntimeRoot"))
+' "$runtime")
+        overlay="$root/System/Cryptexes/OS/usr/lib/swift"
+        if [[ ! -f "$root/usr/lib/swift/libswiftWebKit.dylib" && -f "$overlay/libswiftWebKit.dylib" ]]; then
+            echo "Using the iOS 18.5 simulator WebKit overlay at $overlay" >&2
+            SIMCTL_CHILD_DYLD_FALLBACK_LIBRARY_PATH="$overlay" xcrun simctl launch "$udid" "$bundle"
+            return
+        fi
+    fi
+    xcrun simctl launch "$udid" "$bundle"
+}
+launch=$(launch_app)
 echo "$launch"
 pid=${launch##*: }
 [[ "$pid" =~ ^[0-9]+$ ]] || exit 1
@@ -52,7 +72,12 @@ if ! kill -0 "$pid" 2>/dev/null; then
     echo "Auvio exited during startup on iOS $version" >&2
     xcrun simctl spawn "$udid" log show --last 30s --predicate 'process == "Auvio"' --style compact | tail -100 || true
     if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
-        find "$HOME/Library/Logs/DiagnosticReports" -name 'Auvio*.ips' -mmin -2 -exec cp {} "$output/" \;
+        # ReportCrash may finish after the process has gone away.
+        for attempt in {1..10}; do
+            find "$HOME/Library/Logs/DiagnosticReports" -name 'Auvio*.ips' -mmin -2 -exec cp {} "$output/" \;
+            if compgen -G "$output/Auvio*.ips" >/dev/null; then break; fi
+            sleep 2
+        done
     fi
     exit 1
 fi
