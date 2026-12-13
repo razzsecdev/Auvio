@@ -25,6 +25,7 @@ struct ProfileHub: View {
                     Spacer()
                     Button { router.dismissSheet() } label: {
                         Image(systemName: "xmark").font(.headline)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             .frame(width: 44, height: 44)
                             .modifier(AuvioGlass(shape: Circle(), interactive: true))
                     }
@@ -125,6 +126,7 @@ struct ProfileHub: View {
 
     private var chevron: some View {
         Image(systemName: "chevron.forward").font(.footnote.bold())
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .foregroundStyle(.secondary).accessibilityHidden(true)
     }
 
@@ -133,17 +135,19 @@ struct ProfileHub: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: icon).font(.body.weight(.medium))
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .foregroundStyle(tint).frame(width: 34, height: 34)
                     .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 11))
                     .accessibilityHidden(true)
                 Text(title).font(.body.weight(.medium))
                     .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 chevron
             }
             .frame(minHeight: 54)
             .padding(.horizontal, 14)
-            .padding(.vertical, 3)
+            .padding(.vertical, typeSize.isAccessibilitySize ? 9 : 3)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

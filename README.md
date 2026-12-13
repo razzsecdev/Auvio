@@ -99,7 +99,7 @@ cd auvio-ios
 open Auvio.xcworkspace
 ```
 
-Open the workspace, not the `.xcodeproj`. It contains the app project and the `AuvioKit` package. Pick the `Auvio` scheme. Xcode resolves the two Swift package dependencies on first open.
+Open `Auvio.xcworkspace` and pick the `Auvio` scheme. The workspace includes the app project and the `AuvioKit` package. Xcode resolves the dependencies listed in `AuvioKit/Package.swift` on first open.
 
 ### Signing for a device
 
@@ -141,7 +141,9 @@ scripts/verify-ipa.sh build/<file>.ipa   # verify a standard or NoPlugins archiv
 
 The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `AUVIO_SIM_NAME` picks a different simulator for `sim-test.sh`, `AUVIO_SIM_LOCK` sets the simulator lock path, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:AuvioTests`.
 
-Tests that call real services are skipped unless `AUVIO_LIVE_TESTS=1` is set, so the default run works offline.
+The default test plan runs offline. To opt into tests that call real services, use `AUVIO_LIVE_TESTS=1` with SwiftPM or pass `TEST_RUNNER_AUVIO_LIVE_TESTS=1` to the simulator test process through Xcode. The **Tests** workflow also saves iPhone and iPad layout captures in the `listening-xcresult` and `tablet-xcresult` artifacts for pull requests.
+
+The **Compatibility** workflow builds one arm64 Release simulator app and checks startup on iOS 16.4, 17.5, 18.5 and 26.2. It runs on demand and when the launch check changes. Each job starts with a fresh simulator and saves a screenshot. If an Apple runtime cannot be installed, its job reports the missing version. To try a locally installed runtime, use `scripts/test-ios-compatibility.sh /path/to/Auvio.app 16.4 "iPhone 8 Plus" /tmp/auvio-launch` with a simulator build. Add `--download` to let Xcode install that runtime.
 
 ## Project layout
 

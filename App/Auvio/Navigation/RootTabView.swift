@@ -21,6 +21,7 @@ struct RootTabView: View {
     @State private var homeFeed: HomeFeedModel
     @State private var explore = ExploreModel()
     @State private var downloadsReady = false
+    @State private var floatingDockTop: CGFloat?
 
     @MainActor init(homeFeed: HomeFeedModel? = nil) {
         _homeFeed = State(initialValue: homeFeed ?? HomeFeedModel())
@@ -32,11 +33,15 @@ struct RootTabView: View {
         @Perception.Bindable var router = router
         Group {
             if glass {
-                TabStack(tab: router.selectedTab, searchModel: searchModel, homeFeed: homeFeed, explore: explore)
+                TabStack(tab: router.selectedTab, searchModel: searchModel, homeFeed: homeFeed,
+                         explore: explore, floatingDockTop: floatingDockTop)
                     .id(router.selectedTab)
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         WithPerceptionTracking {
                             FloatingDock(tab: router.selectedTab)
+                                .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).minY.rounded(.down) }) {
+                                    floatingDockTop = $0
+                                }
                         }
                     }
             } else {
@@ -152,6 +157,8 @@ struct TabStack: View {
     var searchModel: SearchModel?
     var homeFeed: HomeFeedModel?
     var explore: ExploreModel?
+    var floatingDockTop: CGFloat?
+    @State private var nativeAccessoryTop: CGFloat?
     @AppStorage("appearance.liquidGlass") private var glass = true
     @RequiredEnvironment(\.auvioAppRouter) private var router
 
@@ -168,7 +175,12 @@ struct TabStack: View {
                 }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !glass { BottomAccessory(tab: tab) }
+            if !glass {
+                BottomAccessory(tab: tab)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).minY.rounded(.down) }) {
+                        nativeAccessoryTop = $0
+                    }
+            }
         }
 
         }
@@ -183,7 +195,7 @@ struct TabStack: View {
     @ViewBuilder
     private var root: some View {
         switch tab {
-        case .home: HomeScreen(feed: homeFeed)
+        case .home: HomeScreen(feed: homeFeed, dockTop: glass ? floatingDockTop : nativeAccessoryTop)
         case .radio: RadioScreen(feed: homeFeed ?? HomeFeedModel(), explore: explore ?? ExploreModel())
         case .explore: ExploreScreen(feed: homeFeed, explore: explore)
         case .library: LibraryScreen()

@@ -24,6 +24,16 @@ final class ListeningLayoutTests: XCTestCase {
     }
 
     func testOnlyTheProfileFloatsWhenHomeScrolls() async throws {
+        let size = tablet ? CGSize(width: 820, height: 1180) : CGSize(width: 375, height: 667)
+        try await checkHome(size: size, glass: true)
+    }
+
+    func testHomeWithStandardNavigationKeepsTheFirstCardVisible() async throws {
+        let size = tablet ? CGSize(width: 1180, height: 820) : CGSize(width: 414, height: 736)
+        try await checkHome(size: size, glass: false)
+    }
+
+    private func checkHome(size: CGSize, glass: Bool) async throws {
         await enableAccessibilityTree()
         let harness = PlayerHarness(test: self)
         let app = makeAppModel(self, settings: harness.settings)
@@ -41,11 +51,15 @@ final class ListeningLayoutTests: XCTestCase {
         let feed = HomeFeedModel(supplementIds: [])
         await feed.load(catalog, listener: app.accounts.listenerKey, signedIn: false)
         harness.player.play([song], startAt: 0)
+        let suite = "auvio.home.layout.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.set(glass, forKey: "appearance.liquidGlass")
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
         let screen = RootTabView(homeFeed: feed)
             .nowPlayingEnvironment(app: app, harness: harness)
-            .environment(\.colorScheme, .dark)
-            .environment(\.auvioMaterialOnly, true)
-        let size = tablet ? CGSize(width: 820, height: 1180) : CGSize(width: 375, height: 667)
+            .environment(\.colorScheme, glass ? .dark : .light)
+            .environment(\.auvioMaterialOnly, glass)
+            .defaultAppStorage(defaults)
         let host = hostInScene(screen, test: self, size: size)
         let view = try XCTUnwrap(host.viewIfLoaded)
         func profile() -> NSObject? {
@@ -61,7 +75,7 @@ final class ListeningLayoutTests: XCTestCase {
         let cover = try XCTUnwrap(song.thumbnailUrl.flatMap { URL(string: $0) })
         let artwork = await ArtworkImageCache.shared.image(for: cover, pixels: ArtworkSize.card)
         XCTAssertNotNil(artwork)
-        try await capture(view, named: "Home")
+        try await capture(view, named: glass ? "Home" : "HomeStandard")
         let card = try XCTUnwrap(view.dockElement("heroCard", buttonLabel: item.title))
         let mini = try XCTUnwrap(view.accessibilityParent(ofLabel: L10n.widgetNext))
         XCTAssertGreaterThan(card.accessibilityFrame.height, 160)
@@ -69,6 +83,7 @@ final class ListeningLayoutTests: XCTestCase {
                                  "The first recommendation should be readable above the player")
         let signIn = try XCTUnwrap(view.dockElement("home.signInBanner", buttonLabel: L10n.signInYoutubeMusic))
         XCTAssertGreaterThanOrEqual(signIn.accessibilityFrame.height, 44)
+        guard glass else { return }
         let before = try XCTUnwrap(profile()).accessibilityFrame
         XCTAssertGreaterThanOrEqual(before.width, 44)
         XCTAssertFalse(view.allSubviews.contains { $0 is UINavigationBar && !$0.isHidden && $0.alpha > 0 })

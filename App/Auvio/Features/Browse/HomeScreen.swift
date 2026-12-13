@@ -17,9 +17,11 @@ struct HomeScreen: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
     @RequiredEnvironment(\.auvioSettings) private var settings
     @State private var feed: HomeFeedModel
+    private let dockTop: CGFloat?
 
-    @MainActor init(feed: HomeFeedModel? = nil) {
+    @MainActor init(feed: HomeFeedModel? = nil, dockTop: CGFloat? = nil) {
         _feed = State(initialValue: feed ?? HomeFeedModel())
+        self.dockTop = dockTop
     }
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
@@ -31,6 +33,10 @@ struct HomeScreen: View {
 
         let state = feed.state
         TrackedGeometryReader { proxy in
+            // NavigationStack can let a scroll view extend behind its safe-area inset.
+            // Compare the two fixed edges, so scrolling never changes the card size.
+            let feedBounds = proxy.frame(in: .global)
+            let visibleHeight = min(feedBounds.maxY, dockTop ?? .infinity) - feedBounds.minY
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -73,9 +79,7 @@ struct HomeScreen: View {
                     }
                 }
                 .padding(.bottom, 16)
-                // The viewport already excludes the active dock and mini player.
-                // Measure the header once per size change, independent of the scroll offset.
-                .environment(\.homeHeroHeightLimit, proxy.size.height
+                .environment(\.homeHeroHeightLimit, visibleHeight
                     - (headerHeight ?? (model.accounts.isSignedIn ? 76 : 128)) - sectionHeadingSpace)
             }
             .coordinateSpace(name: "home.feed")
