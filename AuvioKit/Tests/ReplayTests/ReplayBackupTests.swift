@@ -107,7 +107,7 @@ final class ReplayBackupTests: XCTestCase {
     func testSuggestedName() {
         XCTAssertEqual(
             ReplayBackup.suggestedName(on: replayUTCDate(2026, 8, 14), calendar: replayUTCCalendar()),
-            "bitchord-backup-2026-08-14.json"
+            "auvio-backup-2026-08-14.json"
         )
     }
 }

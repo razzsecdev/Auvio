@@ -1,10 +1,10 @@
 import Intents
 import UIKit
 
-/// "Hey Siri, play Daft Punk in BitChord": SiriKit's media intent, handled inside the app.
+/// "Hey Siri, play Daft Punk in Auvio": SiriKit's media intent, handled inside the app.
 ///
 /// Siri resolves the words into `mediaSearch`; the app searches and plays the best match, or
-/// resumes when nothing was named ("Hey Siri, play music in BitChord"). While driving this is
+/// resumes when nothing was named ("Hey Siri, play music in Auvio"). While driving this is
 /// CarPlay's search too — CarPlay gives audio apps no on-screen search.
 final class PlayMediaIntentHandler: NSObject, INPlayMediaIntentHandling {
     func handle(intent: INPlayMediaIntent) async -> INPlayMediaIntentResponse {

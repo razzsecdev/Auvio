@@ -587,8 +587,7 @@ extension AutomixPerformanceMode {
 
 // MARK: - Colophon
 
-/// "bitchord 1.0  GitHub  Developer  Discord  Website" and the backend credit, centred under the
-/// last group (not localized on Android either: names and links).
+/// Version, support links and upstream credit at the end of Settings.
 private struct SettingsColophon: View {
     var body: some View {
         Text("Auvio \(SettingsBackup.appVersion)")

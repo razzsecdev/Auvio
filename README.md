@@ -9,10 +9,16 @@ Auvio is a SwiftUI music player for iPhone and iPad running iOS 16.0 or later. B
 
 [Telegram @RAZZiPA](https://t.me/RAZZiPA) · [Releases](https://github.com/razzsecdev/Auvio/releases) · [Report an issue](https://github.com/razzsecdev/Auvio/issues)
 
-Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [BitChord for iOS](https://github.com/maanya145/BitChord-iOS), based on [BitChord for Android](https://github.com/kushagrasinghx/BitChord). The Auvio changes are available on the [iOS 16 development branch](https://github.com/razzsecdev/Auvio/tree/feature/ios16-glass).
+Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [BitChord for iOS](https://github.com/maanya145/BitChord-iOS), based on [BitChord for Android](https://github.com/kushagrasinghx/BitChord). The Auvio changes are available on the [iOS 16 development branch](https://github.com/razzsecdev/Auvio/tree/design/auvio-glass).
 
 
 ## Features
+
+### Listening and discovery
+
+- On Home the Auvio wordmark scrolls with your music. Tap the floating profile photo to switch accounts, open Listen Together, or find Replay, History, Downloads and Settings.
+- In Now Playing, tap a linked artist to open their profile. The track menu lists all available artist profiles. Tap the output name to see the system audio picker.
+- Save a public playlist from its page or the card menu while signed in. Find it under **Playlists** in Library. Removing it from your library leaves the original playlist intact.
 
 ### Playback
 
@@ -45,13 +51,14 @@ Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [B
 - Animated cover art from Apple Music, Tidal, Spotify and a community index, on the player and on the lock screen.
 - Player colours and background taken from the album artwork.
 - A landscape player layout and iPad support.
+- Optional floating navigation with native glass on iOS 26 and later and a material effect on earlier systems. Reduce Motion and Reduce Transparency are respected.
 - Five app icons to choose from in Settings.
 - The interface is available in 16 languages.
 
 ### Social and integrations
 
-- Listen Together: host a listening party and invite others with a code, a link or a QR code.
-- Replay: listening statistics by period, with a shareable poster.
+- Host a Listen Together session from your profile and invite others with a code, a link or a QR code.
+- Review your listening statistics by period in Replay and share a poster.
 - Scrobbling to Last.fm and ListenBrainz.
 - Discord Rich Presence with in-app Discord sign-in, showing the track, artist, progress and audio quality.
 
@@ -65,7 +72,7 @@ Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [B
 
 ## Requirements
 
-- iPhone or iPad running iOS 16.0 or later. The project targets iOS 16.0; device testing has confirmed iOS 16.7.16.
+- iPhone or iPad running iOS 16.0 or later. An earlier build was tested on an iPhone 8 Plus running iOS 16.7.16. The deployment target alone does not verify every OS and device combination.
 - A sideloading tool such as AltStore or SideStore. Auvio is not on the App Store.
 
 ## Install
@@ -87,7 +94,7 @@ Extract the ZIP and install the IPA with your sideloading tool. Both variants us
 ### Open the project
 
 ```sh
-git clone --branch feature/ios16-glass https://github.com/razzsecdev/Auvio.git auvio-ios
+git clone --branch design/auvio-glass https://github.com/razzsecdev/Auvio.git auvio-ios
 cd auvio-ios
 open Auvio.xcworkspace
 ```
@@ -132,9 +139,9 @@ scripts/make-ipa.sh                      # build both Release IPAs in build/ (re
 scripts/verify-ipa.sh build/<file>.ipa   # verify a standard or NoPlugins archive
 ```
 
-The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `BITCHORD_SIM_NAME` picks a different simulator for `sim-test.sh`, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:AuvioTests`.
+The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `AUVIO_SIM_NAME` picks a different simulator for `sim-test.sh`, `AUVIO_SIM_LOCK` sets the simulator lock path, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:AuvioTests`.
 
-Tests that call real services are skipped unless `BITCHORD_LIVE_TESTS=1` is set, so the default run works offline.
+Tests that call real services are skipped unless `AUVIO_LIVE_TESTS=1` is set, so the default run works offline.
 
 ## Project layout
 

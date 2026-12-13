@@ -2,7 +2,7 @@ import XCTest
 @testable import Lyrics
 
 /// Every provider against the real service, with a well-known song. Skipped unless
-/// `BITCHORD_LIVE_TESTS=1`.
+/// `AUVIO_LIVE_TESTS=1`.
 ///
 /// Each test prints one `LIVE` line with what the service answered, so a run doubles as the
 /// "which providers work today" report. Providers known to be refusing this client are

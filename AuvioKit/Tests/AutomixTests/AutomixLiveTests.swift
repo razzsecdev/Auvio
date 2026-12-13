@@ -1,8 +1,9 @@
+import AuvioTestSupport
 import XCTest
 @testable import Automix
 
 /// Real music from a real server, through the whole pipeline. Skipped unless
-/// `BITCHORD_LIVE_TESTS=1`; with `BITCHORD_RECORD_FIXTURES=1` as well, the two analyses are
+/// `AUVIO_LIVE_TESTS=1`; with `AUVIO_RECORD_FIXTURES=1` as well, the two analyses are
 /// written into Fixtures/ for ``RecordedAnalysisPlanningTests``.
 ///
 /// The songs are SoundHelix's example renders (full-length, drums, bass and lead), served as
@@ -17,7 +18,7 @@ final class AutomixLiveTests: XCTestCase {
     private var directory: URL!
 
     override func setUpWithError() throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1", "live tests need BITCHORD_LIVE_TESTS=1")
+        try XCTSkipUnless(AuvioTestEnvironment.liveTests, "live tests need AUVIO_LIVE_TESTS=1")
         directory = try SyntheticAudio.temporaryDirectory(for: self)
     }
 
@@ -50,7 +51,7 @@ final class AutomixLiveTests: XCTestCase {
             XCTAssertFalse(analysis.key.isEmpty)
             analyses.append(analysis)
 
-            if ProcessInfo.processInfo.environment["BITCHORD_RECORD_FIXTURES"] == "1" {
+            if AuvioTestEnvironment.recordFixtures {
                 let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures")
                 let stored = try Data(contentsOf: store.fileURL(for: song.id))
                 try stored.write(to: fixtures.appendingPathComponent("\(song.id).analysis.json"))

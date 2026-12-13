@@ -51,7 +51,7 @@ public struct DiscordPresenceOptions: Hashable, Sendable {
 /// The presence Discord renders from one `updateSong` call:
 ///
 /// ```
-///   Listening to BitChord          <- activityName, or the app's own name
+///   Listening to Auvio          <- activityName, or the app's own name
 ///   ┌────┐  Song title             <- details
 ///   │art │  Artist                 <- state
 ///   └────┘  Hi-Res Lossless · FLAC · 4608 kbps · 24-bit · 96 kHz
@@ -71,11 +71,9 @@ public final class DiscordPresenceClient: Sendable {
     public static let defaultButton2 = "Visit Auvio"
     /// Discord draws the sleeve at roughly 96dp; 480px covers it on any density.
     public static let artworkPixels = 480
-    /// Sleeve for tracks with no usable artwork. Must be fetchable by
-    /// Discord's mirroring endpoint, so it points at the launcher icon in the
-    /// repo rather than an asset bundled in the app.
+    /// Discord's image proxy needs a publicly accessible copy of the Auvio mark.
     public static let fallbackArtworkURL =
-        "https://raw.githubusercontent.com/kushagrasinghx/BitChord/main/app/src/main/ic_launcher-playstore.png"
+        "https://raw.githubusercontent.com/razzsecdev/Auvio/main/.github/assets/auvio-white.png"
 
     public let token: String
     public let appName: String

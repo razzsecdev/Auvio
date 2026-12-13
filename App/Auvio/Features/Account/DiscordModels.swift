@@ -99,7 +99,7 @@ enum DiscordCard {
         return connected(settings) ? L10n.discordAccount : L10n.tapToSignInDiscord
     }
 
-    /// The preview's small caps heading: "LISTENING TO BITCHORD".
+    /// The preview's small caps heading: "LISTENING TO AUVIO".
     static func heading(_ settings: AppSettings) -> String {
         let name = settings.discordActivityName.isEmpty ? appName : settings.discordActivityName
         let verb = DiscordActivityKind(stored: settings.discordActivityType).verb

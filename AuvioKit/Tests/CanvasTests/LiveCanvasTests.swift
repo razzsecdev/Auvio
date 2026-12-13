@@ -3,7 +3,7 @@ import XCTest
 @testable import Canvas
 
 /// Canvas against the real services, with well-known tracks. Skipped unless
-/// `BITCHORD_LIVE_TESTS=1`.
+/// `AUVIO_LIVE_TESTS=1`.
 ///
 /// Each test prints one `LIVE` line per track with what the service answered, so a run doubles
 /// as the "which sources work today" report. Spotify is asserted to *miss cleanly* when no

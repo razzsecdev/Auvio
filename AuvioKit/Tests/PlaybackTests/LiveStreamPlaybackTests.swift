@@ -1,3 +1,4 @@
+import AuvioTestSupport
 import AVFoundation
 import AuvioCore
 import XCTest
@@ -5,7 +6,7 @@ import XCTest
 
 /// The engine playing a real remote stream over HTTPS through a ``PlayableItem/Source/stream(_:)``
 /// source: resolved on demand, opened with the stream's headers and MIME hint, seekable by range
-/// requests. Skipped unless `BITCHORD_LIVE_TESTS=1`.
+/// requests. Skipped unless `AUVIO_LIVE_TESTS=1`.
 @MainActor
 final class LiveStreamPlaybackTests: EngineTestCase {
     /// A long-lived public MP3 (served with byte ranges since 2011).
@@ -13,8 +14,8 @@ final class LiveStreamPlaybackTests: EngineTestCase {
 
     override func setUp() async throws {
         try await super.setUp()
-        guard ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1" else {
-            throw XCTSkip("live network test; set BITCHORD_LIVE_TESTS=1 to run")
+        guard AuvioTestEnvironment.liveTests else {
+            throw XCTSkip("live network test; set AUVIO_LIVE_TESTS=1 to run")
         }
     }
 
