@@ -103,6 +103,10 @@ final class CollectionsStore {
     /// Whose library `library` is; a different listener's must be fetched again.
     @PerceptionIgnored private var libraryListener: String?
     @PerceptionIgnored private var libraryFetched = false
+    // The shell prefetches likes for Home. Opening Library can start or join
+    // that same read, including when the shell did not have an account yet.
+    @PerceptionIgnored private var initialLibraryLoad: (listener: String?, task: Task<Void, Never>)?
+    @PerceptionIgnored private var libraryRevision = 0
     /// Android's `listenerCache` (MainViewModel.kt): the page each listener had when we left them,
     /// keyed by `listenerKey` (`accountId:profileId`), so switching back paints at once while the
     /// refresh runs behind it. Cleared on sign-out; `libraryListener` is the key, so
@@ -117,7 +121,12 @@ final class CollectionsStore {
     func loadLibraryIfNeeded() async {
         guard service.isSignedIn else { clearLibrarySnapshots(); return }
         let listener = service.listenerKey
+        if let load = initialLibraryLoad, load.listener == listener {
+            await load.task.value
+            return
+        }
         if libraryFetched, libraryListener == listener, !library.isLoading { return }
+        initialLibraryLoad?.task.cancel()
         cacheCurrentListener()
         // No `libraryListener != listener` here: after switching away while the other listener's
         // first fetch is still out, `libraryListener` is still this listener but the page on screen
@@ -128,10 +137,16 @@ final class CollectionsStore {
             library = .success(snapshot)
             libraryListener = listener
             libraryFetched = true
-            await fetchLibrary()
-            return
+        } else {
+            library = .loading
         }
-        await loadLibrary()
+        let task = Task {
+            guard !Task.isCancelled, service.listenerKey == listener else { return }
+            await fetchLibrary()
+        }
+        initialLibraryLoad = (listener, task)
+        await task.value
+        if initialLibraryLoad?.task == task { initialLibraryLoad = nil }
     }
 
     /// Files the outgoing listener's page under their own key as the identity changes
@@ -145,6 +160,10 @@ final class CollectionsStore {
     /// Signing out drops every snapshot: nothing that was on screen survives a
     /// sign-out, and whoever signs in next starts from their own fetch.
     private func clearLibrarySnapshots() {
+        initialLibraryLoad?.task.cancel()
+        initialLibraryLoad = nil
+        libraryRevision += 1
+        likedSync?.cancel()
         librarySnapshots.removeAll()
         libraryListener = nil
         libraryFetched = false
@@ -171,6 +190,7 @@ final class CollectionsStore {
     /// MainViewModel's `onLibraryShown`: the picker's list is refreshed every visit, and a library a
     /// write has made stale is fetched again.
     func libraryShown() async {
+        await loadLibraryIfNeeded()
         await loadPlaylists()
         guard libraryStale else { return }
         libraryStale = false
@@ -179,9 +199,12 @@ final class CollectionsStore {
 
     private func fetchLibrary() async {
         let listener = service.listenerKey
+        libraryRevision += 1
+        let revision = libraryRevision
         let next: LoadState<LibraryPage>
         do {
             var page = try await service.library()
+            guard !Task.isCancelled, listener == service.listenerKey, revision == libraryRevision else { return }
             if let token = page.likedContinuation {
                 likedSync?.cancel()
                 likedSync = Task { [service] in
@@ -197,7 +220,7 @@ final class CollectionsStore {
         } catch {
             next = .error(error.localizedDescription)
         }
-        guard listener == service.listenerKey else { return }
+        guard !Task.isCancelled, listener == service.listenerKey, revision == libraryRevision else { return }
         library = next
         libraryListener = listener
         libraryFetched = true

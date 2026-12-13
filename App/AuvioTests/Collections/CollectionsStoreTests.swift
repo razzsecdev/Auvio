@@ -78,7 +78,7 @@ final class AlbumPlaylistPageTests: XCTestCase {
         XCTAssertEqual(store.page(CollectionsFixtures.albumId)?.library?.saved, true, "a refused write is rolled back")
     }
 
-    /// An empty page says so rather than drawing nothing; a failed one shows its error.
+    /// Public bookmarks change library membership independently of edit rights.
     func testDiscoveredPlaylistCanBeSavedFromACardAndRemovedWithoutTakingOwnership() async throws {
         let (store, service) = makeCollectionsStore()
         let item = BrowseItem(browseId: "VLPLpublic", title: "Night drives", subtitle: "Curator",
@@ -113,6 +113,7 @@ final class AlbumPlaylistPageTests: XCTestCase {
         XCTAssertNil(signedOut)
     }
 
+    /// An empty page says so and a failed page shows its error.
     func testAnEmptyOrFailedPageSaysSo() async {
         let (store, service) = makeCollectionsStore()
         service.songPages["VLPLempty"] = .init(songs: [], continuation: nil)
@@ -271,6 +272,23 @@ final class LibraryTests: XCTestCase {
         // Shown again with nothing changed: no second fetch.
         await store.loadLibraryIfNeeded()
         XCTAssertEqual(service.calls.filter { $0 == "library" }.count, 1)
+    }
+
+    func testOpeningLibraryDuringStartupSharesTheListenersRequest() async {
+        let (store, service) = makeCollectionsStore()
+        service.libraryPage = libraryPage()
+        service.holdLibrary = true
+        let entered = expectation(description: "Library request started")
+        service.libraryEntered = entered
+        let startup = Task { await store.loadLibraryIfNeeded() }
+        await fulfillment(of: [entered], timeout: 5)
+        let visible = Task { await store.libraryShown() }
+        await Task.yield()
+        service.releaseLibrary()
+        await startup.value
+        await visible.value
+        XCTAssertEqual(service.calls.filter { $0 == "library" }.count, 1)
+        XCTAssertEqual(store.library.value?.shelves.first?.title, "Playlists")
     }
 
     /// Signed out, nothing is fetched: the page shows the sign-in prompt instead.
