@@ -350,6 +350,12 @@ final class AudioOutputPickerTests: XCTestCase {
         // The caption under the transport names the active one.
         XCTAssertEqual(PlayerOutputLabel.activeName(of: [phone, pods], accountName: nil), "Alex's AirPods Pro")
         XCTAssertEqual(PlayerOutputLabel.symbol(for: pods), "airpodspro")
+        XCTAssertEqual(PlayerOutputLabel.symbol(for: phone, isPad: true), "ipad")
+        let multi = AudioRouting.devices(from: [.init(type: .builtInSpeaker, name: "Speaker", uid: "local"),
+                                                .init(type: .airPlay, name: "Studio HomePod mini", uid: "remote")])
+        XCTAssertEqual(PlayerOutputLabel.activeName(of: multi, accountName: nil), "Studio HomePod mini")
+        XCTAssertEqual(PlayerOutputLabel.activeDevice(in: multi).map { PlayerOutputLabel.symbol(for: $0) },
+                       "homepodmini.fill")
         let wired = AudioRouting.devices(from: [.init(type: .headphones, name: "Studio Monitor", uid: "jack")])
         XCTAssertEqual(PlayerOutputLabel.activeName(of: wired, accountName: nil), "Studio Monitor")
         XCTAssertEqual(wired.first.map { PlayerOutputLabel.symbol(for: $0) }, "headphones")

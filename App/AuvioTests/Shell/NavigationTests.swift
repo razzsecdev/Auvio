@@ -309,7 +309,8 @@ final class MiniPlayerTests: XCTestCase {
             let mini = shell.mini.accessibilityFrame
             XCTAssertGreaterThan(mini.height, 0)
             for tab in AppTab.allCases {
-                let button = try XCTUnwrap(shell.host.view.dockElement(tab.accessibilityID))
+                let button = try XCTUnwrap(shell.host.view.dockElement(tab.accessibilityID, buttonLabel: tab.title),
+                                           "Missing \(tab) in \(shell.host.view.renderedLabels)")
                 let frame = button.accessibilityFrame
                 XCTAssertGreaterThanOrEqual(frame.width, 44)
                 XCTAssertGreaterThanOrEqual(frame.height, 44)
@@ -331,12 +332,19 @@ final class MiniPlayerTests: XCTestCase {
     }
 }
 
-private extension UIView {
-    /// The accessibility element that directly holds the one labelled `label`: SwiftUI's container
-    /// for a group of controls, which is what a tap on the group lands on.
-    func dockElement(_ identifier: String) -> NSObject? {
+extension UIView {
+    /// Some SwiftUI accessibility proxies expose the button's spoken label
+    /// without conforming to UIKit's optional identifier protocol.
+    func dockElement(_ identifier: String, buttonLabel: String? = nil) -> NSObject? {
+        var labeledButton: NSObject?
+        var visited = Set<ObjectIdentifier>()
         func find(_ element: NSObject) -> NSObject? {
+            guard visited.insert(ObjectIdentifier(element)).inserted else { return nil }
             if (element as? UIAccessibilityIdentification)?.accessibilityIdentifier == identifier { return element }
+            if let buttonLabel, element.accessibilityLabel == buttonLabel,
+               element.accessibilityTraits.contains(.button) {
+                labeledButton = element
+            }
             for case let child as NSObject in element.accessibilityElements ?? [] {
                 if let result = find(child) { return result }
             }
@@ -347,9 +355,14 @@ private extension UIView {
             }
             return nil
         }
-        return find(self)
+        return find(self) ?? labeledButton
     }
 
+}
+
+private extension UIView {
+    /// The accessibility element that directly holds the one labelled `label`: SwiftUI's container
+    /// for a group of controls, which is what a tap on the group lands on.
     func accessibilityParent(ofLabel label: String) -> NSObject? {
         func find(_ element: Any, parent: NSObject?) -> NSObject? {
             if let object = element as? NSObject {

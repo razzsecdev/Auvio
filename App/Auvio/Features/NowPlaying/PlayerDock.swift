@@ -326,10 +326,16 @@ final class PlayerDock {
         return PlayerDockMotion.edgeShare(moved)
     }
 
+    // SwiftUI also reads the binding between renders. Keep those reads on
+    // the observable key path and leave presentation to the dock animation.
+    private var coverPresented: Bool {
+        get { isPresented }
+        set { if !newValue, isPresented { reset() } }
+    }
+
     var presentation: Binding<Bool> {
-        Binding(get: { self.isPresented }, set: { on in
-            if !on, self.isPresented { self.reset() }
-        })
+        @Perception.Bindable var dock = self
+        return $dock.coverPresented
     }
 
     /// Slides the player fully open from wherever it is, carrying `velocity` (pt/s, + = down).

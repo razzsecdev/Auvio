@@ -51,7 +51,7 @@ struct ProfileHub: View {
 
                         VStack(spacing: 0) {
                             if !signedIn {
-                                row("Accounts and integrations", "link", .purple,
+                                row(L10n.accountIntegrations, "link", .purple,
                                     id: "profile.account") { open(.account) }
                                 Divider().padding(.leading, 60)
                             }
@@ -92,7 +92,7 @@ struct ProfileHub: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(signedIn ? name : L10n.signInYoutubeMusic)
                             .font(.title2.bold()).lineLimit(2)
-                        Text(signedIn ? "Account and integrations" : L10n.personalizedRecommendations)
+                        Text(signedIn ? L10n.accountIntegrations : L10n.personalizedRecommendations)
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

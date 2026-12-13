@@ -147,10 +147,16 @@ enum PlayerOutputLabel {
         }
     }
 
+    /// iOS can report several active sinks. Show a connected accessory first
+    /// in the single-line caption. The route picker still lists every output.
+    static func activeDevice(in devices: [AudioRouting.Device]) -> AudioRouting.Device? {
+        devices.first { $0.isActive && $0.kind != .phone } ?? devices.first(where: \.isActive) ?? devices.first
+    }
+
     /// The name of whatever is playing the music, for the caption under the transport — derived
     /// from the same list the output sheet shows, so the two never disagree.
     static func activeName(of devices: [AudioRouting.Device], accountName: String?) -> String {
-        guard let active = devices.first(where: \.isActive) ?? devices.first else { return phone(accountName: accountName) }
+        guard let active = activeDevice(in: devices) else { return phone(accountName: accountName) }
         return label(for: active, accountName: accountName)
     }
 
@@ -164,7 +170,9 @@ enum PlayerOutputLabel {
         return L10n.thisPhone
     }
 
-    static func symbol(for device: AudioRouting.Device) -> String {
+    static func symbol(for device: AudioRouting.Device, isPad: Bool = false) -> String {
+        if device.kind == .phone && isPad { return "ipad" }
+        if device.portType == .displayPort { return "display" }
         if device.portType == .lineOut { return "cable.connector" }
         if device.portType == .builtInReceiver { return "phone.fill" }
         let name = device.name.lowercased()
@@ -172,11 +180,13 @@ enum PlayerOutputLabel {
             if name.contains("airpods max") { return "airpodsmax" }
             if name.contains("airpods pro") { return "airpodspro" }
             if name.contains("airpods") { return "airpods" }
+            if name.contains("homepod mini") { return "homepodmini.fill" }
             if name.contains("homepod") { return "homepod.fill" }
+            if name.contains("apple tv") { return "appletv.fill" }
+            if name.contains("speaker") || name.contains("beats pill") { return "hifispeaker.fill" }
             if name.contains("buds") || name.contains("beats") || name.contains("headphone") {
                 return "headphones"
             }
-            if name.contains("speaker") { return "hifispeaker.fill" }
         }
         return symbol(for: device.kind)
     }

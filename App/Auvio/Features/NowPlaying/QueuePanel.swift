@@ -47,7 +47,7 @@ struct QueuePanel: View {
                     ClearQueueButton(locked: locked, font: .headline) { clear() }
                 }
             }
-            ScrollViewReader { proxy in
+            TrackedScrollViewReader { proxy in
                 List {
                     // Each heading is the first row of its section, never a Section header: a
                     // plain List pins its headers to the top while their rows scroll on under

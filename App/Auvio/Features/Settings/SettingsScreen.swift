@@ -201,7 +201,7 @@ struct SettingsScreen: View {
             SettingsToggleRow(symbol: "hifispeaker.2.fill", title: L10n.dolbyAtmos,
                               subtitle: supported ? L10n.dolbyAtmosSubtitle : L10n.dolbyAtmosUnavailable,
                               enabled: supported,
-                              isOn: Binding(get: { settings.dolbyAtmos && supported }, set: { settings.dolbyAtmos = $0 }))
+                              isOn: supported ? $settings.dolbyAtmos : .constant(false))
         case .directSourceStream:
             SettingsRow(symbol: "arrow.triangle.branch", title: L10n.directSourceStream,
                         subtitle: L10n.directSourceStreamSubtitle,
@@ -225,8 +225,7 @@ struct SettingsScreen: View {
         case .crossfade:
             SettingsSliderRow(symbol: "water.waves", title: L10n.crossfade, subtitle: L10n.crossfadeSubtitle,
                               value: settings.crossfadeSeconds == 0 ? L10n.off : L10n.secondsShort(settings.crossfadeSeconds),
-                              sliderValue: Binding(get: { Double(settings.crossfadeSeconds) },
-                                                   set: { settings.crossfadeSeconds = Int($0.rounded()) }),
+                              sliderValue: $settings.crossfadeSeconds.sliderValue,
                               range: Double(AppSettings.crossfadeRange.lowerBound)...Double(AppSettings.crossfadeRange.upperBound),
                               step: 1)
         case .automix:
@@ -356,8 +355,9 @@ struct SettingsScreen: View {
             SettingsSliderRow(symbol: "internaldrive", title: L10n.songCacheLimit,
                               subtitle: SongCacheLimit.subtitle(megabytes: mb),
                               value: SongCacheLimit.format(megabytes: mb),
-                              sliderValue: Binding(get: { Double(SongCacheLimit.megabytes(ofBytes: settings.audioCacheLimitBytes)) },
-                                                   set: { settings.audioCacheLimitBytes = SongCacheLimit.bytes(ofMegabytes: Int($0.rounded())) }),
+                              sliderValue: $settings.audioCacheLimitBytes.converted(
+                                  get: { Double(SongCacheLimit.megabytes(ofBytes: $0)) },
+                                  set: { SongCacheLimit.bytes(ofMegabytes: Int($0.rounded())) }),
                               range: Double(SongCacheLimit.minMB)...Double(SongCacheLimit.maxMB),
                               step: Double(SongCacheLimit.stepMB))
         case .clearSongCache:

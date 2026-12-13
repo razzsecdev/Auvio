@@ -347,13 +347,12 @@ struct PlayerActions: View {
     var body: some View {
         WithPerceptionTracking {
             let output = AudioOutputStatus.shared.current
-            let active = output.outputs.first(where: \.isActive) ?? output.outputs.first
+            let active = PlayerOutputLabel.activeDevice(in: output.outputs)
             let pad = UIDevice.current.userInterfaceIdiom == .pad
-            let builtIn = active == nil || active?.kind == .phone
-            let deviceName = builtIn ? (pad ? "iPad" : "iPhone") :
-                PlayerOutputLabel.activeName(of: output.outputs, accountName: nil)
-            let symbol = builtIn ? (pad ? "ipad" : "iphone") :
-                (active.map { PlayerOutputLabel.symbol(for: $0) } ?? "airplayaudio")
+            let deviceName = active.flatMap { device in
+                device.kind == .phone ? nil : PlayerOutputLabel.label(for: device, accountName: nil)
+            } ?? (pad ? "iPad" : "iPhone")
+            let symbol = active.map { PlayerOutputLabel.symbol(for: $0, isPad: pad) } ?? (pad ? "ipad" : "iphone")
 
             PlayerActionRow(
                 panes: model.panes,

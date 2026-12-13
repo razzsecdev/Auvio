@@ -18,9 +18,13 @@ struct RootTabView: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @AppStorage("appearance.liquidGlass") private var glass = true
     @State private var searchModel = SearchModel()
-    @State private var homeFeed = HomeFeedModel()
+    @State private var homeFeed: HomeFeedModel
     @State private var explore = ExploreModel()
     @State private var downloadsReady = false
+
+    @MainActor init(homeFeed: HomeFeedModel? = nil) {
+        _homeFeed = State(initialValue: homeFeed ?? HomeFeedModel())
+    }
 
     var body: some View {
         WithPerceptionTracking {
@@ -46,14 +50,18 @@ struct RootTabView: View {
             }
         }
         .sheet(item: $router.sheet) { sheet in
-            presented(SheetDestination(sheet: sheet))
+            WithPerceptionTracking {
+                presented(SheetDestination(sheet: sheet))
+            }
         }
         .fullScreenCover(isPresented: router.nowPlaying.presentation) {
-            // Not themed: the player is always dark, and a forced Light theme from here would
-            // compete with its own `.preferredColorScheme(.dark)`.
-            presented(NowPlayingScreen(), themed: false)
-                // The tabs stay drawn under the player, so pulling it down shows them.
-                .auvioPresentationBackground(.clear)
+            WithPerceptionTracking {
+                // Not themed: the player is always dark, and a forced Light theme from here would
+                // compete with its own `.preferredColorScheme(.dark)`.
+                presented(NowPlayingScreen(), themed: false)
+                    // The tabs stay drawn under the player, so pulling it down shows them.
+                    .auvioPresentationBackground(.clear)
+            }
         }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom }) {
             router.nowPlaying.travel = $0
@@ -125,8 +133,10 @@ struct RootTabView: View {
     /// Goes through the router so re-selecting a tab pops it to its root and the Search tab
     /// focuses its field.
     private var tabSelection: Binding<AppTab> {
-        Binding(
-            get: { router.selectedTab },
+        @Perception.Bindable var observed = router
+        let selection = $observed.selectedTab
+        return Binding(
+            get: { selection.wrappedValue },
             set: { tab in
                 if tab != router.selectedTab { Haptics.shared.play(.select) }
                 router.select(tab)
@@ -148,12 +158,13 @@ struct TabStack: View {
     var body: some View {
         WithPerceptionTracking {
 
+        let path = router.path(for: tab)
         NavigationStack(path: pathBinding) {
             root
-                .appTopBar(TopBarPlacement(tab: tab, route: nil, path: router.path(for: tab)))
+                .appTopBar(TopBarPlacement(tab: tab, route: nil, path: path))
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
-                        .appTopBar(TopBarPlacement(tab: tab, route: route, path: router.path(for: tab)))
+                        .appTopBar(TopBarPlacement(tab: tab, route: route, path: path))
                 }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -164,7 +175,9 @@ struct TabStack: View {
     }
 
     private var pathBinding: Binding<[AppRoute]> {
-        Binding(get: { router.path(for: tab) }, set: { router.setPath($0, for: tab) })
+        @Perception.Bindable var observed = router
+        let paths = $observed.paths
+        return Binding(get: { paths.wrappedValue[tab] ?? [] }, set: { router.setPath($0, for: tab) })
     }
 
     @ViewBuilder
@@ -186,11 +199,12 @@ private struct FloatingDock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.verticalSizeClass) private var height
     @Namespace private var selection
+    @Environment(\.auvioMaterialOnly) private var materialOnly
     @Environment(\.accessibilityReduceTransparency) private var solid
     @Environment(\.colorSchemeContrast) private var contrast
 
     @ViewBuilder private func selectionBubble(reduceBlur: Bool) -> some View {
-        if #available(iOS 26, *), !reduceBlur, !solid, contrast != .increased, motion.enabled {
+        if #available(iOS 26, *), !materialOnly, !reduceBlur, !solid, contrast != .increased, motion.enabled {
             Capsule().fill(.clear)
                 .glassEffect(.regular.tint(Color.primary.opacity(0.12)).interactive(), in: Capsule())
                 .glassEffectID("selected", in: selection)

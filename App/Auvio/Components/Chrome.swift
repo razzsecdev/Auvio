@@ -2,12 +2,26 @@ import AuvioCore
 import SwiftUI
 import Perception
 
+// One override lets previews and layout tests exercise the iOS 16 material
+// implementation on newer simulators. Availability gates still guard native glass.
+private struct AuvioMaterialOnlyKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var auvioMaterialOnly: Bool {
+        get { self[AuvioMaterialOnlyKey.self] }
+        set { self[AuvioMaterialOnlyKey.self] = newValue }
+    }
+}
+
 // Ports the app's chrome: ui/components/{FrostedTopBar, TopFadeBlur, BottomFadeScrim,
 // SearchField, QueueActionNotice, ArtworkBackdrop}.kt. Android faked Apple's materials with a
 // haze library; SwiftUI's materials are the real thing.
 
 struct AuvioGlass<S: InsettableShape>: ViewModifier {
     let shape: S
+    @Environment(\.auvioMaterialOnly) private var materialOnly
     var reduceBlur = false
     var tint: Color?
     var interactive = false
@@ -26,7 +40,7 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
     @ViewBuilder func body(content: Content) -> some View {
         if !glass || reduceBlur || simplified || opaque || saver || contrast == .increased {
             content.background(AppTheme.surface, in: shape)
-        } else if #available(iOS 26, *) {
+        } else if #available(iOS 26, *), !materialOnly {
             let material = Glass.regular.tint(glassTint)
             content.glassEffect(interactive ? material.interactive() : material, in: shape)
         } else {
@@ -75,9 +89,10 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
 struct AuvioGlassGroup<Content: View>: View {
     let spacing: CGFloat
     @ViewBuilder let content: () -> Content
+    @Environment(\.auvioMaterialOnly) private var materialOnly
 
     @ViewBuilder var body: some View {
-        if #available(iOS 26, *) {
+        if #available(iOS 26, *), !materialOnly {
             GlassEffectContainer(spacing: spacing) { content() }
         } else {
             content()

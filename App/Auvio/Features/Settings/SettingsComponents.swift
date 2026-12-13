@@ -287,6 +287,20 @@ struct SettingsSliderRow: View {
     }
 }
 
+// Project an existing binding so sliders keep the model's live, tracked getter
+// when SwiftUI polls them asynchronously during a drag.
+extension Binding {
+    func converted<Result>(get: @escaping (Value) -> Result, set: @escaping (Result) -> Value) -> Binding<Result> {
+        Binding<Result>(get: { get(wrappedValue) }, set: { wrappedValue = set($0) })
+    }
+}
+
+extension Binding where Value == Int {
+    var sliderValue: Binding<Double> {
+        converted(get: { Double($0) }, set: { Int($0.rounded()) })
+    }
+}
+
 /// The trailing chevron of a row that opens something. Mirrors itself right to left.
 struct SettingsChevron: View {
     var body: some View {

@@ -259,9 +259,11 @@ struct PlayerNerdStatsOverlay: View {
             if let lockArt {
                 // Re-read every second: what the system lists and what it actually holds now.
                 TimelineView(.periodic(from: .now, by: 1)) { _ in
-                    Text(Self.lockArtLine(lockArt.decision))
-                        .foregroundStyle(.white.opacity(0.5))
-                        .lineLimit(3)
+                    WithPerceptionTracking {
+                        Text(Self.lockArtLine(lockArt.decision))
+                            .foregroundStyle(.white.opacity(0.5))
+                            .lineLimit(3)
+                    }
                 }
             }
         }

@@ -37,7 +37,7 @@ struct ArtistScreen: View {
 
         let page = page
         ArtworkPaletteReader(artwork: page.thumbnailUrl) { palette in
-            GeometryReader { proxy in
+            TrackedGeometryReader { proxy in
                 content(page: page, palette: palette, size: proxy.size)
             }
             // Outside the scroll view, so the header's reading moves as the page scrolls.

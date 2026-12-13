@@ -83,7 +83,7 @@ private struct OutputRow: View {
         WithPerceptionTracking {
 
         HStack(spacing: 13) {
-            Image(systemName: PlayerOutputLabel.symbol(for: device))
+            Image(systemName: PlayerOutputLabel.symbol(for: device, isPad: UIDevice.current.userInterfaceIdiom == .pad))
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(.white.opacity(device.isActive ? 1 : 0.7))
                 .frame(width: 40, height: 40)

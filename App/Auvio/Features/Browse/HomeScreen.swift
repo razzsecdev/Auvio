@@ -6,12 +6,9 @@ import Perception
 
 /// Home (ports ui/screens/HomeScreen.kt and how MainActivity.kt places it on the Home tab).
 ///
-/// Top to bottom, as on Android: the page title ("Listen Now", here the navigation bar's large
-/// title — the iOS form of a big in-list heading that hands over to the bar as it scrolls away),
-/// the sign-in banner when signed out, then YouTube Music's shelves. "Recents" leads when signed
-/// in, as a sideways row of four-track columns or big cards (toggled in its heading); otherwise the first
-/// shelf is the big-card hero; every other shelf is a row of square cards. More shelves load as
-/// the end nears, and pulling down refreshes in place.
+/// The wordmark scrolls with the feed while the profile floats at its trailing edge.
+/// Recent listening leads when available. The first discovery shelf is editorial,
+/// followed by compact cards. The account and feed refresh independently.
 ///
 /// Tapping a song card plays it as a one-off (MainActivity's `playRadio`: it plays, the listener's
 /// queue follows, AutoPlay carries on); tapping any other card opens its page. Holding a card opens
@@ -32,7 +29,7 @@ struct HomeScreen: View {
         WithPerceptionTracking {
 
         let state = feed.state
-        GeometryReader { proxy in
+        TrackedGeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     AuvioMasthead()

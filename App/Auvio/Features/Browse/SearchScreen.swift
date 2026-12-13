@@ -33,9 +33,10 @@ struct SearchScreen: View {
     var body: some View {
         WithPerceptionTracking {
 
+        @Perception.Bindable var search = search
         VStack(spacing: 0) {
             VStack(spacing: 0) {
-                SearchField(text: queryBinding, focus: $fieldFocused) { search.submit() }
+                SearchField(text: $search.fieldText, focus: $fieldFocused) { search.submit() }
                     .padding(.horizontal, BrowseMetrics.gutter)
                     .padding(.bottom, 4)
                 if search.showsFilters {
@@ -43,7 +44,7 @@ struct SearchScreen: View {
                 }
             }
             .padding(.top, 4)
-            ScrollViewReader { proxy in
+            TrackedScrollViewReader { proxy in
                 ScrollView {
                     Color.clear.frame(height: 0).id(Self.topAnchor)
                     WithPerceptionTracking {
@@ -91,9 +92,6 @@ struct SearchScreen: View {
 
     private static let topAnchor = "search.top"
 
-    private var queryBinding: Binding<String> {
-        Binding(get: { search.query }, set: { search.onQueryChange($0) })
-    }
 
     // MARK: - Content
 
@@ -107,7 +105,8 @@ struct SearchScreen: View {
             switch results {
             case .loading:
                 VStack(spacing: 0) {
-                    ForEach(0..<8, id: \.self) { BrowseRowSkeleton(index: $0, circular: search.filter == .artists) }
+                    let circular = search.filter == .artists
+                    ForEach(0..<8, id: \.self) { BrowseRowSkeleton(index: $0, circular: circular) }
                 }
             case .error(let message):
                 BrowseMessage(message: message)
@@ -190,11 +189,12 @@ struct SearchScreen: View {
         let top = rows.lazy.compactMap { row -> Song? in
             if case .topTrack(let song) = row { return song } else { return nil }
         }.first
-        let sections = SearchSection.sections(rows, filter: search.filter)
+        let filter = search.filter
+        let sections = SearchSection.sections(rows, filter: filter)
         let ordered = sections.flatMap(\.rows)
         let total = ordered.count
         return LazyVStack(alignment: .leading, spacing: 0) {
-            if search.filter == .all, let top {
+            if filter == .all, let top {
                 TopResultCard(song: top) { playSong(top) } onPlaylist: {
                     history.record(SearchHistoryEntity(song: top))
                     model.router.present(.playlistPicker([top]))
@@ -223,7 +223,7 @@ struct SearchScreen: View {
                 }
             }
             if search.loadingMore {
-                ForEach(0..<3, id: \.self) { BrowseRowSkeleton(index: $0, circular: search.filter == .artists) }
+                ForEach(0..<3, id: \.self) { BrowseRowSkeleton(index: $0, circular: filter == .artists) }
             }
         }
     }

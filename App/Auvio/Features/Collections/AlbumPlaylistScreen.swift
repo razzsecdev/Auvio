@@ -51,7 +51,7 @@ struct AlbumPlaylistScreen: View {
 
         let page = page
         ArtworkPaletteReader(artwork: page.thumbnailUrl) { palette in
-            GeometryReader { proxy in
+            TrackedGeometryReader { proxy in
                 content(page: page, palette: palette, size: proxy.size, topInset: proxy.safeAreaInsets.top,
                         bottomInset: proxy.safeAreaInsets.bottom)
             }
@@ -92,7 +92,7 @@ struct AlbumPlaylistScreen: View {
         // would say nothing.
         let downloadedTint: Color? = LocalBrowseID.isLocal(browseId) ? nil : palette.accentColor
 
-        ScrollViewReader { reader in
+        TrackedScrollViewReader { reader in
             ScrollView {
                 // The header sits outside the lazy stack: it reports how far the page has scrolled,
                 // and a lazy stack drops it once it is out of sight — which put the bar's title

@@ -49,7 +49,7 @@ struct LibraryShowAllScreen: View {
     var body: some View {
         WithPerceptionTracking {
 
-        GeometryReader { proxy in
+        TrackedGeometryReader { proxy in
             let available = proxy.size.width - CollectionsMetrics.gutter * 2
             let count = listLayout ? 1 : CollectionsMetrics.gridColumns(available: available)
             let columns = Array(repeating: GridItem(.flexible(), spacing: CollectionsMetrics.gridSpacing, alignment: .top), count: count)
@@ -60,7 +60,8 @@ struct LibraryShowAllScreen: View {
                 case .error(let message):
                     MessageState(message: message, actionLabel: L10n.retry) { Task { await reload() } }
                 case .success(let loaded):
-                    let sorted = loaded.pinnedFirst(settings.pinnedPlaylists).sortedForLibrary(settings.librarySort)
+                    let pinned = settings.pinnedPlaylists
+                    let sorted = loaded.pinnedFirst(pinned).sortedForLibrary(settings.librarySort)
                     let matches = sorted.items.filter {
                         query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) || $0.subtitle.localizedCaseInsensitiveContains(query)
                     }
@@ -84,7 +85,7 @@ struct LibraryShowAllScreen: View {
                                     }
                                     .contentShape(Rectangle())
                                 } else {
-                                    LibraryShelfCard(item: item, width: nil, isPinned: item.browseId.map(settings.pinnedPlaylists.contains) ?? false)
+                                    LibraryShelfCard(item: item, width: nil, isPinned: item.browseId.map(pinned.contains) ?? false)
                                 }
                             }
                                 .onTapGesture { open(item) }

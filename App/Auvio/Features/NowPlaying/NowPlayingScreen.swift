@@ -37,7 +37,7 @@ struct NowPlayingScreen: View {
         WithPerceptionTracking {
 
         @Perception.Bindable var model = model
-        GeometryReader { proxy in
+        TrackedGeometryReader { proxy in
             ZStack {
                 if let song = player.currentSong {
                     if NowPlayingLayout.isLandscape(proxy.size) {
@@ -66,7 +66,9 @@ struct NowPlayingScreen: View {
         .accessibilityIdentifier("screen.nowPlaying")
         .accessibilityAction(.escape) { router.nowPlaying.close() }
         .sheet(item: $model.sheet) { sheet in
-            sheetContent(sheet)
+            WithPerceptionTracking {
+                sheetContent(sheet)
+            }
         }
         .environment(\.auvioLyricsSession, model.lyrics)
         .environment(\.auvioLyricsShare, lyricsShare)
@@ -488,7 +490,7 @@ private struct PortraitPlayer: View {
     // MARK: Main block
 
     private func mainBlock() -> some View {
-        GeometryReader { geo in
+        TrackedGeometryReader { geo in
             let side = NowPlayingLayout.sleeveSide(width: geo.size.width, height: geo.size.height)
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
@@ -525,7 +527,7 @@ private struct PortraitPlayer: View {
     /// fade, and the stats on its foot. The banner is the sleeve's stand-in on the main pane.
     private func artworkOverlay(_ slots: [ArtworkSlot], main: Bool, hero: Bool) -> some View {
         let surface: ArtworkSurface = main ? .card : .thumb
-        return GeometryReader { proxy in
+        return TrackedGeometryReader { proxy in
             if let slot = slots.last(where: { $0.surface == surface }) {
                 let rect = proxy[slot.bounds]
                 let image = artworkImage

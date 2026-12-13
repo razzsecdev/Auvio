@@ -93,6 +93,7 @@ private struct AppTopBarItems: ViewModifier {
                     }
                 }
             }
+            .toolbar(.visible, for: .navigationBar)
         }
 
         }
@@ -111,6 +112,7 @@ struct TopBarAccountButton: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
     @RequiredEnvironment(\.auvioAppRouter) private var router
     @State private var nudge: CGFloat = 0
+    private var motion = AuvioMotion()
 
     /// Android `AVATAR_SIZE`.
     static let avatarSize: CGFloat = 28
@@ -127,6 +129,7 @@ struct TopBarAccountButton: View {
             .contentShape(Rectangle())
             .offset(y: nudge)
             .onTapGesture { tap() }
+            .accessibilityHidden(false)
             .gesture(
                 DragGesture(minimumDistance: 8)
                     .onEnded { value in
@@ -135,7 +138,7 @@ struct TopBarAccountButton: View {
                     }
             )
             .accessibilityElement()
-            .accessibilityLabel("Auvio profile")
+            .accessibilityLabel(Text(verbatim: "Auvio, \(L10n.profiles)"))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { tap() }
             .accessibilityAdjustableAction { direction in
@@ -161,6 +164,7 @@ struct TopBarAccountButton: View {
             if moved {
                 Haptics.shared.play(.select)
             } else {
+                guard motion.enabled else { return }
                 // The elastic cue at an end: a short jolt the way it was pushed, sprung back.
                 nudge = AvatarSwipe.edgeNudge(forward: forward)
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.45)) { nudge = 0 }

@@ -75,7 +75,6 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertTrue(SettingsCatalog.groups(visibility: .init(), search: SettingsSearch("zzqx")).isEmpty)
     }
 
-    /// Android-only rows (PORTING §3) are not offered on iOS.
     func testGlassPreferencesAreSearchable() {
         for query in ["liquid glass", "glass intensity", "battery saver", "haptic feedback"] {
             XCTAssertTrue(ids(SettingsCatalog.groups(visibility: .init(), search: SettingsSearch(query))).contains(.liquidGlass))

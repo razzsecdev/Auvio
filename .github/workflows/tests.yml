@@ -1,9 +1,5 @@
-# Builds the Auvio scheme once, then runs its test plan (App/Auvio.xctestplan:
-# AuvioTests and every AuvioKit test target) on an iPhone 16 simulator.
-#
-# One job does both. The standard macOS runner has 3 cores, so the build dominates; splitting
-# the tests across jobs would add a runner start, an artifact download and a simulator boot per
-# job for a few minutes of tests each. A cold run should fit well inside timeout-minutes below.
+# Build once for the simulator. Check the listening UI on phone and tablet for
+# pull requests, then run the full Auvio test plan on an iPhone 16 simulator.
 name: Tests
 
 on:
@@ -104,13 +100,16 @@ jobs:
             -only-testing:AuvioTests/AlbumPlaylistPageTests/testSavingToTheLibraryIsOptimisticAndRolledBackOnRefusal \
             -only-testing:AuvioTests/AudioOutputPickerTests/testOutputsAreNamedAsTheSheetShowsThem \
             -only-testing:AuvioTests/SettingsSearchTests/testGlassPreferencesAreSearchable \
+            -only-testing:AudioCacheTests/ResourceLoaderPlaybackTests/testSubscriptionUsesBytesThatArrivedAfterACacheMiss \
+            -only-testing:AuvioTests/LibraryTests/testOpeningLibraryDuringStartupSharesTheListenersRequest \
+            -only-testing:AuvioTests/ListeningLayoutTests \
             -only-testing:AuvioTests/MiniPlayerTests/testProfileHubRendersOnCompactPhoneAndTablet \
             -only-testing:AuvioTests/MiniPlayerTests/testGlassDockDoesNotDuplicateNativeTabsOrOverlapTheMiniPlayer \
             -collect-test-diagnostics never \
             | xcbeautify --is-ci --renderer github-actions
 
-      - name: Keep focused failure reports available during the full run
-        if: steps.listening.outcome == 'failure'
+      - name: Save the simulator checks and layout captures before the full run
+        if: "!cancelled() && (steps.listening.outcome == 'failure' || steps.listening.outcome == 'success')"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: listening-xcresult
@@ -118,9 +117,44 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Check iPad layouts using the same build
+        id: tablet
+        if: "!cancelled() && (steps.listening.outcome == 'success' || steps.listening.outcome == 'failure')"
+        run: |
+          set -euo pipefail
+          VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          RUNTIME="com.apple.CoreSimulator.SimRuntime.iOS-${VERSION//./-}"
+          DEVICE=$(xcrun simctl list runtimes --json | python3 -c '
+          import json, sys
+          runtime = next(r for r in json.load(sys.stdin)["runtimes"] if r["identifier"] == sys.argv[1])
+          tablets = [d for d in runtime["supportedDeviceTypes"] if d["name"].startswith("iPad")]
+          print(next((d for d in tablets if "11-inch" in d["name"]), tablets[0])["identifier"])
+          ' "$RUNTIME")
+          echo "Using $DEVICE with $RUNTIME"
+          TABLET=$(xcrun simctl create "Auvio iPad" "$DEVICE" "$RUNTIME")
+          trap 'xcrun simctl shutdown "$TABLET" || true' EXIT
+          xcrun simctl bootstatus "$TABLET" -b > /dev/null
+          XCTESTRUN=$(find .derived-ci/Build/Products -maxdepth 1 -name 'Auvio_Auvio_*.xctestrun' | head -1)
+          xcodebuild test-without-building -xctestrun "$XCTESTRUN" \
+            -destination "id=$TABLET" -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/Tablet.xcresult" \
+            -only-testing:AuvioTests/ListeningLayoutTests \
+            -only-testing:AuvioTests/MiniPlayerTests/testGlassDockDoesNotDuplicateNativeTabsOrOverlapTheMiniPlayer \
+            -collect-test-diagnostics never \
+            | xcbeautify --is-ci --renderer github-actions
+
+      - name: Save iPad test results
+        if: "!cancelled() && (steps.tablet.outcome == 'failure' || steps.tablet.outcome == 'success')"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tablet-xcresult
+          path: ${{ runner.temp }}/Tablet.xcresult
+          if-no-files-found: warn
+          retention-days: 7
+
       # Each test may take 60 s (180 s at most); a failed test is retried once.
       - name: Test
-        if: "!cancelled() && (success() || steps.listening.outcome == 'failure')"
+        if: "!cancelled() && (success() || steps.listening.outcome == 'failure' || steps.tablet.outcome == 'failure')"
         run: |
           set -o pipefail
           XCTESTRUN=$(find .derived-ci/Build/Products -maxdepth 1 -name 'Auvio_Auvio_*.xctestrun' | head -1)

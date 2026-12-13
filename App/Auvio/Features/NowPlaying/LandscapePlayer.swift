@@ -39,7 +39,7 @@ struct LandscapePlayer: View {
                 .dockFade()
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    GeometryReader { geo in
+                    TrackedGeometryReader { geo in
                         let side = min(geo.size.width, geo.size.height)
                         sleeve(side: side)
                             .frame(width: geo.size.width, height: geo.size.height)
@@ -166,7 +166,7 @@ struct LandscapePlayer: View {
     /// The sleeve, once, above the player and outside its fade, and the stats on its foot. Paused,
     /// scrubbing and playing are its three settled poses.
     private func artworkOverlay(_ slots: [ArtworkSlot]) -> some View {
-        GeometryReader { proxy in
+        TrackedGeometryReader { proxy in
             if let slot = slots.last(where: { $0.surface == .landscape }) {
                 let rect = proxy[slot.bounds]
                 let image = model.artwork.image ?? PlayerArtworkLoader.standIn(for: song)
