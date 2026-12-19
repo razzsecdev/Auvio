@@ -46,8 +46,17 @@ final class ListeningLayoutTests: XCTestCase {
                              videoId: nil, browseId: "MPREb_last")
         let catalog = ScriptedCatalog()
         catalog.homeAnswer = {
-            HomeFeed(shelves: ["For you", "New releases", "Playlists", "From the archives"].map {
-                HomeShelf(title: $0, items: [$0 == "From the archives" ? last : item, album])
+            let sections = [("For you", item), ("New releases", ShelfItem(title: "Night drive", subtitle: "Single",
+                thumbnailUrl: song.thumbnailUrl, videoId: nil, browseId: "MPREb_night")),
+                ("Playlists", ShelfItem(title: "Soft focus", subtitle: "Playlist", thumbnailUrl: song.thumbnailUrl,
+                    videoId: nil, browseId: "VLPLfocus")), ("From the archives", last)]
+            return HomeFeed(shelves: sections.enumerated().map { index, section in
+                var companion = album
+                if index > 0 {
+                    companion.title = "Session \(index)"
+                    companion.browseId = "MPREb_session\(index)"
+                }
+                return HomeShelf(title: section.0, items: [section.1, companion])
             }, continuation: nil)
         }
         let feed = HomeFeedModel(supplementIds: [])
@@ -73,7 +82,7 @@ final class ListeningLayoutTests: XCTestCase {
         let artwork = await ArtworkImageCache.shared.image(for: cover, pixels: ArtworkSize.card)
         XCTAssertNotNil(artwork)
         try await capture(view, named: glass ? "Home" : "HomeStandard")
-        let card = try XCTUnwrap(view.dockElement("heroCard", buttonLabel: item.title))
+        let card = try XCTUnwrap(view.dockElement(buttonLabel: item.title))
         let mini = try XCTUnwrap(view.accessibilityParent(ofLabel: L10n.widgetNext))
         let expandedTop = mini.accessibilityFrame.minY
         XCTAssertGreaterThan(card.accessibilityFrame.height, 160)

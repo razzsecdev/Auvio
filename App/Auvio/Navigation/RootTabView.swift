@@ -48,13 +48,7 @@ struct RootTabView: View {
                          explore: explore, floatingDock: small && compactDock.height > 0 ? compactDock : floatingDock,
                          expandedTop: floatingDock.top)
                     .id(router.selectedTab)
-                    .coordinateSpace(name: TabDepth.space)
-                    .onPreferenceChange(TabDepth.self) { zone in
-                        // A wider gap than the change in dock height prevents a feedback loop
-                        // at the end of a short page. A manual expansion lasts until a new scroll.
-                        if zone == .deep { browsingDeep = true }
-                        if zone == .top { browsingDeep = false }
-                    }
+                    .environment(\.auvioScrollingDeep, $browsingDeep)
                     .auvioOnChange(of: router.selectedTab) { _, _ in browsingDeep = false }
                     .overlay(alignment: .bottom) {
                         WithPerceptionTracking {
@@ -193,23 +187,38 @@ extension EnvironmentValues {
     }
 }
 
-private enum TabDepth: Equatable, PreferenceKey {
+private enum TabDepth: Equatable {
     case top, middle, deep
     static let space = "auvio.tabViewport"
-    static let defaultValue = TabDepth.top
-    static func reduce(value: inout TabDepth, nextValue: () -> TabDepth) { value = nextValue() }
+}
+
+private struct TabScrollKey: EnvironmentKey {
+    static let defaultValue: Binding<Bool>? = nil
+}
+
+private extension EnvironmentValues {
+    var auvioScrollingDeep: Binding<Bool>? {
+        get { self[TabScrollKey.self] }
+        set { self[TabScrollKey.self] = newValue }
+    }
 }
 
 private struct TabContentEnd: ViewModifier {
     @Environment(\.auvioDock) private var dock
+    @Environment(\.auvioScrollingDeep) private var scrollingDeep
 
     func body(content: Content) -> some View {
+        // Keep the coordinate space and observation inside the navigation
+        // host. NavigationStack does not reliably forward scroll preferences.
         content.padding(.bottom, dock.clearance)
-            .background {
-                GeometryReader { proxy in
-                    let y = proxy.frame(in: .named(TabDepth.space)).minY
-                    Color.clear.preference(key: TabDepth.self, value: y < -200 ? .deep : y > -52 ? .top : .middle)
-                }
+            .onGeometryChange(for: TabDepth.self, of: { proxy in
+                let y = proxy.frame(in: .named(TabDepth.space)).minY
+                return y < -200 ? .deep : y > -52 ? .top : .middle
+            }) { zone in
+                // The gap is larger than the change in dock height. Reaching
+                // the end of a short feed cannot repeatedly toggle the dock.
+                if zone == .deep { scrollingDeep?.wrappedValue = true }
+                if zone == .top { scrollingDeep?.wrappedValue = false }
             }
     }
 }
@@ -260,6 +269,7 @@ struct TabStack: View {
         let path = router.path(for: tab)
         NavigationStack(path: pathBinding) {
             root
+                .coordinateSpace(name: TabDepth.space)
                 .appTopBar(TopBarPlacement(tab: tab, route: nil, path: path))
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
