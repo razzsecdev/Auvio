@@ -47,7 +47,10 @@ xcrun simctl ui "$udid" appearance light
 # The 18.5 simulator has the Swift WebKit overlay in its OS cryptex.
 # https://bugs.webkit.org/show_bug.cgi?id=293831
 # Set the fallback on this simulated process only. Other runtimes use normal lookup.
+# Fresh installs use the Dark preference. Exercise System appearance in this
+# process only, so the two screenshots reflect the live change made below.
 launch_app() {
+    local args=("$udid" "$bundle" -theme_mode SYSTEM)
     if [[ "$version" == 18.5 ]]; then
         local root overlay
         root=$(xcrun simctl list runtimes -j | python3 -c '
@@ -58,11 +61,11 @@ print(r.get("runtimeRoot") or os.path.join(r["bundlePath"], "Contents/Resources/
         overlay="$root/System/Cryptexes/OS/usr/lib/swift"
         if [[ ! -f "$root/usr/lib/swift/libswiftWebKit.dylib" && -f "$overlay/libswiftWebKit.dylib" ]]; then
             echo "Using the iOS 18.5 simulator WebKit overlay at $overlay" >&2
-            SIMCTL_CHILD_DYLD_FALLBACK_LIBRARY_PATH="$overlay" xcrun simctl launch "$udid" "$bundle"
+            SIMCTL_CHILD_DYLD_FALLBACK_LIBRARY_PATH="$overlay" xcrun simctl launch "${args[@]}"
             return
         fi
     fi
-    xcrun simctl launch "$udid" "$bundle"
+    xcrun simctl launch "${args[@]}"
 }
 launch=$(launch_app)
 echo "$launch"
