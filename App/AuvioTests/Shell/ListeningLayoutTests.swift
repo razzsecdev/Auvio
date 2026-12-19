@@ -67,12 +67,7 @@ final class ListeningLayoutTests: XCTestCase {
         func profile() -> NSObject? {
             view.dockElement("topBar.account", buttonLabel: "Auvio, \(L10n.profiles)")
         }
-        func feedScroll() -> UIScrollView? {
-            view.allSubviews.compactMap { $0 as? UIScrollView }.first {
-                $0.bounds.height > 200 && $0.contentSize.height > $0.bounds.height + 160
-            }
-        }
-        await waitUntil("Home has enough content to scroll") { feedScroll() != nil }
+        await waitUntil("Home has enough content to scroll") { self.verticalScroll(in: view) != nil }
         await waitUntil("The fixture is playing") { harness.engine.isPlaying }
         let cover = try XCTUnwrap(song.thumbnailUrl.flatMap { URL(string: $0) })
         let artwork = await ArtworkImageCache.shared.image(for: cover, pixels: ArtworkSize.card)
@@ -80,12 +75,13 @@ final class ListeningLayoutTests: XCTestCase {
         try await capture(view, named: glass ? "Home" : "HomeStandard")
         let card = try XCTUnwrap(view.dockElement("heroCard", buttonLabel: item.title))
         let mini = try XCTUnwrap(view.accessibilityParent(ofLabel: L10n.widgetNext))
+        let expandedTop = mini.accessibilityFrame.minY
         XCTAssertGreaterThan(card.accessibilityFrame.height, 160)
         XCTAssertLessThanOrEqual(card.accessibilityFrame.maxY, mini.accessibilityFrame.minY,
                                  "The first recommendation should be readable above the player")
         let signIn = try XCTUnwrap(view.dockElement("home.signInBanner", buttonLabel: L10n.signInYoutubeMusic))
         XCTAssertGreaterThanOrEqual(signIn.accessibilityFrame.height, 44)
-        let scroll = try XCTUnwrap(feedScroll())
+        let scroll = try XCTUnwrap(verticalScroll(in: view))
         if glass {
             let before = try XCTUnwrap(profile()).accessibilityFrame
             XCTAssertGreaterThanOrEqual(before.width, 44)
@@ -98,19 +94,147 @@ final class ListeningLayoutTests: XCTestCase {
             XCTAssertEqual(after.midY, before.midY, accuracy: 1)
             XCTAssertEqual(after.midX, before.midX, accuracy: 1)
         }
-        // The last shelf is lazy. Let it resolve its height before measuring the real end.
-        for _ in 0..<2 {
-            let end = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
-            scroll.setContentOffset(CGPoint(x: 0, y: end), animated: false)
-            await Task.yield()
-            view.layoutIfNeeded()
-        }
+        try await scrollToEnd(scroll, in: view)
         try await capture(view, named: glass ? "HomeEnd" : "HomeStandardEnd")
         let finalCard = try XCTUnwrap(view.dockElement(buttonLabel: last.title))
         let player = try XCTUnwrap(view.accessibilityParent(ofLabel: L10n.widgetNext))
         XCTAssertGreaterThan(finalCard.accessibilityFrame.height, 80)
         XCTAssertLessThanOrEqual(finalCard.accessibilityFrame.maxY, player.accessibilityFrame.minY,
                                  "The final recommendation should scroll clear of the player")
+        if glass {
+            XCTAssertGreaterThan(player.accessibilityFrame.minY, expandedTop + 30,
+                                 "The glass tabs should fold away when deep in a feed")
+            scroll.setContentOffset(CGPoint(x: 0, y: -scroll.adjustedContentInset.top), animated: false)
+            await waitUntil("All five tabs are back after scrolling home") {
+                view.dockElement(AppTab.library.accessibilityID, buttonLabel: AppTab.library.title) != nil
+            }
+        }
+    }
+
+    func testExploreLastCategoryClearsThePlayer() async throws { try await checkEnd(of: .explore) }
+    func testRadioLastCategoryClearsThePlayer() async throws { try await checkEnd(of: .radio) }
+    func testLibraryLastCardClearsThePlayer() async throws { try await checkEnd(of: .library) }
+    func testSearchLastRemoveButtonClearsThePlayer() async throws { try await checkEnd(of: .search) }
+
+    /// Each test opens the real tab stack with enough offline content to scroll on an iPad.
+    private func checkEnd(of tab: AppTab) async throws {
+        await enableAccessibilityTree()
+        let harness = PlayerHarness(test: self)
+        let app = makeAppModel(self, settings: harness.settings)
+        let song = try track(harness)
+        let explore = ExploreModel()
+        let title = "After midnight"
+        let lastLabel: String
+        switch tab {
+        case .explore, .radio:
+            let moods = (1...56).map { index in
+                MoodGenre(title: index == 56 ? title : "Mix \(index)", browseId: "category",
+                          params: "m\(index)", thumbnailUrl: song.thumbnailUrl)
+            }
+            let catalog = ScriptedCatalog()
+            catalog.moodsAnswer = { [MoodGenreSection(title: "Moods", items: moods)] }
+            await explore.load(catalog)
+            lastLabel = title
+        case .library:
+            let service = FakeCollectionsService()
+            let shelves = (1...6).map { index in
+                let item = ShelfItem(title: index == 6 ? title : "Volume \(index)", subtitle: "",
+                                     thumbnailUrl: song.thumbnailUrl, videoId: nil, browseId: "MPREb_\(index)")
+                return HomeShelf(title: "Collection \(index)", items: [item])
+            }
+            service.libraryPage = LibraryPage(likedSongs: [], librarySongs: [], shelves: shelves)
+            let store = CollectionsStore(service: service, likeState: app.likeState)
+            CollectionsStore.install(store, for: app)
+            await store.loadLibraryIfNeeded()
+            lastLabel = title
+        case .search:
+            for index in 0..<20 {
+                let recent = Song(videoId: "recent\(index)", title: index == 0 ? title : "Track \(index)",
+                                  artist: song.artist, thumbnailUrl: song.thumbnailUrl)
+                app.searchHistory.record(SearchHistoryEntity(song: recent))
+            }
+            lastLabel = L10n.recentSearchRemove(title)
+        case .home:
+            return XCTFail("Home has a dedicated first and last shelf test")
+        }
+        app.router.select(tab)
+        harness.player.play([song], startAt: 0)
+        let suite = "auvio.tab.layout.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.set(true, forKey: "appearance.liquidGlass")
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let root = RootTabView(explore: explore)
+            .nowPlayingEnvironment(app: app, harness: harness)
+            .environment(\.colorScheme, tab == .library || tab == .explore ? .light : .dark)
+            .environment(\.auvioMaterialOnly, true)
+            .defaultAppStorage(defaults)
+        let size = tablet ? CGSize(width: 820, height: 820) : CGSize(width: 414, height: 736)
+        let host = hostInScene(root, test: self, size: size)
+        let view = try XCTUnwrap(host.viewIfLoaded)
+        await waitUntil("\(tab) shows a scrollable feed") { self.verticalScroll(in: view) != nil }
+        let name = String(describing: tab).capitalized
+        try await capture(view, named: name)
+        if tab == .search { view.endEditing(true) }
+        let scroll = try XCTUnwrap(verticalScroll(in: view))
+        try await scrollToEnd(scroll, in: view)
+        try await capture(view, named: name + "End")
+        let item = try XCTUnwrap(view.dockElement(buttonLabel: lastLabel), "\(tab) is missing \(lastLabel)")
+        let mini = try XCTUnwrap(view.accessibilityParent(ofLabel: L10n.widgetNext))
+        XCTAssertGreaterThanOrEqual(item.accessibilityFrame.height, 44)
+        XCTAssertGreaterThan(item.accessibilityFrame.maxY, scroll.accessibilityFrame.minY)
+        XCTAssertLessThanOrEqual(item.accessibilityFrame.maxY, mini.accessibilityFrame.minY,
+                                 "\(tab) should scroll the final item above the player")
+    }
+
+    func testLastSettingsLinkIsAboveTheExpandedDock() async throws {
+        await enableAccessibilityTree()
+        let harness = PlayerHarness(test: self)
+        let app = makeAppModel(self, settings: harness.settings)
+        app.router.open(.settings)
+        let suite = "auvio.settings.layout.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.set(true, forKey: "appearance.liquidGlass")
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let root = RootTabView()
+            .nowPlayingEnvironment(app: app, harness: harness)
+            .environment(\.auvioMaterialOnly, true)
+            .defaultAppStorage(defaults)
+        let size = tablet ? CGSize(width: 820, height: 820) : CGSize(width: 375, height: 667)
+        let host = hostInScene(root, test: self, size: size)
+        let view = try XCTUnwrap(host.viewIfLoaded)
+        func settingsList() -> UICollectionView? {
+            view.allSubviews.compactMap { $0 as? UICollectionView }.first {
+                $0.contentSize.height > $0.bounds.height + 500
+            }
+        }
+        await waitUntil("The Settings list has loaded") { settingsList() != nil }
+        // Playback starts after the navigation stack created the destination.
+        harness.player.play([try track(harness)], startAt: 0)
+        await waitUntil("Player started from Settings") { harness.engine.isPlaying }
+        try await scrollToEnd(XCTUnwrap(settingsList()), in: view)
+        try await capture(view, named: "SettingsEnd")
+        let lastLink = try XCTUnwrap(view.dockElement(buttonLabel: "Original iOS project"))
+        let mini = try XCTUnwrap(view.accessibilityParent(ofLabel: L10n.widgetNext))
+        XCTAssertGreaterThanOrEqual(lastLink.accessibilityFrame.height, 44)
+        XCTAssertLessThanOrEqual(lastLink.accessibilityFrame.maxY, mini.accessibilityFrame.minY)
+        XCTAssertNotNil(view.dockElement(AppTab.library.accessibilityID, buttonLabel: AppTab.library.title))
+    }
+
+    private func verticalScroll(in view: UIView) -> UIScrollView? {
+        view.allSubviews.compactMap { $0 as? UIScrollView }.first {
+            $0.bounds.height > 120 && $0.contentSize.height > $0.bounds.height + 160
+        }
+    }
+
+    /// A lazy shelf can change its estimated height at the edge. Allow the layout
+    /// and the dock transition to settle before taking the next measurement.
+    private func scrollToEnd(_ scroll: UIScrollView, in view: UIView) async throws {
+        for _ in 0..<3 {
+            let end = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
+            scroll.setContentOffset(CGPoint(x: 0, y: end), animated: false)
+            try await Task.sleep(for: .milliseconds(240))
+            view.layoutIfNeeded()
+        }
     }
 
     func testProfileSettingsReachableWithLargeTextAndReducedEffects() async throws {

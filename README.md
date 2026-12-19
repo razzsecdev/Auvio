@@ -12,7 +12,7 @@ Auvio is a SwiftUI music player for iPhone and iPad running iOS 16.0 or later. B
 Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [BitChord for iOS](https://github.com/maanya145/BitChord-iOS), based on [BitChord for Android](https://github.com/kushagrasinghx/BitChord). The Auvio changes are available on the [iOS 16 development branch](https://github.com/razzsecdev/Auvio/tree/design/auvio-glass).
 
 
-## Version 1.0.0 (build 17)
+## Version 1.0.0 (build 18)
 
 [Release notes](docs/releases/1.0.0.md) | [Builds](https://github.com/razzsecdev/Auvio/actions/workflows/ipa.yml)
 
@@ -92,7 +92,7 @@ Choose one IPA from [Releases](https://github.com/razzsecdev/Auvio/releases) whe
 
 If you downloaded a GitHub Actions ZIP, extract it once and select the `.ipa` inside. Install the IPA using your sideloading tool. Both variants use `com.music.auvio` and require signing for ordinary device installation.
 
-**Moving from a preview?** The version label changes from 1.0.3 (build 16) to 1.0.0 (build 17). Back up your settings and history before switching builds. Removing the app can delete its local data.
+**Moving from a preview?** The version label changes from 1.0.3 (build 16) to 1.0.0 (build 18). Back up your settings and history before switching builds. Removing the app can delete its local data.
 
 ## Building from source
 

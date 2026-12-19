@@ -19,7 +19,7 @@ struct RootTabView: View {
     @AppStorage("appearance.liquidGlass") private var glass = true
     @State private var searchModel = SearchModel()
     @State private var homeFeed: HomeFeedModel
-    @State private var explore = ExploreModel()
+    @State private var explore: ExploreModel
     @State private var downloadsReady = false
     @State private var floatingDock = AuvioDockBounds()
     @State private var compactDock = AuvioDockBounds()
@@ -32,8 +32,9 @@ struct RootTabView: View {
             && player.notice == nil && router.path(for: router.selectedTab).isEmpty
     }
 
-    @MainActor init(homeFeed: HomeFeedModel? = nil) {
+    @MainActor init(homeFeed: HomeFeedModel? = nil, explore: ExploreModel? = nil) {
         _homeFeed = State(initialValue: homeFeed ?? HomeFeedModel())
+        _explore = State(initialValue: explore ?? ExploreModel())
     }
 
     var body: some View {
@@ -213,18 +214,26 @@ private struct TabContentEnd: ViewModifier {
     }
 }
 
+/// Read the live environment on the destination. A navigation push can
+/// outlive the set of controls that was visible when the user opened it.
+private struct DestinationContentEnd: ViewModifier {
+    @Environment(\.auvioDock) private var dock
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: dock.clearance)
+                .allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+}
+
 extension View {
     /// Apply inside the vertical scroll view so artwork passes behind the dock.
     func auvioTabContent() -> some View { modifier(TabContentEnd()) }
 
     /// Pushed pages also include Lists and Forms. Give them the same clearance
     /// without relying on the scroll content margins API introduced in iOS 17.
-    func auvioDestinationInset(_ dock: AuvioDockBounds) -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) {
-            Color.clear.frame(height: dock.clearance)
-                .allowsHitTesting(false).accessibilityHidden(true)
-        }
-    }
+    func auvioDestinationInset() -> some View { modifier(DestinationContentEnd()) }
 
     fileprivate func measureDock(_ bounds: Binding<AuvioDockBounds>) -> some View {
         onGeometryChange(for: AuvioDockBounds.self, of: {
@@ -254,7 +263,7 @@ struct TabStack: View {
                 .appTopBar(TopBarPlacement(tab: tab, route: nil, path: path))
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
-                        .auvioDestinationInset(dock)
+                        .auvioDestinationInset()
                         .appTopBar(TopBarPlacement(tab: tab, route: route, path: path))
                 }
         }

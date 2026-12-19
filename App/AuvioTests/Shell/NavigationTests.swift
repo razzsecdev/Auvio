@@ -342,7 +342,8 @@ extension UIView {
             guard visited.insert(ObjectIdentifier(element)).inserted else { return nil }
             if let identifier, (element as? UIAccessibilityIdentification)?.accessibilityIdentifier == identifier { return element }
             if let buttonLabel, element.accessibilityLabel == buttonLabel,
-               element.accessibilityTraits.contains(.button) {
+               !element.accessibilityTraits.isDisjoint(with: [.button, .link]) {
+                if identifier == nil { return element }
                 labeledButton = element
             }
             for case let child as NSObject in element.accessibilityElements ?? [] {
@@ -364,8 +365,10 @@ extension UIView {
     /// The accessibility element that directly holds the one labelled `label`: SwiftUI's container
     /// for a group of controls, which is what a tap on the group lands on.
     func accessibilityParent(ofLabel label: String) -> NSObject? {
+        var visited = Set<ObjectIdentifier>()
         func find(_ element: Any, parent: NSObject?) -> NSObject? {
             if let object = element as? NSObject {
+                guard visited.insert(ObjectIdentifier(object)).inserted else { return nil }
                 if object.accessibilityLabel == label, let parent { return parent }
                 for child in object.accessibilityElements ?? [] {
                     if let found = find(child, parent: object) { return found }

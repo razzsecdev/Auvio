@@ -162,6 +162,9 @@ struct LibraryShelfCard: View {
         .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: item.title))
+        .accessibilityValue(Text(verbatim: [isPinned ? L10n.pinned : "", item.subtitle]
+            .filter { !$0.isEmpty }.joined(separator: ", ")))
 
         }
     }

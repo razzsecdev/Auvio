@@ -88,6 +88,7 @@ jobs:
       # Surface regressions in the primary listening flow before the long playback tests.
       - name: Check navigation, profile, output and playlist saving
         id: listening
+        timeout-minutes: 25
         if: github.event_name == 'pull_request'
         run: |
           set -o pipefail
@@ -95,6 +96,8 @@ jobs:
           xcodebuild test-without-building -xctestrun "$XCTESTRUN" \
             -destination "id=$SIM_UDID" -parallel-testing-enabled NO \
             -resultBundlePath "$RUNNER_TEMP/Listening.xcresult" \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 180 \
             -only-testing:PlaybackPolicyTests/QualityCeilingTests/testManualPlaybackRegistrarsTrackStartupReadsAndChanges \
             -only-testing:AuvioCoreTests/DiagnosticLogTests \
             -only-testing:InnerTubeTests/PlaylistOwnershipTests \
@@ -109,7 +112,7 @@ jobs:
             -only-testing:AuvioTests/MiniPlayerTests/testProfileHubRendersOnCompactPhoneAndTablet \
             -only-testing:AuvioTests/MiniPlayerTests/testGlassDockDoesNotDuplicateNativeTabsOrOverlapTheMiniPlayer \
             -collect-test-diagnostics never \
-            | xcbeautify --is-ci --renderer github-actions
+            | tee "$RUNNER_TEMP/Listening.log" | xcbeautify --is-ci --renderer github-actions
 
       - name: Save the simulator checks and layout captures before the full run
         if: "!cancelled() && (steps.listening.outcome == 'failure' || steps.listening.outcome == 'success')"
@@ -122,6 +125,7 @@ jobs:
 
       - name: Check iPad layouts using the same build
         id: tablet
+        timeout-minutes: 45
         if: "!cancelled() && (steps.listening.outcome == 'success' || steps.listening.outcome == 'failure')"
         run: |
           set -euo pipefail
@@ -134,6 +138,8 @@ jobs:
           print(next((d for d in tablets if "11-inch" in d["name"]), tablets[0])["identifier"])
           ' "$RUNTIME")
           echo "Using $DEVICE with $RUNTIME"
+          # Only run one simulator at a time on the hosted Mac.
+          xcrun simctl shutdown "$SIM_UDID" || true
           TABLET=$(xcrun simctl create "Auvio iPad" "$DEVICE" "$RUNTIME")
           trap 'xcrun simctl shutdown "$TABLET" || true' EXIT
           xcrun simctl bootstatus "$TABLET" -b > /dev/null
@@ -141,11 +147,13 @@ jobs:
           xcodebuild test-without-building -xctestrun "$XCTESTRUN" \
             -destination "id=$TABLET" -parallel-testing-enabled NO \
             -resultBundlePath "$RUNNER_TEMP/Tablet.xcresult" \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
+            -maximum-test-execution-time-allowance 180 \
             -only-testing:AuvioTests/ListeningLayoutTests \
             -only-testing:AuvioTests/ListBottomInsetTests \
             -only-testing:AuvioTests/MiniPlayerTests/testGlassDockDoesNotDuplicateNativeTabsOrOverlapTheMiniPlayer \
             -collect-test-diagnostics never \
-            | xcbeautify --is-ci --renderer github-actions
+            | tee "$RUNNER_TEMP/Tablet.log" | xcbeautify --is-ci --renderer github-actions
 
       - name: Save iPad test results
         if: "!cancelled() && (steps.tablet.outcome == 'failure' || steps.tablet.outcome == 'success')"
@@ -156,11 +164,23 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Save raw simulator logs if a focused check failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: focused-logs
+          path: |
+            ${{ runner.temp }}/Listening.log
+            ${{ runner.temp }}/Tablet.log
+          if-no-files-found: ignore
+          retention-days: 7
+
       # Each test may take 60 s (180 s at most); a failed test is retried once.
       - name: Test
         if: "!cancelled() && (success() || steps.listening.outcome == 'failure' || steps.tablet.outcome == 'failure')"
         run: |
-          set -o pipefail
+          set -eo pipefail
+          xcrun simctl bootstatus "$SIM_UDID" -b > /dev/null
           XCTESTRUN=$(find .derived-ci/Build/Products -maxdepth 1 -name 'Auvio_Auvio_*.xctestrun' | head -1)
           xcodebuild test-without-building -xctestrun "$XCTESTRUN" \
             -destination "id=$SIM_UDID" \

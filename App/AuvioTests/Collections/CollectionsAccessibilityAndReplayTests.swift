@@ -70,7 +70,7 @@ final class ListBottomInsetTests: XCTestCase {
         service.historySongs = (0..<30).map { CollectionsFixtures.song("h\($0)", "Song \($0)") }
         let (model, _, _) = makeCollectionsTestModel(self, service: service)
         let dock = AuvioDockBounds(frame: CGRect(x: 0, y: 608, width: 414, height: 128))
-        let host = await host(HistoryScreen().auvioDestinationInset(dock), model: model)
+        let host = await host(HistoryScreen().auvioDestinationInset().environment(\.auvioDock, dock), model: model)
         let scrolls = host.view.collectionsSubviews.compactMap { $0 as? UIScrollView }
         XCTAssertFalse(scrolls.isEmpty, "the history is not a scroll view")
         let bottom = scrolls.map(\.adjustedContentInset.bottom).max() ?? 0

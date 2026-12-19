@@ -43,6 +43,7 @@ trap cleanup EXIT
 echo "Launching Auvio on $device with iOS $version"
 xcrun simctl bootstatus "$udid" -b >/dev/null
 xcrun simctl install "$udid" "$app"
+xcrun simctl ui "$udid" appearance light
 # The 18.5 simulator has the Swift WebKit overlay in its OS cryptex.
 # https://bugs.webkit.org/show_bug.cgi?id=293831
 # Set the fallback on this simulated process only. Other runtimes use normal lookup.
@@ -67,20 +68,30 @@ launch=$(launch_app)
 echo "$launch"
 pid=${launch##*: }
 [[ "$pid" =~ ^[0-9]+$ ]] || exit 1
-sleep 12
-if ! kill -0 "$pid" 2>/dev/null; then
-    echo "Auvio exited during startup on iOS $version" >&2
-    xcrun simctl spawn "$udid" log show --last 30s --predicate 'process == "Auvio"' --style compact | tail -100 || true
-    if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
-        # ReportCrash may finish after the process has gone away.
-        for attempt in {1..10}; do
-            find "$HOME/Library/Logs/DiagnosticReports" -name 'Auvio*.ips' -mmin -2 -exec cp {} "$output/" \;
-            if compgen -G "$output/Auvio*.ips" >/dev/null; then break; fi
-            sleep 2
-        done
+check_running() {
+    if ! kill -0 "$pid" 2>/dev/null; then
+        echo "Auvio exited on iOS $version ($1)" >&2
+        xcrun simctl spawn "$udid" log show --last 30s --predicate 'process == "Auvio"' --style compact | tail -100 || true
+        if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+            # ReportCrash may finish after the process has gone away.
+            for attempt in {1..10}; do
+                find "$HOME/Library/Logs/DiagnosticReports" -name 'Auvio*.ips' -mmin -2 -exec cp {} "$output/" \;
+                if compgen -G "$output/Auvio*.ips" >/dev/null; then break; fi
+                sleep 2
+            done
+        fi
+        exit 1
     fi
-    exit 1
-fi
+}
+
+sleep 12
+check_running "light launch"
 xcrun simctl io "$udid" screenshot "$output/iOS-$version.png"
-kill -0 "$pid"
-echo "Auvio is running on $device with iOS $version"
+# Switch system appearance on the running app, keeping the same process and
+# the original light screenshot name for existing release tooling.
+xcrun simctl ui "$udid" appearance dark
+sleep 3
+check_running "dark appearance"
+xcrun simctl io "$udid" screenshot "$output/iOS-$version-dark.png"
+check_running "after capture"
+echo "Auvio stayed running on $device with iOS $version through the appearance change"

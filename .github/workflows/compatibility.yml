@@ -79,12 +79,12 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: simulator-only
-      - name: Install and launch on a clean simulator
+      - name: Launch in light mode and switch to dark on a clean simulator
         run: |
           ditto -x -k simulator.zip "$RUNNER_TEMP/launch"
           bash scripts/test-ios-compatibility.sh "$RUNNER_TEMP/launch/Auvio.app" \
             "$OS_VERSION" "$DEVICE_NAME" "$RUNNER_TEMP/evidence" --download
-      - name: Keep the startup screen and any crash reports
+      - name: Keep both appearances and any crash reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
