@@ -104,7 +104,7 @@ struct AccountScreen: View {
         SettingsGroup(header: L10n.scrobbling, footer: L10n.scrobblingFooter) {
             AccountSwitchRow(symbol: "cloud.fill", title: "ListenBrainz",
                              subtitle: AccountScrobbling.listenBrainzSubtitle(settings),
-                             isOn: Binding(get: { settings.listenBrainzEnabled }, set: { checked in
+                             isOn: Binding(get: { [enabled = $settings.listenBrainzEnabled] in enabled.wrappedValue }, set: { checked in
                                  switch AccountScrobbling.listenBrainzSwitch(to: checked, settings: settings) {
                                  case .openLogin: present(.listenBrainzToken)
                                  case .set(let value): settings.listenBrainzEnabled = value
@@ -118,7 +118,7 @@ struct AccountScreen: View {
             }
             AccountSwitchRow(symbol: AppSymbol.history, title: "Last.fm",
                              subtitle: AccountScrobbling.lastfmSubtitle(settings),
-                             isOn: Binding(get: { settings.lastfmEnabled }, set: { checked in
+                             isOn: Binding(get: { [enabled = $settings.lastfmEnabled] in enabled.wrappedValue }, set: { checked in
                                  switch AccountScrobbling.lastfmSwitch(to: checked, settings: settings) {
                                  case .openLogin: present(.lastfmLogin)
                                  case .set(let value): settings.lastfmEnabled = value
@@ -142,20 +142,17 @@ struct AccountScreen: View {
                 SettingsSliderRow(symbol: "slider.horizontal.3", title: L10n.minSongDuration,
                                   subtitle: L10n.minSongDurationSubtitle,
                                   value: AccountScrobbling.secondsLabel(settings.scrobbleMinDuration),
-                                  sliderValue: Binding(get: { Double(settings.scrobbleMinDuration) },
-                                                       set: { settings.scrobbleMinDuration = Int($0.rounded()) }),
+                                  sliderValue: $settings.scrobbleMinDuration.sliderValue,
                                   range: AccountScrobbling.minDurationRange, step: AccountScrobbling.minDurationStep)
                 SettingsSliderRow(symbol: "slider.horizontal.3", title: L10n.scrobbleDelay,
                                   subtitle: L10n.scrobbleDelaySubtitle,
                                   value: AccountScrobbling.percentLabel(settings.scrobbleDelayPercent),
-                                  sliderValue: Binding(get: { Double(settings.scrobbleDelayPercent) },
-                                                       set: { settings.scrobbleDelayPercent = Float($0) }),
+                                  sliderValue: $settings.scrobbleDelayPercent.converted(get: { Double($0) }, set: { Float($0) }),
                                   range: AccountScrobbling.delayPercentRange, step: AccountScrobbling.delayPercentStep)
                 SettingsSliderRow(symbol: "slider.horizontal.3", title: L10n.maxDelay,
                                   subtitle: L10n.maxDelaySubtitle,
                                   value: AccountScrobbling.secondsLabel(settings.scrobbleDelaySeconds),
-                                  sliderValue: Binding(get: { Double(settings.scrobbleDelaySeconds) },
-                                                       set: { settings.scrobbleDelaySeconds = Int($0.rounded()) }),
+                                  sliderValue: $settings.scrobbleDelaySeconds.sliderValue,
                                   range: AccountScrobbling.maxDelayRange, step: AccountScrobbling.maxDelayStep)
             }
         }

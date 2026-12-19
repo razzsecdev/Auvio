@@ -4,7 +4,7 @@ import AuvioCore
 import AuvioTestSupport
 @testable import AudioCache
 
-/// Against real googlevideo. Skipped unless `BITCHORD_LIVE_TESTS=1`.
+/// Against real googlevideo. Skipped unless `AUVIO_LIVE_TESTS=1`.
 ///
 /// Streams are minted here with a bare `player` request rather than through StreamResolution,
 /// which this module doesn't depend on: VISIONOS (what the resolver tries first, and the client
@@ -15,7 +15,7 @@ final class AudioCacheLiveTests: XCTestCase {
     private let session = URLSession(configuration: AuvioHTTP.makeConfiguration())
 
     override func setUpWithError() throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1", "set BITCHORD_LIVE_TESTS=1 to run live tests")
+        try XCTSkipUnless(AuvioTestEnvironment.liveTests, "set AUVIO_LIVE_TESTS=1 to run live tests")
     }
 
     func testRealStreamIsCachedWholeAndReplaysInAirplaneMode() async throws {

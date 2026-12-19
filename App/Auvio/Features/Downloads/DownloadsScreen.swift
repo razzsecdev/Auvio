@@ -131,17 +131,19 @@ private struct WebDavConflictPromptModifier: ViewModifier {
         WithPerceptionTracking {
 
         content.sheet(isPresented: Binding(
-            get: { context.conflict != nil },
+            get: { [pending = context.conflict != nil] in pending },
             // Dismissing without an answer is a skip, as the Android dialog's dismiss was.
             set: { if !$0, context.conflict != nil { context.resolveConflict(.skip) } }
         )) {
-            if let conflict = context.conflict {
-                WebDavConflictPrompt(fileName: conflict.fileName,
-                                     showApplyToAll: conflict.remaining > 0,
-                                     applyToAll: $context.applyToAll,
-                                     onChoose: { context.resolveConflict($0) })
-                    .presentationDetents([.height(conflict.remaining > 0 ? 330 : 280)])
-                    .presentationDragIndicator(.visible)
+            WithPerceptionTracking {
+                if let conflict = context.conflict {
+                    WebDavConflictPrompt(fileName: conflict.fileName,
+                                         showApplyToAll: conflict.remaining > 0,
+                                         applyToAll: $context.applyToAll,
+                                         onChoose: { context.resolveConflict($0) })
+                        .presentationDetents([.height(conflict.remaining > 0 ? 330 : 280)])
+                        .presentationDragIndicator(.visible)
+                }
             }
         }
 

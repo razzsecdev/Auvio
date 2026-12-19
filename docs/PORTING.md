@@ -30,13 +30,13 @@ Core features come first. Each item has: what the user can do, the source files,
   - Files: `data/innertube/*`, `data/YtMusicRepository.kt`, `data/Http.kt`
   - Done: a signed-out user searches "Daft Punk" and a song plays.
   - Tests: InnerTubeTests/InnerTubeRequestTests.testSignedOutBrowseIsAPlainWebRemixRequest, InnerTubeTests/YTMusicRepositoryTests.testEachFilterSendsItsParamsAndVideosOnlyAppearUnderVideos, AuvioTests/HomeFeedTests.testSupplementsJoinTheFeedWithoutRepeatingATitle
-  - Note: The live search-and-play run (`AuvioUITests/SearchAndPlayE2ETests.testSearchingDaftPunkAndTappingTheFirstSongPlaysIt`) is in `BitChordE2E.xctestplan`, which the default test plan does not include; the offline tests above carry the coverage.
+  - Note: The live search-and-play run (`AuvioUITests/SearchAndPlayE2ETests.testSearchingDaftPunkAndTappingTheFirstSongPlaysIt`) is in `AuvioE2E.xctestplan`, which the default test plan does not include; the offline tests above carry the coverage.
 - [x] **Stream resolving (signature, `n` throttling, PoToken)**
   - The app gets a playable audio URL for any track.
   - Files: `data/innertube/StreamResolver.kt`, `PlayerClient.kt`, `InnerTubeXResolver.kt`, `potoken/*`, `app/src/main/assets/po_token.html`
   - Done: 20 random tracks all start playing within 3 s.
   - Tests: StreamResolutionTests/ClientCatalogWalkTests.testVisionOSAnswersFirstWithDirectAAC, StreamResolutionTests/StreamResolverTests.testCipherTierResolvesWhenTheDirectClientsCannot, StreamResolutionTests/ClientCatalogWalkTests.testPoTokensAreAttachedToWebIdentitiesOnly, StreamResolutionTests/StreamCipherSolverTests.testRecordedWebRemixFormatDeciphersToTheGoldenURL
-  - Note: No test asserts "20 tracks start within 3 s": `StreamResolutionLiveTests.testResolvesTenLiveSearchResultsToWholeMP4Streams` resolves 10 tracks, only prints the timing, and runs only with `BITCHORD_LIVE_TESTS=1`.
+  - Note: No test asserts "20 tracks start within 3 s": `StreamResolutionLiveTests.testResolvesTenLiveSearchResultsToWholeMP4Streams` resolves 10 tracks, only prints the timing, and runs only with `AUVIO_LIVE_TESTS=1`.
 - [ ] **Background playback and lock-screen controls**
   - User can lock the phone and keep listening, and control playback from the lock screen, Control Center and headphones.
   - Files: `playback/PlaybackService.kt`, `playback/PlayerConnection.kt`
@@ -333,7 +333,7 @@ Core features come first. Each item has: what the user can do, the source files,
   - Files: `data/smb/*`, `playback/SmbDataSource.kt`
   - Done: user connects to a NAS and plays a FLAC file.
   - Tests: NetworkLibraryTests/RemoteAudioSourceTests.testSmbSourceReadsRanges, AuvioTests/NetworkLibraryScreenTests.testAnSmbShareListsItsFlacFilesAsAlbums, AudioCacheTests/ResourceLoaderPlaybackTests.testCustomDataSourcePlugsIn, AuvioTests/NetworkSourceWiringTests.testAnSmbRowGetsASourceOnlyWhileAShareIsSaved
-  - Note: the SMB test stops at the source, because a share can't be stood up in a test; reading from a real server is only in the opt-in `NetworkLibraryLiveTests` (macOS, `BITCHORD_LIVE_TESTS=1`).
+  - Note: the SMB test stops at the source, because a share can't be stood up in a test; reading from a real server is only in the opt-in `NetworkLibraryLiveTests` (macOS, `AUVIO_LIVE_TESTS=1`).
 - [x] **WebDAV network library**
   - Browse and stream from a WebDAV server, and upload local tracks to it.
   - Files: `data/webdav/*`
@@ -426,7 +426,7 @@ Core features come first. Each item has: what the user can do, the source files,
   - Files: `playback/MusicLink.kt`, `data/listentogether/JamInviteLink.kt`, `MainActivity.kt`
   - Done: tapping a YouTube Music album link in Messages opens that album in the app.
   - Tests (what exists): AuvioTests/DeepLinkRoutingTests.testAYouTubeMusicAlbumLinkOpensThatAlbum, AuvioTests/DeepLinkRoutingTests.testAPartyInviteOpensListenTogetherWithTheCodeWaiting, AuvioTests/DeepLinkShareTests.testSharedTextWithALinkInItOpensTheSong, InnerTubeTests/MusicLinkTests.testWatchLinksOnEveryYouTubeHostPlayTheVideo
-  - Gap: Universal Links are not set up: `App/Config/BitChord.entitlements` has no associated-domains entry, so `https://bitchord.kushagrasingh.in/...` party invites can't open the app (Q13: needs the `apple-app-site-association` file hosted). Only the `bitchord://` scheme and the share extension work. Tapping a YouTube Music link in Messages can't open the app on iOS (section 4), so the share extension is the equivalent; the extension is tested only at the handoff logic level.
+  - Gap: Universal Links are not set up: `App/Config/Auvio.entitlements` has no associated-domains entry, so `https://bitchord.kushagrasingh.in/...` party invites can't open the app (Q13: needs the `apple-app-site-association` file hosted). Only the `auvio://` scheme and the share extension work. Tapping a YouTube Music link in Messages can't open the app on iOS (section 4), so the share extension is the equivalent; the extension is tested only at the handoff logic level.
 - [x] **Haptics**
   - Named haptic patterns that respect the system setting.
   - Files: `ui/haptics/Haptics.kt`
@@ -447,13 +447,13 @@ Core features come first. Each item has: what the user can do, the source files,
   - Files: `playback/PlaybackService.kt`, `res/xml/automotive_app_desc.xml`, `app/src/androidTest/.../AndroidAutoMediaLibraryTest.kt`
   - Done: see open question Q7.
   - Tests (what exists): AuvioTests/CarIntegrationTests.testTheRootHasTheAndroidAutoFoldersInOrder, AuvioTests/CarIntegrationTests.testSearchListsSongsThenPagesOnceEachAndIsCached, AuvioTests/CarIntegrationTests.testNowPlayingCarriesFavoriteShuffleRadioAndRevert, AuvioTests/CarIntegrationTests.testTheTemplatesAreBuiltForEveryFolder
-  - Gap: device-only: nothing has been run in the CarPlay simulator or a head unit, and `BitChord.entitlements` has no `com.apple.developer.carplay-audio` entitlement (Q7: request it from Apple). The browse tree, search and now-playing templates are built and tested.
+  - Gap: device-only: nothing has been run in the CarPlay simulator or a head unit, and `Auvio.entitlements` has no `com.apple.developer.carplay-audio` entitlement (Q7: request it from Apple). The browse tree, search and now-playing templates are built and tested.
 - [ ] **Voice "play X"**
   - A spoken request plays the best match. A bare "play music" resumes.
   - Files: `playback/MusicLink.kt`
-  - Done: "Hey Siri, play Daft Punk in BitChord" plays a Daft Punk song.
+  - Implemented the media intent handler. End-to-end Siri delivery still needs device testing.
   - Tests (what exists): AuvioTests/VoicePlayTests.testPlayDaftPunkPlaysTheBestMatch, AuvioTests/VoicePlayTests.testABarePlayMusicResumesWhatWasPlaying, AuvioTests/VoicePlayTests.testSirisMediaSearchBecomesTheQuery, InnerTubeTests/MusicLinkTests.testAVoiceRequestPlaysItsBestMatchAndAnEmptyOneResumes
-  - Gap: the free-text path ("play Daft Punk in BitChord") goes through `INPlayMediaIntent`, but neither `BitChord.entitlements` nor the project has the Siri capability (`com.apple.developer.siri`), so Siri probably won't hand the app a spoken request; add the capability. The real Siri round trip is also device-only. The query parsing, best-match playing and bare "play music" resume are tested.
+  - Gap: the free-text path ("play Daft Punk in Auvio") goes through `INPlayMediaIntent`, but neither `Auvio.entitlements` nor the project has the Siri capability (`com.apple.developer.siri`), so Siri probably won't hand the app a spoken request; add the capability. The real Siri round trip is also device-only. The query parsing, best-match playing and bare "play music" resume are tested.
 
 ---
 
@@ -502,7 +502,7 @@ Core features come first. Each item has: what the user can do, the source files,
 | FileProvider share of the Replay poster | Not available | `ShareLink` or `UIActivityViewController` with an image; `PHPhotoLibrary` to save (needs `NSPhotoLibraryAddUsageDescription`) |
 | RemoteViews widgets | Not available | WidgetKit with App Intents buttons (iOS 17 interactive widgets) |
 | Android Auto | Not available | CarPlay audio app (needs an Apple CarPlay entitlement) |
-| Intent filters for links | Not available | Universal Links (`apple-app-site-association` on `bitchord.kushagrasingh.in`) and a `bitchord://` URL scheme |
+| Intent filters for links | Not available | Universal Links (`apple-app-site-association` on `bitchord.kushagrasingh.in`) and an `auvio://` URL scheme |
 | YouTube link "Open with" | iOS doesn't let apps claim someone else's domain | Share Extension that accepts URLs and text |
 | `MEDIA_PLAY_FROM_SEARCH` voice intent | Not available | App Intents / SiriKit `INPlayMediaIntent` |
 | Audio output picker (`setPreferredAudioDevice`) | Apps can't list or pick outputs directly | `AVRoutePickerView` |
@@ -617,7 +617,7 @@ Each question has a recommendation and a short reason. Several depend on Q1, so 
     - Why: v1 then needs only `AVPlayer`, not a custom audio engine. EQ, spatial and Automix all need `AVAudioEngine`, so they can move together.
 
 13. **Can you host `apple-app-site-association` on `bitchord.kushagrasingh.in`?**
-    - Recommendation: ask the maintainer who owns the domain to host it. Also support `bitchord://party/...` as a fallback.
+    - Recommendation: ask the maintainer who owns the domain to host it. Auvio registers `auvio://` as its custom scheme.
     - Why: it's one static JSON file. The custom scheme works even without it, and already exists for custom servers (`JamInviteLink.kt`).
 
 14. **Last.fm keys for iOS?**

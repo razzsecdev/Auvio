@@ -6,39 +6,49 @@ import Perception
 
 /// Home (ports ui/screens/HomeScreen.kt and how MainActivity.kt places it on the Home tab).
 ///
-/// Top to bottom, as on Android: the page title ("Listen Now", here the navigation bar's large
-/// title — the iOS form of a big in-list heading that hands over to the bar as it scrolls away),
-/// the sign-in banner when signed out, then YouTube Music's shelves. "Recents" leads when signed
-/// in, as a sideways row of four-track columns or big cards (toggled in its heading); otherwise the first
-/// shelf is the big-card hero; every other shelf is a row of square cards. More shelves load as
-/// the end nears, and pulling down refreshes in place.
+/// The wordmark scrolls with the feed while the profile floats at its trailing edge.
+/// Recent listening leads when available. The first discovery shelf is editorial,
+/// followed by compact cards. The account and feed refresh independently.
 ///
 /// Tapping a song card plays it as a one-off (MainActivity's `playRadio`: it plays, the listener's
 /// queue follows, AutoPlay carries on); tapping any other card opens its page. Holding a card opens
-/// the song or album/playlist menu (none for artists). There is no toolbar of its own: the shared
-/// top bar is the only chrome.
+/// the song or album/playlist menu (none for artists).
 struct HomeScreen: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
     @RequiredEnvironment(\.auvioSettings) private var settings
-    @State private var feed = HomeFeedModel()
+    @State private var feed: HomeFeedModel
+    private let dockTop: CGFloat?
+
+    @MainActor init(feed: HomeFeedModel? = nil, dockTop: CGFloat? = nil) {
+        _feed = State(initialValue: feed ?? HomeFeedModel())
+        self.dockTop = dockTop
+    }
     /// The shelves on screen (by `feedKey`), so paging only runs while the tail is in view.
     @State private var onScreen: Set<String> = []
+    @State private var headerHeight: CGFloat?
+    @ScaledMetric(relativeTo: .title2) private var sectionHeadingSpace: CGFloat = 66
 
     var body: some View {
         WithPerceptionTracking {
 
         let state = feed.state
-        GeometryReader { proxy in
+        TrackedGeometryReader { proxy in
+            // NavigationStack can let a scroll view extend behind its safe-area inset.
+            // Compare the two fixed edges, so scrolling never changes the card size.
+            let feedBounds = proxy.frame(in: .global)
+            let visibleHeight = min(feedBounds.maxY, dockTop ?? .infinity) - feedBounds.minY
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Image("AuvioMark")
-                        .resizable().scaledToFit().frame(width: 54, height: 54)
-                        .accessibilityLabel("Auvio")
-                        .padding(.horizontal, 18).padding(.vertical, 8)
-                    if !model.accounts.isSignedIn {
-                        SignInBanner { model.router.present(.googleSignIn) }
-                            .padding(.bottom, 8)
+                    VStack(alignment: .leading, spacing: 0) {
+                        AuvioMasthead()
+                            .padding(.top, 8)
+                            .padding(.trailing, 60)
+                        if !model.accounts.isSignedIn {
+                            SignInBanner { model.router.present(.googleSignIn) }
+                                .padding(.bottom, 8)
+                        }
                     }
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
                     // Each state gets a container of its own. The shell's version switched states
                     // inside one LazyVStack, skeletons as `ForEach(0..<4, id: \.self)` and shelves as
                     // `ForEach(…, id: \.offset)`: the same ids, so the lazy stack kept the skeleton
@@ -68,12 +78,22 @@ struct HomeScreen: View {
                         shelfList(shelves, width: proxy.size.width)
                     }
                 }
-                .padding(.bottom, 16)
+                .auvioTabContent()
+                .environment(\.homeHeroHeightLimit, visibleHeight
+                    - (headerHeight ?? (model.accounts.isSignedIn ? 76 : 128)) - sectionHeadingSpace)
+            }
+            .coordinateSpace(name: "home.feed")
+            .overlay(alignment: .topTrailing) {
+                TopBarAccountButton(floating: true)
+                    .padding(.top, 8)
+                    .padding(.trailing, AppTheme.gutter)
+                    .accessibilitySortPriority(1)
             }
             .refreshable {
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
             }
         }
+        .background(AppTheme.canvas)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -112,7 +132,7 @@ struct HomeScreen: View {
             }
             // Keyed by position and title, like HomeScreen.kt's `shelf.title + index`.
             ForEach(Array(shelves.enumerated()), id: \.element.feedKey) { index, shelf in
-                shelfView(index: index, shelf: shelf, width: width)
+                shelfView(index: index, shelf: shelf, width: width, hasRecents: shelves.first?.title.caseInsensitiveCompare(Self.recentsTitle) == .orderedSame)
                     .onAppear {
                         onScreen.insert(shelf.feedKey)
                         // Re-checked for every shelf that comes into view rather than on the edge
@@ -136,11 +156,11 @@ struct HomeScreen: View {
     }
 
     @ViewBuilder
-    private func shelfView(index: Int, shelf: HomeShelf, width: CGFloat) -> some View {
+    private func shelfView(index: Int, shelf: HomeShelf, width: CGFloat, hasRecents: Bool) -> some View {
         let open: (ShelfItem) -> Void = { item in openItem(item, shelfTitle: shelf.title) }
         if index == 0 && shelf.title.caseInsensitiveCompare(Self.recentsTitle) == .orderedSame {
             RecentShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
-        } else if index == 0 && !feed.recentlyPlayedLoading {
+        } else if index == (hasRecents ? 1 : 0) {
             // The loading skeleton already owns the hero slot until Recents lands.
             HeroShelf(shelf: shelf, width: width, onOpen: open, onMenu: openMenu)
         } else {
@@ -187,48 +207,46 @@ extension HomeShelf {
     var feedKey: String { title.lowercased() }
 }
 
-/// Common.kt's `SignInBanner`: a rounded panel inviting the guest to sign in.
+/// A single sign-in action. When the explanation needs more space it is
+/// available in the profile sheet and as a VoiceOver hint.
 struct SignInBanner: View {
     let onSignIn: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var typeSize
-
     var body: some View {
-        WithPerceptionTracking {
-
-        // Side by side as on Android; at the accessibility text sizes the button drops under the
-        // text, or the pair runs off the screen's edge.
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-            : AnyLayout(HStackLayout(spacing: 12))
-        layout {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.signInYoutubeMusic)
-                    .font(BrowseFont.title)
-                    .foregroundStyle(.primary)
-                Text(L10n.personalizedRecommendations)
-                    .font(BrowseFont.body)
+        Button(action: onSignIn) {
+            HStack(spacing: 12) {
+                Image(systemName: "person.badge.plus")
+                    .font(.body.weight(.medium))
+                ViewThatFits(in: .horizontal) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.signInYoutubeMusic).font(BrowseFont.title)
+                        Text(L10n.personalizedRecommendations)
+                            .font(BrowseFont.body)
+                            .foregroundStyle(.secondary)
+                    }
+                    .fixedSize()
+                    .padding(.vertical, 8)
+                    Text(L10n.signInYoutubeMusic)
+                        .font(BrowseFont.title)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 6)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.bold())
                     .foregroundStyle(.secondary)
-                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Button(L10n.signIn, action: onSignIn)
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 44)
+            .padding(.horizontal, 14)
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .onTapGesture(perform: onSignIn)
+        .buttonStyle(.plain)
         .padding(.horizontal, BrowseMetrics.gutter)
-        .padding(.vertical, 8)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { onSignIn() }
+        .accessibilityLabel(L10n.signInYoutubeMusic)
+        .accessibilityHint(L10n.personalizedRecommendations)
         .accessibilityIdentifier("home.signInBanner")
-
-        }
     }
 }
 
@@ -258,5 +276,42 @@ struct BrowseMessage: View {
         .accessibilityIdentifier("browse.message")
 
         }
+    }
+}
+
+private struct AuvioMasthead: View {
+    var motion = AuvioMotion()
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image("AuvioMark")
+                .resizable().scaledToFit()
+                .frame(width: 48, height: 48)
+                .accessibilityHidden(true)
+            Text(verbatim: "Auvio")
+                .font(.largeTitle.weight(.bold))
+                .tracking(-1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.62)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            TopBarDownloadButton()
+        }
+        .padding(.horizontal, AppTheme.gutter)
+        .padding(.bottom, 20)
+        .modifier(MastheadScale(enabled: motion.enabled))
+    }
+}
+
+private struct MastheadScale: ViewModifier {
+    let enabled: Bool
+    @State private var scale: CGFloat = 1
+
+    func body(content: Content) -> some View {
+        content.scaleEffect(enabled ? scale : 1, anchor: .leading)
+            .onGeometryChange(for: CGFloat.self, of: { proxy in
+                let y = proxy.frame(in: .named("home.feed")).minY
+                return max(0.82, min(1, 1 + y / 260))
+            }) { scale = $0 }
     }
 }

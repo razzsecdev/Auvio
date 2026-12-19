@@ -3,6 +3,28 @@ import UIKit
 import WidgetKit
 import Perception
 
+// SwiftUI invokes reader closures after the parent's body has returned. Subscribe
+// inside each closure so model changes still redraw its contents on iOS 16.
+struct TrackedGeometryReader<Content: View>: View {
+    @ViewBuilder let content: (GeometryProxy) -> Content
+
+    var body: some View {
+        GeometryReader { proxy in
+            WithPerceptionTracking { content(proxy) }
+        }
+    }
+}
+
+struct TrackedScrollViewReader<Content: View>: View {
+    @ViewBuilder let content: (ScrollViewProxy) -> Content
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            WithPerceptionTracking { content(proxy) }
+        }
+    }
+}
+
 private struct IOS16GeometryPreference<Value: Equatable>: PreferenceKey {
     static var defaultValue: Value? { nil }
     static func reduce(value: inout Value?, nextValue: () -> Value?) { value = nextValue() ?? value }
@@ -194,8 +216,19 @@ extension View {
     @ViewBuilder
     func auvioSensoryFeedback<Value: Equatable>(_ feedback: AuvioFeedback, trigger: Value) -> some View {
         if #available(iOS 17.0, *) {
-            switch feedback { case .selection: sensoryFeedback(.selection, trigger: trigger) }
-        } else { onChange(of: trigger) { _ in UISelectionFeedbackGenerator().selectionChanged() } }
+            switch feedback {
+            case .selection:
+                sensoryFeedback(.selection, trigger: trigger) { _, _ in
+                    UserDefaults.standard.object(forKey: "appearance.haptics") as? Bool != false
+                }
+            }
+        } else {
+            onChange(of: trigger) { _ in
+                if UserDefaults.standard.object(forKey: "appearance.haptics") as? Bool != false {
+                    UISelectionFeedbackGenerator().selectionChanged()
+                }
+            }
+        }
     }
     @ViewBuilder
     func auvioSymbolEffect(_ effect: AuvioSymbolEffect, isActive: Bool = true, repeating: Bool = false) -> some View {

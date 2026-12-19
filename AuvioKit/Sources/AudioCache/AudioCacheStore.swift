@@ -67,6 +67,15 @@ actor AudioCacheStore {
         let fetchID: Int
         let subscriberID: Int
         let stream: AsyncThrowingStream<Data, Error>
+
+        // IDs start at one. A disk hit needs no live fetch to release.
+        static func cached(_ data: Data) -> Self {
+            let stream = AsyncThrowingStream<Data, Error> { continuation in
+                continuation.yield(data)
+                continuation.finish()
+            }
+            return Self(fetchID: 0, subscriberID: 0, stream: stream)
+        }
     }
 
     private final class Entry {
@@ -493,6 +502,10 @@ actor AudioCacheStore {
     /// when `position` isn't.
     func read(_ key: AudioCacheKey, at position: Int64, maxLength: Int64) async -> Data? {
         await ensureLoaded()
+        return cachedPiece(key, at: position, maxLength: maxLength)
+    }
+
+    private func cachedPiece(_ key: AudioCacheKey, at position: Int64, maxLength: Int64) -> Data? {
         guard maxLength > 0 else { return nil }
         let runs = availableRuns(key)
         guard let run = runs.first(where: { $0.lowerBound <= position && position < $0.upperBound }) else { return nil }
@@ -563,6 +576,12 @@ actor AudioCacheStore {
         background: Bool = false
     ) async throws -> Subscription {
         await ensureLoaded()
+        // A parallel reader may finish the missing range between read() and
+        // subscribe(), especially when two retries wake after the same drop.
+        // Recheck without yielding before we join or create a network fetch.
+        if let data = cachedPiece(key, at: position, maxLength: wantEnd - position) {
+            return .cached(data)
+        }
         if entries[key]?.contentLength == nil, let info, source != nil {
             let fresh = entry(for: key)
             fresh.contentLength = info.contentLength

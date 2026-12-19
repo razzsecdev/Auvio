@@ -1,3 +1,4 @@
+import AuvioTestSupport
 import Foundation
 import XCTest
 @testable import StreamResolution
@@ -179,10 +180,10 @@ final class StreamTestClock: @unchecked Sendable {
 }
 
 extension XCTestCase {
-    /// Skips unless BITCHORD_LIVE_TESTS=1, as the README requires for tests that touch real services.
+    /// Skips unless AUVIO_LIVE_TESTS=1, as the README requires for tests that touch real services.
     func requireLiveTests() throws {
-        guard ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1" else {
-            throw XCTSkip("live test; set BITCHORD_LIVE_TESTS=1 to run against the real service")
+        guard AuvioTestEnvironment.liveTests else {
+            throw XCTSkip("live test; set AUVIO_LIVE_TESTS=1 to run against the real service")
         }
     }
 }

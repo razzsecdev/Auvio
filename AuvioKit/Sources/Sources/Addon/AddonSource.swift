@@ -144,7 +144,7 @@ public final class AddonSource: MusicSource, @unchecked Sendable {
             return nil
         }
         if answer.isEncrypted {
-            SourcesLog.w("\(displayName): \(trackId) came back encrypted, which BitChord never asked for — passing")
+            SourcesLog.w("\(displayName): \(trackId) returned an encrypted track. Skipping it.")
             return nil
         }
         let format = Self.format(of: answer, url: url, tierName: tierName)

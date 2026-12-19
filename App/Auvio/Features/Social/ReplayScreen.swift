@@ -75,7 +75,7 @@ struct ReplayPage: View {
     var body: some View {
         WithPerceptionTracking {
 
-        ScrollViewReader { reader in
+        TrackedScrollViewReader { reader in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     heading
@@ -87,7 +87,7 @@ struct ReplayPage: View {
             .auvioOnChange(of: model.period) { scrollToLanding(reader) }
             .onAppear { scrollToLanding(reader) }
         }
-        .background { backdrop }
+        .background { WithPerceptionTracking { backdrop } }
         .navigationTitle(L10n.replay)
         .navigationBarTitleDisplayMode(.large)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -100,15 +100,19 @@ struct ReplayPage: View {
             await model.refreshWhileVisible()
         }
         .fullScreenCover(item: $story) { launch in
-            if let summary = model.shownSummary {
-                ReplayStories(summary: summary, periodLabel: periodLabel, start: launch.page,
-                              holder: holder, memberSince: model.memberSince) { story = nil }
+            WithPerceptionTracking {
+                if let summary = model.shownSummary {
+                    ReplayStories(summary: summary, periodLabel: periodLabel, start: launch.page,
+                                  holder: holder, memberSince: model.memberSince) { story = nil }
+                }
             }
         }
         .sheet(item: $share) { request in
-            if let summary = model.shownSummary {
-                ReplayShareSheet(summary: summary, periodLabel: periodLabel, holder: holder,
-                                 memberSince: model.memberSince, page: request.page)
+            WithPerceptionTracking {
+                if let summary = model.shownSummary {
+                    ReplayShareSheet(summary: summary, periodLabel: periodLabel, holder: holder,
+                                     memberSince: model.memberSince, page: request.page)
+                }
             }
         }
 
@@ -173,10 +177,12 @@ struct ReplayPage: View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: 12) {
                 ForEach(ReplayText.heroCards(summary, periodLabel: periodLabel), id: \.label) { card in
-                    ReplayWalletCard(card: card, holder: holder, memberSince: model.memberSince) {
-                        story = ReplayStoryLaunch(page: card.page)
+                    WithPerceptionTracking {
+                        ReplayWalletCard(card: card, holder: holder, memberSince: model.memberSince) {
+                            story = ReplayStoryLaunch(page: card.page)
+                        }
+                        .frame(width: 300)
                     }
-                    .frame(width: 300)
                 }
             }
             .padding(.horizontal, ReplayMetrics.gutter)

@@ -153,7 +153,7 @@ public struct LastFMSessionInfo: Hashable, Sendable {
 /// `updateNowPlaying` / `scrobble` require a session key and throw
 /// `LastFMError.missingSession` without one, mirroring `requireSessionKey()`.
 public actor LastFMClient {
-    public static let userAgent = "BitChord (https://github.com/kushagrasinghx/BitChord)"
+    public static let userAgent = AuvioHTTP.UserAgent.withProject
 
     private var configuration: LastFMConfiguration
     private let session: URLSession

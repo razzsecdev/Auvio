@@ -27,7 +27,7 @@ struct EqualizerScreen: View {
         List {
             SettingsGroup(footer: L10n.equalizerFooter, topSpacing: 8) {
                 SettingsToggleRow(symbol: "slider.horizontal.3", title: L10n.equalizer, isOn: Binding(
-                    get: { settings.equalizerEnabled },
+                    get: { enabled },
                     set: { on in
                         Haptics.shared.play(on ? .toggleOn : .toggleOff)
                         settings.equalizerEnabled = on

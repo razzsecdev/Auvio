@@ -7,13 +7,14 @@ import XCTest
 
 /// The app's real stream wiring (AppModel's resolver configuration, the app's HTTP
 /// session, the WebView PoToken provider) against YouTube, in the app process on the simulator.
-/// Skipped unless BITCHORD_LIVE_TESTS=1 (pass TEST_RUNNER_BITCHORD_LIVE_TESTS=1 to xcodebuild).
+/// Skipped unless AUVIO_LIVE_TESTS=1 (pass TEST_RUNNER_AUVIO_LIVE_TESTS=1 to xcodebuild).
 @MainActor
 final class LiveWiringTests: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()
-        guard ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1" else {
-            throw XCTSkip("set BITCHORD_LIVE_TESTS=1 to talk to YouTube")
+        let environment = ProcessInfo.processInfo.environment
+        guard (environment["AUVIO_LIVE_TESTS"] ?? environment["BITCHORD_LIVE_TESTS"]) == "1" else {
+            throw XCTSkip("set AUVIO_LIVE_TESTS=1 to talk to YouTube")
         }
     }
 

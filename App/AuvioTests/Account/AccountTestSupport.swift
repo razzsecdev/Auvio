@@ -85,7 +85,9 @@ extension View {
     /// Everything the account screens read from the environment.
     @MainActor
     func accountTestEnvironment(_ app: AppModel) -> some View {
-        environment(app)
+        environment(\.auvioAppModel, app)
+            .environment(\.auvioOptionalAppModel, app)
+            .environment(\.auvioOptionalPlayer, app.player)
             .environment(\.auvioAppRouter, app.router)
             .environment(\.auvioPlayer, app.player)
             .environment(\.auvioSettings, app.settings)

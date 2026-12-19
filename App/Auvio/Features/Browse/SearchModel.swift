@@ -18,6 +18,12 @@ import Perception
 final class SearchModel {
     /// What is in the field.
     private(set) var query = ""
+
+    /// Text field edits use the same search and cancellation path as typed input.
+    var fieldText: String {
+        get { query }
+        set { onQueryChange(newValue) }
+    }
     private(set) var filter: SearchFilter = .all
     /// Nil until something has been searched (the page then shows recent searches).
     private(set) var results: LoadState<[SearchResult]>?

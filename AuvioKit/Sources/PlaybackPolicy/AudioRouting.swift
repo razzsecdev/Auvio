@@ -235,7 +235,10 @@ public enum AudioRouting {
 
     private static func name(of port: Port, kind: Kind) -> String {
         switch kind {
-        case .phone, .wired: return ""
+        case .phone: return ""
+        case .wired:
+            let name = port.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            return ["headphones", "wired headphones"].contains(name.lowercased()) ? "" : name
         default: return port.name.trimmingCharacters(in: .whitespacesAndNewlines)
         }
     }

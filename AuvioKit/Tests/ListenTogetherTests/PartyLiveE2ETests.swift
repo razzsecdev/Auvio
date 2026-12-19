@@ -1,6 +1,7 @@
 // These live end-to-end tests launch local servers with Process, which only exists on the
 // Mac host; on the iOS Simulator they compile out (they could never start a server there).
 #if os(macOS)
+import AuvioTestSupport
 import AuvioCore
 import Foundation
 import XCTest
@@ -10,19 +11,19 @@ import XCTest
 /// and play / pause / seek / skip / queue changes propagate, clocks sync, and kick and
 /// host-only control work.
 ///
-/// Needs the prebuilt server binary, named by `BITCHORD_PARTY_SERVER`, and explicit opt-in:
-/// `BITCHORD_LIVE_TESTS=1 BITCHORD_PARTY_SERVER=<path> scripts/kit-test.sh --filter ListenTogetherTests`.
+/// Needs the prebuilt server binary, named by `AUVIO_PARTY_SERVER`, and explicit opt-in:
+/// `AUVIO_LIVE_TESTS=1 AUVIO_PARTY_SERVER=<path> scripts/kit-test.sh --filter ListenTogetherTests`.
 final class PartyLiveE2ETests: XCTestCase {
     private var server: Process?
     private var baseUrl = ""
 
     override func setUp() async throws {
         try await super.setUp()
-        guard ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1" else {
-            throw XCTSkip("Live party test: set BITCHORD_LIVE_TESTS=1 to run.")
+        guard AuvioTestEnvironment.liveTests else {
+            throw XCTSkip("Live party test: set AUVIO_LIVE_TESTS=1 to run.")
         }
-        guard let binary = ProcessInfo.processInfo.environment["BITCHORD_PARTY_SERVER"] else {
-            throw XCTSkip("Live party test: set BITCHORD_PARTY_SERVER to the server binary's path to run.")
+        guard let binary = AuvioTestEnvironment.partyServer else {
+            throw XCTSkip("Live party test: set AUVIO_PARTY_SERVER to the server binary's path to run.")
         }
         guard FileManager.default.isExecutableFile(atPath: binary) else {
             throw XCTSkip("Live party test: no server binary at \(binary).")

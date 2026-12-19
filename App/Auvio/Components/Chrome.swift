@@ -2,43 +2,184 @@ import AuvioCore
 import SwiftUI
 import Perception
 
-// Ports the app's chrome: ui/components/{FrostedTopBar, TopFadeBlur, BottomFadeScrim,
-// SearchField, QueueActionNotice, ArtworkBackdrop}.kt. Android faked Apple's materials with a
-// haze library; SwiftUI's materials are the real thing.
+// One override lets previews and layout tests exercise the iOS 16 material
+// implementation on newer simulators. Availability gates still guard native glass.
+private struct AuvioMaterialOnlyKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var auvioMaterialOnly: Bool {
+        get { self[AuvioMaterialOnlyKey.self] }
+        set { self[AuvioMaterialOnlyKey.self] = newValue }
+    }
+}
+
+/// Scrub one public UIKit material per floating capsule. Unlike reducing the
+/// opacity of a blur view, this changes the blur itself and leaves icons sharp.
+private struct DockMaterial: UIViewRepresentable {
+    let dark: Bool
+    let strength: Double
+
+    final class Lens: UIVisualEffectView {
+        private var animator: UIViewPropertyAnimator?
+        private var style: UIBlurEffect.Style = .systemUltraThinMaterialDark
+        private var fraction: CGFloat = 0
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            layer.cornerRadius = min(bounds.width, bounds.height) / 2
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            resetLens()
+            if window != nil { applyLens() }
+        }
+
+        func configure(dark: Bool, strength: Double) {
+            let next: UIBlurEffect.Style = dark ? .systemUltraThinMaterialDark : .systemUltraThinMaterialLight
+            if style != next {
+                resetLens()
+                style = next
+            }
+            let amount = CGFloat(0.28 + min(1, max(0, strength)) * 0.5)
+            guard fraction != amount || animator == nil else { return }
+            fraction = amount
+            if window != nil { applyLens() }
+        }
+
+        private func applyLens() {
+            if animator == nil {
+                let blur = UIBlurEffect(style: style)
+                let transition = UIViewPropertyAnimator(duration: 1, curve: .linear) { [weak self] in
+                    self?.effect = blur
+                }
+                transition.scrubsLinearly = true
+                animator = transition
+            }
+            animator?.fractionComplete = fraction
+        }
+
+        func resetLens() {
+            animator?.stopAnimation(true)
+            animator = nil
+            effect = nil
+        }
+    }
+
+    func makeUIView(context: Context) -> Lens {
+        let lens = Lens(effect: nil)
+        lens.clipsToBounds = true
+        lens.isUserInteractionEnabled = false
+        return lens
+    }
+
+    func updateUIView(_ lens: Lens, context: Context) {
+        lens.configure(dark: dark, strength: strength)
+    }
+
+    static func dismantleUIView(_ lens: Lens, coordinator: ()) { lens.resetLens() }
+}
 
 struct AuvioGlass<S: InsettableShape>: ViewModifier {
     let shape: S
+    @Environment(\.auvioMaterialOnly) private var materialOnly
     var reduceBlur = false
-    @AppStorage("appearance.liquidGlass") private var liquidGlass = true
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    var tint: Color?
+    var interactive = false
+    var floatingCapsule = false
+    @AppStorage("appearance.liquidGlass") private var glass = true
+    @AppStorage("appearance.glassStrength") private var strength = 0.55
+    @AppStorage("appearance.energySaver") private var saver = false
+    @AppStorage("reduce_dynamic_blur") private var simplified = false
+    @Environment(\.accessibilityReduceTransparency) private var opaque
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var scheme
 
-    init(shape: S, reduceBlur: Bool = false) {
-        self.shape = shape
-        self.reduceBlur = reduceBlur
+    private var glassTint: Color {
+        (tint ?? (scheme == .dark ? Color.black : Color.white)).opacity(strength * 0.24)
     }
 
     @ViewBuilder func body(content: Content) -> some View {
-        if !liquidGlass || reduceBlur || reduceTransparency {
-            content.background(Color(.secondarySystemBackground), in: shape)
-        } else if #available(iOS 26, *) {
-            content.glassEffect(.regular, in: shape)
+        if !glass || reduceBlur || simplified || opaque || saver || contrast == .increased {
+            content.background(AppTheme.surface, in: shape)
+        } else if #available(iOS 26, *), !materialOnly {
+            let material = Glass.regular.tint(glassTint)
+            content.glassEffect(interactive ? material.interactive() : material, in: shape)
         } else {
-            content.background(.ultraThinMaterial, in: shape)
-                .background { shape.fill(LinearGradient(colors: [.white.opacity(0.12), .clear, .black.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)) }
+            // One live material per surface. Paint the lens highlights inside
+            // the rim so the effect never expands the button or its hit area.
+            let dark = scheme == .dark
+            let floor = dark ? Color.black : Color.white
+            content
+                .background {
+                    Group {
+                        if floatingCapsule {
+                            DockMaterial(dark: dark, strength: strength)
+                        } else {
+                            shape.fill(.ultraThinMaterial)
+                        }
+                    }
+                        .overlay(shape.fill(floor.opacity((dark ? 0.30 : 0.44) + strength * 0.10)))
+                        .overlay(shape.fill((tint ?? .clear).opacity(strength * 0.13)))
+                        .overlay {
+                            shape.fill(LinearGradient(stops: [
+                                .init(color: .white.opacity(dark ? 0.13 : 0.33), location: 0),
+                                .init(color: .clear, location: 0.38),
+                                .init(color: floor.opacity(0.08), location: 1)
+                            ], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        }
+                        .allowsHitTesting(false)
+                }
                 .overlay {
                     shape.strokeBorder(
-                        LinearGradient(colors: [.white.opacity(0.42), .primary.opacity(0.08), .white.opacity(0.18)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing),
-                        lineWidth: 1
+                        LinearGradient(stops: [
+                            .init(color: .white.opacity(dark ? 0.53 : 0.96), location: 0),
+                            .init(color: .primary.opacity(0.16), location: 0.28),
+                            .init(color: .white.opacity(0.15), location: 0.58),
+                            .init(color: .primary.opacity(0.16), location: 0.78),
+                            .init(color: .white.opacity(dark ? 0.42 : 0.95), location: 1)
+                        ], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        lineWidth: 0.9
                     )
                     .allowsHitTesting(false)
-                    .accessibilityHidden(true)
                 }
+        }
+    }
+
+    init(shape: S, reduceBlur: Bool = false, tint: Color? = nil, interactive: Bool = false,
+         floatingCapsule: Bool = false) {
+        self.shape = shape
+        self.reduceBlur = reduceBlur
+        self.tint = tint
+        self.interactive = interactive
+        self.floatingCapsule = floatingCapsule
+    }
+}
+
+struct AuvioGlassGroup<Content: View>: View {
+    let spacing: CGFloat
+    @ViewBuilder let content: () -> Content
+    @Environment(\.auvioMaterialOnly) private var materialOnly
+
+    @ViewBuilder var body: some View {
+        if #available(iOS 26, *), !materialOnly {
+            GlassEffectContainer(spacing: spacing) { content() }
+        } else {
+            content()
         }
     }
 }
 
-/// A frosted bar background (FrostedTopBar.kt), or a solid one with "Reduce dynamic blur" on.
+struct AuvioMotion: DynamicProperty {
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @AppStorage("appearance.energySaver") private var saver = false
+    @AppStorage("reduce_animation") private var minimal = false
+    var enabled: Bool { !reduced && !saver && !minimal }
+    var selection: Animation? { enabled ? .spring(response: 0.34, dampingFraction: 0.86) : nil }
+}
+
 struct FrostedBackground: View {
     var reduceBlur = false
 
@@ -120,14 +261,16 @@ struct SearchField: View {
                     focus.wrappedValue = true
                 } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L10n.clearSearch)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .modifier(AuvioGlass(shape: RoundedRectangle(cornerRadius: 12, style: .continuous)))
+        .padding(.leading, 16)
+        .padding(.trailing, text.isEmpty ? 16 : 4)
+        .frame(minHeight: 48)
+        .modifier(AuvioGlass(shape: Capsule()))
 
         }
     }

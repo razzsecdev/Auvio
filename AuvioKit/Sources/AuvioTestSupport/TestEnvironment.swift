@@ -4,6 +4,19 @@ import AuvioCore
 import XCTest
 #endif
 
+/// A new override takes precedence over a value supplied by an older test script.
+public enum AuvioTestEnvironment {
+    public static var liveTests: Bool { value("LIVE_TESTS") == "1" }
+    public static var recordFixtures: Bool { value("RECORD_FIXTURES") == "1" }
+    public static var partyServer: String? { value("PARTY_SERVER") }
+    public static var testVenv: String? { value("TEST_VENV") }
+
+    private static func value(_ key: String) -> String? {
+        let environment = ProcessInfo.processInfo.environment
+        return environment["AUVIO_" + key] ?? environment["BITCHORD_" + key]
+    }
+}
+
 /// A `UserDefaults` suite of its own, emptied when released. Hand ``defaults`` to `AppSettings`,
 /// `SearchHistory` or anything else that takes an injectable suite.
 public final class EphemeralDefaults: @unchecked Sendable {

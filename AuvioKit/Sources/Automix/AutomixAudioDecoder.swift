@@ -48,7 +48,7 @@ public enum AutomixAudioDecoder {
     /// Where decode loops run. `copyNextSampleBuffer` decodes synchronously, so it belongs on a
     /// thread of its own rather than blocking Swift's cooperative pool for seconds at a time.
     private static let decodeQueue = DispatchQueue(
-        label: "com.music.bitchord.automix.decode",
+        label: "com.music.auvio.automix.decode",
         qos: .utility,
         attributes: .concurrent
     )

@@ -154,7 +154,7 @@ private struct HeroShelfSkeleton: View {
 
         VStack(alignment: .leading, spacing: 0) {
             SectionHeaderSkeleton()
-            heroCards(width: width)
+            HeroCardsSkeleton(width: width)
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
 
@@ -162,17 +162,22 @@ private struct HeroShelfSkeleton: View {
     }
 }
 
-private func heroCards(width: CGFloat) -> some View {
-    let cardWidth = BrowseMetrics.heroCardWidth(width)
-    return HStack(spacing: BrowseMetrics.cardSpacing) {
-        ForEach(0..<2, id: \.self) { _ in
-            ShimmerBlock(cornerRadius: 18)
-                .frame(width: cardWidth, height: cardWidth / BrowseMetrics.heroCardRatio)
+private struct HeroCardsSkeleton: View {
+    let width: CGFloat
+    @Environment(\.homeHeroHeightLimit) private var heightLimit
+
+    var body: some View {
+        let size = BrowseMetrics.heroCardSize(width, heightLimit: heightLimit)
+        HStack(spacing: BrowseMetrics.cardSpacing) {
+            ForEach(0..<2, id: \.self) { _ in
+                ShimmerBlock(cornerRadius: 22)
+                    .frame(width: size.width, height: size.height)
+            }
         }
+        .padding(.horizontal, BrowseMetrics.gutter)
+        .frame(width: width, alignment: .leading)
+        .clipped()
     }
-    .padding(.horizontal, BrowseMetrics.gutter)
-    .frame(width: width, alignment: .leading)
-    .clipped()
 }
 
 /// Reserved at the top of Home while Recents loads, in its saved layout.
@@ -206,7 +211,7 @@ struct RecentsSkeleton: View {
                 .frame(width: BrowseMetrics.trackColumnWidth(width))
                 .padding(.horizontal, BrowseMetrics.gutter)
             } else {
-                heroCards(width: width)
+                HeroCardsSkeleton(width: width)
             }
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)

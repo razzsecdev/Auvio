@@ -32,7 +32,9 @@ struct AudioOutputSheet: View {
                     .padding(.bottom, 8)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(shownOutputs) { device in
-                    OutputRow(device: device, label: PlayerOutputLabel.label(for: device, accountName: accountName))
+                    OutputRow(device: device, label: device.kind == .phone
+                        ? (UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone")
+                        : PlayerOutputLabel.label(for: device, accountName: accountName))
                 }
                 Spacer().frame(height: 4)
                 SystemVolumeRow()
@@ -81,7 +83,7 @@ private struct OutputRow: View {
         WithPerceptionTracking {
 
         HStack(spacing: 13) {
-            Image(systemName: PlayerOutputLabel.symbol(for: device.kind))
+            Image(systemName: PlayerOutputLabel.symbol(for: device, isPad: UIDevice.current.userInterfaceIdiom == .pad))
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(.white.opacity(device.isActive ? 1 : 0.7))
                 .frame(width: 40, height: 40)
@@ -121,16 +123,19 @@ private struct OutputRow: View {
 struct PlayerRoutePicker: UIViewRepresentable {
     /// Draws no glyph of its own, for covering a row that already says what it is.
     var invisible = false
+    var adaptiveTint = false
 
     func makeUIView(context: Context) -> AVRoutePickerView {
         let picker = AVRoutePickerView()
         picker.prioritizesVideoDevices = false
-        picker.tintColor = invisible ? .clear : .white
-        picker.activeTintColor = invisible ? .clear : .white
+        updateUIView(picker, context: context)
         return picker
     }
 
-    func updateUIView(_ view: AVRoutePickerView, context: Context) {}
+    func updateUIView(_ view: AVRoutePickerView, context: Context) {
+        view.tintColor = invisible ? .clear : (adaptiveTint ? .label : .white)
+        view.activeTintColor = invisible ? .clear : (adaptiveTint ? .systemBlue : .white)
+    }
 }
 
 /// Drills into the audio pipeline. Its subtitle is what's actually leaving the phone, read live,

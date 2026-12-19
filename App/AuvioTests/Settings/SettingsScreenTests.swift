@@ -75,9 +75,14 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertTrue(SettingsCatalog.groups(visibility: .init(), search: SettingsSearch("zzqx")).isEmpty)
     }
 
-    /// Android-only rows (PORTING §3) are not offered on iOS.
+    func testGlassPreferencesAreSearchable() {
+        for query in ["liquid glass", "glass intensity", "battery saver", "haptic feedback"] {
+            XCTAssertTrue(ids(SettingsCatalog.groups(visibility: .init(), search: SettingsSearch(query))).contains(.liquidGlass))
+        }
+    }
+
     func testAndroidOnlyRowsAreNotListed() {
-        for query in ["usb", "pcm", "refresh rate", "liquid glass", "music folder"] {
+        for query in ["usb", "pcm", "refresh rate", "music folder"] {
             XCTAssertTrue(SettingsCatalog.groups(visibility: .init(), search: SettingsSearch(query)).isEmpty, query)
         }
     }

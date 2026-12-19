@@ -18,6 +18,36 @@ final class DiagnosticLogTests: XCTestCase {
 
     private func text(_ url: URL) -> String { (try? String(contentsOf: url, encoding: .utf8)) ?? "" }
 
+    func testUpgradeKeepsCurrentAndRotatedLogsUnderAuvioNames() throws {
+        let log = try makeLog()
+        let manager = FileManager.default
+        try manager.createDirectory(at: log.directory, withIntermediateDirectories: true)
+        let current = log.directory.appending(path: "bitchord.log")
+        let older = log.directory.appending(path: "bitchord.1.log")
+        try Data("previous session\n".utf8).write(to: current)
+        try Data("previous rotation\n".utf8).write(to: older)
+        log.record(.info, category: "App", track: nil, message: "new session")
+        log.waitUntilWritten()
+        XCTAssertEqual(log.existingFileURLs.map(\.lastPathComponent), ["auvio.log", "auvio.1.log"])
+        XCTAssertTrue(text(log.fileURL).hasPrefix("previous session\n"))
+        XCTAssertTrue(text(log.fileURL).hasSuffix("new session\n"))
+        XCTAssertEqual(text(log.rotatedFileURL), "previous rotation\n")
+        XCTAssertFalse(manager.fileExists(atPath: current.path))
+        XCTAssertFalse(manager.fileExists(atPath: older.path))
+    }
+
+    func testDisablingDiagnosticsBeforeFirstWriteDeletesLegacyLogs() throws {
+        let log = try makeLog()
+        let manager = FileManager.default
+        try manager.createDirectory(at: log.directory, withIntermediateDirectories: true)
+        for name in ["bitchord.log", "bitchord.1.log"] {
+            try Data("old session\n".utf8).write(to: log.directory.appending(path: name))
+        }
+        log.setEnabled(false)
+        log.waitUntilWritten()
+        XCTAssertTrue(try manager.contentsOfDirectory(atPath: log.directory.path).isEmpty)
+    }
+
     func testALineCarriesTheTimeLevelCategoryTrackAndMessage() throws {
         let log = try makeLog()
         log.record(.warning, category: "Resolver", track: "abc123", message: "no stream")

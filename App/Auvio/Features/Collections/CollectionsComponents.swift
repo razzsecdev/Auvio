@@ -107,7 +107,10 @@ struct CollectionsSectionHeader: View {
                     Text(L10n.showAll)
                         .font(CollectionsType.titleSmall)
                         .foregroundStyle(accent)
-                        .padding(.vertical, 4)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 34)
+                        .background(accent.opacity(0.10), in: Capsule())
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -136,8 +139,8 @@ struct LibraryShelfCard: View {
                 .aspectRatio(1, contentMode: .fit)
                 .overlay { cover }
                 .frame(width: width, height: width)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5))
+                .clipShape(coverShape)
+                .overlay(coverShape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.6))
             HStack(spacing: 4) {
                 if isPinned {
                     Image(systemName: "pin.fill")
@@ -159,8 +162,15 @@ struct LibraryShelfCard: View {
         .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: item.title))
+        .accessibilityValue(Text(verbatim: [isPinned ? L10n.pinned : "", item.subtitle]
+            .filter { !$0.isEmpty }.joined(separator: ", ")))
 
         }
+    }
+
+    private var coverShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: item.shelfBrowseItem?.type == .artist ? 1000 : 15, style: .continuous)
     }
 
     @ViewBuilder
@@ -198,9 +208,12 @@ private struct FolderTile: View {
 
         ZStack {
             LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [colors[1].opacity(0.9), .clear], center: .topTrailing, startRadius: 0, endRadius: 140)
+                .auvioGrooves(.white.opacity(0.20))
+            Circle().fill(.black.opacity(0.20))
+                .overlay(Circle().strokeBorder(.white.opacity(0.28)))
+                .frame(width: 66, height: 66)
             Image(systemName: symbol)
-                .font(.system(size: 36, weight: .semibold))
+                .font(.system(size: 29, weight: .semibold))
                 .foregroundStyle(.white)
         }
         .accessibilityHidden(true)
@@ -224,8 +237,12 @@ struct NewShelfCard: View {
             action()
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color(.secondarySystemFill))
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Color.accentColor.opacity(0.10))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .strokeBorder(Color.accentColor.opacity(0.56), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    }
                     .aspectRatio(1, contentMode: .fit)
                     .overlay {
                         Image(systemName: AppSymbol.plus)
@@ -325,7 +342,7 @@ struct ArtworkPaletteReader<Content: View>: View {
     @ViewBuilder let content: (ArtworkPalette) -> Content
 
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var motion = AuvioMotion()
     @State private var tint = ArtworkTintModel(cache: .shared)
 
     private var url: URL? {
@@ -338,7 +355,7 @@ struct ArtworkPaletteReader<Content: View>: View {
 
         let palette = tint.palette(for: url, scheme: .matching(colorScheme))
         content(palette)
-            .animation(tint.fade(for: url, reduceAnimation: reduceMotion).map { .easeInOut(duration: $0) }, value: palette)
+            .animation(tint.fade(for: url, reduceAnimation: !motion.enabled).map { .easeInOut(duration: $0) }, value: palette)
             .task(id: url) { await tint.load(url, artPixels: artPixels) }
 
         }

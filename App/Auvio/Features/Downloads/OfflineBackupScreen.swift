@@ -39,7 +39,6 @@ struct OfflineBackupScreen: View {
                 }
             }
         }
-        .collectionsListBottomInset()
         .navigationTitle(DownloadsText.offlineBackup)
         .navigationBarTitleDisplayMode(.inline)
         // Reloaded when the track changes (the one that just finished is usually whole by then),

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The log file on the device: every ``TrackLog`` line and every ``DebugLog`` line, at all four
-/// levels and in release builds too, appended to `Library/Application Support/Logs/bitchord.log`.
+/// levels and in release builds too, appended to `Library/Application Support/Logs/auvio.log`.
 ///
 /// The in-memory ``TrackLog`` dies with the app and the system log is nearly empty in a Release
 /// build, so a crash or a bad session left nothing to read. This file survives both, and can be
@@ -14,15 +14,15 @@ import Foundation
 /// Callers only pay for a lock and a queue hop: formatting, redaction and the write happen on a
 /// serial queue. Each line is written with `write(2)` as it is dequeued, with no buffer of our own,
 /// so a crash loses nothing the queue had reached (at most the last moments still waiting in it).
-/// When the file passes ``maxFileBytes`` it becomes `bitchord.1.log` (replacing any older one), so
+/// When the file passes ``maxFileBytes`` it becomes `auvio.1.log` (replacing any older one), so
 /// the disk holds at most about twice that.
 public final class DiagnosticLog: @unchecked Sendable {
     /// The sink ``TrackLog`` and ``DebugLog`` write to. Replaceable only so tests can point it at a
     /// temporary directory.
     public internal(set) static var shared = DiagnosticLog(directory: DiagnosticLog.standardDirectory)
 
-    public static let fileName = "bitchord.log"
-    public static let rotatedFileName = "bitchord.1.log"
+    public static let fileName = "auvio.log"
+    public static let rotatedFileName = "auvio.1.log"
 
     /// `Library/Application Support/Logs`.
     public static var standardDirectory: URL {
@@ -36,6 +36,13 @@ public final class DiagnosticLog: @unchecked Sendable {
 
     public var fileURL: URL { directory.appending(path: Self.fileName) }
     public var rotatedFileURL: URL { directory.appending(path: Self.rotatedFileName) }
+
+    // Earlier installs used different filenames. Keep the same history when updating in place.
+    private var logFiles: [(legacy: URL, current: URL)] {
+        [(directory.appending(path: "bitchord.log"), fileURL),
+         (directory.appending(path: "bitchord.1.log"), rotatedFileURL)]
+    }
+
     /// The files that exist, newest first: what "Share diagnostic log" hands over.
     public var existingFileURLs: [URL] {
         [fileURL, rotatedFileURL].filter { FileManager.default.fileExists(atPath: $0.path) }
@@ -50,6 +57,7 @@ public final class DiagnosticLog: @unchecked Sendable {
     // Touched only on `queue`.
     private var handle: FileHandle?
     private var size = 0
+    private var checkedLegacyFiles = false
     private lazy var formatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -81,7 +89,10 @@ public final class DiagnosticLog: @unchecked Sendable {
         if !on {
             queue.async { [self] in
                 closeFile()
-                for url in [fileURL, rotatedFileURL] { try? FileManager.default.removeItem(at: url) }
+                for pair in logFiles {
+                    try? FileManager.default.removeItem(at: pair.current)
+                    try? FileManager.default.removeItem(at: pair.legacy)
+                }
             }
         } else if let header {
             record(.info, category: "App", track: nil, message: header)
@@ -152,6 +163,14 @@ public final class DiagnosticLog: @unchecked Sendable {
         let manager = FileManager.default
         do {
             try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+            if !checkedLegacyFiles {
+                for (legacy, current) in logFiles
+                    where manager.fileExists(atPath: legacy.path) && !manager.fileExists(atPath: current.path) {
+                    try? manager.moveItem(at: legacy, to: current)
+                    Self.excludeFromBackup(current)
+                }
+                checkedLegacyFiles = true
+            }
             if !manager.fileExists(atPath: fileURL.path) {
                 guard manager.createFile(atPath: fileURL.path, contents: nil) else { return }
             }

@@ -437,7 +437,7 @@ public func replayPosterTitle(periodLabel label: String) -> String {
 /// "HOLDER · Member since MM/YY", uppercased — the cardholder line that makes the card *yours*.
 /// Falls back to the listener label when there is no signed-in account to name.
 public func replayPosterCredit(holder: String, memberSince: String?) -> String {
-    let name = holder.isEmpty ? "BitChord listener" : holder
+    let name = holder.isEmpty ? "Auvio listener" : holder
     var parts = [name]
     if let memberSince { parts.append("Member since \(memberSince)") }
     return parts.joined(separator: " · ").uppercased()
