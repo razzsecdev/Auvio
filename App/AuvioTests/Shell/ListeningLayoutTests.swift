@@ -42,10 +42,12 @@ final class ListeningLayoutTests: XCTestCase {
                              videoId: nil, browseId: "VLPLafterHours")
         let album = ShelfItem(title: "A quiet start", subtitle: "Album", thumbnailUrl: song.thumbnailUrl,
                               videoId: nil, browseId: "MPREb_morning")
+        let last = ShelfItem(title: "Last in the feed", subtitle: "Album", thumbnailUrl: song.thumbnailUrl,
+                             videoId: nil, browseId: "MPREb_last")
         let catalog = ScriptedCatalog()
         catalog.homeAnswer = {
             HomeFeed(shelves: ["For you", "New releases", "Playlists", "From the archives"].map {
-                HomeShelf(title: $0, items: [item, album])
+                HomeShelf(title: $0, items: [$0 == "From the archives" ? last : item, album])
             }, continuation: nil)
         }
         let feed = HomeFeedModel(supplementIds: [])
@@ -83,18 +85,32 @@ final class ListeningLayoutTests: XCTestCase {
                                  "The first recommendation should be readable above the player")
         let signIn = try XCTUnwrap(view.dockElement("home.signInBanner", buttonLabel: L10n.signInYoutubeMusic))
         XCTAssertGreaterThanOrEqual(signIn.accessibilityFrame.height, 44)
-        guard glass else { return }
-        let before = try XCTUnwrap(profile()).accessibilityFrame
-        XCTAssertGreaterThanOrEqual(before.width, 44)
-        XCTAssertFalse(view.allSubviews.contains { $0 is UINavigationBar && !$0.isHidden && $0.alpha > 0 })
         let scroll = try XCTUnwrap(feedScroll())
-        let start = scroll.contentOffset.y
-        scroll.setContentOffset(CGPoint(x: 0, y: start + 160), animated: false)
-        try await capture(view, named: "Scrolled")
-        XCTAssertGreaterThan(scroll.contentOffset.y, start + 100)
-        let after = try XCTUnwrap(profile()).accessibilityFrame
-        XCTAssertEqual(after.midY, before.midY, accuracy: 1)
-        XCTAssertEqual(after.midX, before.midX, accuracy: 1)
+        if glass {
+            let before = try XCTUnwrap(profile()).accessibilityFrame
+            XCTAssertGreaterThanOrEqual(before.width, 44)
+            XCTAssertFalse(view.allSubviews.contains { $0 is UINavigationBar && !$0.isHidden && $0.alpha > 0 })
+            let start = scroll.contentOffset.y
+            scroll.setContentOffset(CGPoint(x: 0, y: start + 160), animated: false)
+            try await capture(view, named: "Scrolled")
+            XCTAssertGreaterThan(scroll.contentOffset.y, start + 100)
+            let after = try XCTUnwrap(profile()).accessibilityFrame
+            XCTAssertEqual(after.midY, before.midY, accuracy: 1)
+            XCTAssertEqual(after.midX, before.midX, accuracy: 1)
+        }
+        // The last shelf is lazy. Let it resolve its height before measuring the real end.
+        for _ in 0..<2 {
+            let end = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
+            scroll.setContentOffset(CGPoint(x: 0, y: end), animated: false)
+            await Task.yield()
+            view.layoutIfNeeded()
+        }
+        try await capture(view, named: glass ? "HomeEnd" : "HomeStandardEnd")
+        let finalCard = try XCTUnwrap(view.dockElement(buttonLabel: last.title))
+        let player = try XCTUnwrap(view.accessibilityParent(ofLabel: L10n.widgetNext))
+        XCTAssertGreaterThan(finalCard.accessibilityFrame.height, 80)
+        XCTAssertLessThanOrEqual(finalCard.accessibilityFrame.maxY, player.accessibilityFrame.minY,
+                                 "The final recommendation should scroll clear of the player")
     }
 
     func testProfileSettingsReachableWithLargeTextAndReducedEffects() async throws {

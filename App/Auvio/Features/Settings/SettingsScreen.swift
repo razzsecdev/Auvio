@@ -34,6 +34,7 @@ struct SettingsScreen: View {
     @State private var pickingAutomixPerformance = false
     @State private var pickingDirectSourceStream = false
     @State private var pickingLanguage = false
+    @Environment(\.auvioDock) private var dock
     @State private var openingSpotifyCanvas = false
     // What the last export or import did, shown on the row that did it rather than as a toast: a
     // backup is the one action here whose outcome nobody can check by looking at the app
@@ -98,7 +99,9 @@ struct SettingsScreen: View {
         .background { SearchFieldRedraw() }
         .navigationTitle(L10n.settings)
         .navigationBarTitleDisplayMode(.large)
-        .navigationDestination(isPresented: $openingSpotifyCanvas) { SpotifyCanvasSetupScreen() }
+        .navigationDestination(isPresented: $openingSpotifyCanvas) {
+            SpotifyCanvasSetupScreen().auvioDestinationInset(dock)
+        }
         .task {
             for await status in app.network.statusUpdates() {
                 metered = status.isMetered

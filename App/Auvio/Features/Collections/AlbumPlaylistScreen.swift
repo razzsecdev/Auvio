@@ -52,8 +52,7 @@ struct AlbumPlaylistScreen: View {
         let page = page
         ArtworkPaletteReader(artwork: page.thumbnailUrl) { palette in
             TrackedGeometryReader { proxy in
-                content(page: page, palette: palette, size: proxy.size, topInset: proxy.safeAreaInsets.top,
-                        bottomInset: proxy.safeAreaInsets.bottom)
+                content(page: page, palette: palette, size: proxy.size, topInset: proxy.safeAreaInsets.top)
             }
             // Named outside the scroll view: named on it, the space scrolls with the content and the
             // header's reading never moves.
@@ -82,7 +81,7 @@ struct AlbumPlaylistScreen: View {
     // MARK: - Content
 
     @ViewBuilder
-    private func content(page: DetailPage, palette: ArtworkPalette, size: CGSize, topInset: CGFloat, bottomInset: CGFloat) -> some View {
+    private func content(page: DetailPage, palette: ArtworkPalette, size: CGSize, topInset: CGFloat) -> some View {
         let artHeight = detailArtHeight(size: size, isArtist: false)
         let tracks = trackList.value(for: DetailTrackList.Input(songs: page.songs.value ?? [], suggested: page.suggestedSongs,
                                                                 sort: settings.detailSongSort(for: browseId), query: query),
@@ -126,7 +125,6 @@ struct AlbumPlaylistScreen: View {
                     }
                 }
                 }
-                .padding(.bottom, detailBottomInset(bottomInset: bottomInset, isPlaying: player.currentSong != nil))
             }
             .ignoresSafeArea(edges: .top)
             .scrollDismissesKeyboard(.interactively)

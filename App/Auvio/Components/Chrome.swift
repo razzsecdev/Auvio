@@ -15,9 +15,72 @@ extension EnvironmentValues {
     }
 }
 
-// Ports the app's chrome: ui/components/{FrostedTopBar, TopFadeBlur, BottomFadeScrim,
-// SearchField, QueueActionNotice, ArtworkBackdrop}.kt. Android faked Apple's materials with a
-// haze library; SwiftUI's materials are the real thing.
+/// Scrub one public UIKit material per floating capsule. Unlike reducing the
+/// opacity of a blur view, this changes the blur itself and leaves icons sharp.
+private struct DockMaterial: UIViewRepresentable {
+    let dark: Bool
+    let strength: Double
+
+    final class Lens: UIVisualEffectView {
+        private var animator: UIViewPropertyAnimator?
+        private var style: UIBlurEffect.Style = .systemUltraThinMaterialDark
+        private var fraction: CGFloat = 0
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            layer.cornerRadius = min(bounds.width, bounds.height) / 2
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            resetLens()
+            if window != nil { applyLens() }
+        }
+
+        func configure(dark: Bool, strength: Double) {
+            let next: UIBlurEffect.Style = dark ? .systemUltraThinMaterialDark : .systemUltraThinMaterialLight
+            if style != next {
+                resetLens()
+                style = next
+            }
+            let amount = CGFloat(0.28 + min(1, max(0, strength)) * 0.5)
+            guard fraction != amount || animator == nil else { return }
+            fraction = amount
+            if window != nil { applyLens() }
+        }
+
+        private func applyLens() {
+            if animator == nil {
+                let blur = UIBlurEffect(style: style)
+                let transition = UIViewPropertyAnimator(duration: 1, curve: .linear) { [weak self] in
+                    self?.effect = blur
+                }
+                transition.scrubsLinearly = true
+                animator = transition
+            }
+            animator?.fractionComplete = fraction
+        }
+
+        func resetLens() {
+            animator?.stopAnimation(true)
+            animator = nil
+            effect = nil
+        }
+    }
+
+    func makeUIView(context: Context) -> Lens {
+        let lens = Lens(effect: nil)
+        lens.clipsToBounds = true
+        lens.isUserInteractionEnabled = false
+        return lens
+    }
+
+    func updateUIView(_ lens: Lens, context: Context) {
+        lens.configure(dark: dark, strength: strength)
+    }
+
+    static func dismantleUIView(_ lens: Lens, coordinator: ()) { lens.resetLens() }
+}
 
 struct AuvioGlass<S: InsettableShape>: ViewModifier {
     let shape: S
@@ -25,6 +88,7 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
     var reduceBlur = false
     var tint: Color?
     var interactive = false
+    var floatingCapsule = false
     @AppStorage("appearance.liquidGlass") private var glass = true
     @AppStorage("appearance.glassStrength") private var strength = 0.55
     @AppStorage("appearance.energySaver") private var saver = false
@@ -50,13 +114,19 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
             let floor = dark ? Color.black : Color.white
             content
                 .background {
-                    shape.fill(.ultraThinMaterial)
-                        .overlay(shape.fill(floor.opacity((dark ? 0.24 : 0.36) + strength * 0.16)))
-                        .overlay(shape.fill((tint ?? .clear).opacity(strength * 0.18)))
+                    Group {
+                        if floatingCapsule {
+                            DockMaterial(dark: dark, strength: strength)
+                        } else {
+                            shape.fill(.ultraThinMaterial)
+                        }
+                    }
+                        .overlay(shape.fill(floor.opacity((dark ? 0.30 : 0.44) + strength * 0.10)))
+                        .overlay(shape.fill((tint ?? .clear).opacity(strength * 0.13)))
                         .overlay {
                             shape.fill(LinearGradient(stops: [
-                                .init(color: .white.opacity(dark ? 0.08 : 0.30), location: 0),
-                                .init(color: .clear, location: 0.48),
+                                .init(color: .white.opacity(dark ? 0.13 : 0.33), location: 0),
+                                .init(color: .clear, location: 0.38),
                                 .init(color: floor.opacity(0.08), location: 1)
                             ], startPoint: .topLeading, endPoint: .bottomTrailing))
                         }
@@ -66,9 +136,9 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
                     shape.strokeBorder(
                         LinearGradient(stops: [
                             .init(color: .white.opacity(dark ? 0.53 : 0.96), location: 0),
-                            .init(color: .primary.opacity(0.06), location: 0.28),
+                            .init(color: .primary.opacity(0.16), location: 0.28),
                             .init(color: .white.opacity(0.15), location: 0.58),
-                            .init(color: .primary.opacity(0.06), location: 0.78),
+                            .init(color: .primary.opacity(0.16), location: 0.78),
                             .init(color: .white.opacity(dark ? 0.42 : 0.95), location: 1)
                         ], startPoint: .topLeading, endPoint: .bottomTrailing),
                         lineWidth: 0.9
@@ -78,11 +148,13 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
         }
     }
 
-    init(shape: S, reduceBlur: Bool = false, tint: Color? = nil, interactive: Bool = false) {
+    init(shape: S, reduceBlur: Bool = false, tint: Color? = nil, interactive: Bool = false,
+         floatingCapsule: Bool = false) {
         self.shape = shape
         self.reduceBlur = reduceBlur
         self.tint = tint
         self.interactive = interactive
+        self.floatingCapsule = floatingCapsule
     }
 }
 

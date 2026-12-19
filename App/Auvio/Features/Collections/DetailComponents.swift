@@ -29,38 +29,6 @@ func detailArtHeight(size: CGSize, isArtist: Bool) -> CGFloat {
     return min(size.width / ratio, size.height * 0.6)
 }
 
-/// The track list's bottom inset, so the last rows scroll clear of the tab bar and the mini
-/// player (MainActivity's `listPadding.bottom`: 210 dp with something playing, 140 dp without).
-/// The scroll view's own safe-area inset already covers what the system reports it covers; the
-/// rest of Android's inset is added on top of it.
-func detailBottomInset(bottomInset: CGFloat, isPlaying: Bool) -> CGFloat {
-    max(0, (isPlaying ? 210 : 140) - bottomInset)
-}
-
-/// `detailBottomInset` for a page that isn't laid out in a GeometryReader of its own (the Library,
-/// Show all, History, an artist): MainActivity hands every one of them the same `listPadding`, so
-/// their last card or row scrolls clear of the mini player and the tab bar too. Reads the scroll
-/// view's reported bottom inset and adds the rest of Android's as a content margin.
-struct CollectionsListBottomInset: ViewModifier {
-    @RequiredEnvironment(\.auvioPlayer) private var player
-    @State private var reported: CGFloat = 0
-
-    func body(content: Content) -> some View {
-        WithPerceptionTracking {
-
-        content
-            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { reported = $0 }
-            .contentMargins(.bottom, detailBottomInset(bottomInset: reported, isPlaying: player.currentSong != nil),
-                            for: AuvioContentMarginPlacement.scrollContent)
-
-        }
-    }
-}
-
-extension View {
-    func collectionsListBottomInset() -> some View { modifier(CollectionsListBottomInset()) }
-}
-
 /// The page wash (ArtworkBackdrop.kt's ArtworkWash): the wash colour down to where the artwork
 /// stops, easing into the page background below, with two faint lobes of the accent and the
 /// elevated colour just under the sleeve.

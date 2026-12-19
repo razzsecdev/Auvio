@@ -205,9 +205,12 @@ private struct FolderTile: View {
 
         ZStack {
             LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [colors[1].opacity(0.9), .clear], center: .topTrailing, startRadius: 0, endRadius: 140)
+                .auvioGrooves(.white.opacity(0.20))
+            Circle().fill(.black.opacity(0.20))
+                .overlay(Circle().strokeBorder(.white.opacity(0.28)))
+                .frame(width: 66, height: 66)
             Image(systemName: symbol)
-                .font(.system(size: 36, weight: .semibold))
+                .font(.system(size: 29, weight: .semibold))
                 .foregroundStyle(.white)
         }
         .accessibilityHidden(true)
@@ -231,8 +234,12 @@ struct NewShelfCard: View {
             action()
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color(.secondarySystemFill))
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Color.accentColor.opacity(0.10))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .strokeBorder(Color.accentColor.opacity(0.56), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    }
                     .aspectRatio(1, contentMode: .fit)
                     .overlay {
                         Image(systemName: AppSymbol.plus)

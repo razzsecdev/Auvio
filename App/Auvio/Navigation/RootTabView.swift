@@ -21,7 +21,16 @@ struct RootTabView: View {
     @State private var homeFeed: HomeFeedModel
     @State private var explore = ExploreModel()
     @State private var downloadsReady = false
-    @State private var floatingDockTop: CGFloat?
+    @State private var floatingDock = AuvioDockBounds()
+    @State private var compactDock = AuvioDockBounds()
+    @State private var browsingDeep = false
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var condensed: Bool {
+        browsingDeep && !voiceOver && !typeSize.isAccessibilitySize && player.currentSong != nil
+            && player.notice == nil && router.path(for: router.selectedTab).isEmpty
+    }
 
     @MainActor init(homeFeed: HomeFeedModel? = nil) {
         _homeFeed = State(initialValue: homeFeed ?? HomeFeedModel())
@@ -33,15 +42,23 @@ struct RootTabView: View {
         @Perception.Bindable var router = router
         Group {
             if glass {
+                let small = condensed
                 TabStack(tab: router.selectedTab, searchModel: searchModel, homeFeed: homeFeed,
-                         explore: explore, floatingDockTop: floatingDockTop)
+                         explore: explore, floatingDock: small && compactDock.height > 0 ? compactDock : floatingDock,
+                         expandedTop: floatingDock.top)
                     .id(router.selectedTab)
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                    .coordinateSpace(name: TabDepth.space)
+                    .onPreferenceChange(TabDepth.self) { zone in
+                        // A wider gap than the change in dock height prevents a feedback loop
+                        // at the end of a short page. A manual expansion lasts until a new scroll.
+                        if zone == .deep { browsingDeep = true }
+                        if zone == .top { browsingDeep = false }
+                    }
+                    .auvioOnChange(of: router.selectedTab) { _, _ in browsingDeep = false }
+                    .overlay(alignment: .bottom) {
                         WithPerceptionTracking {
-                            FloatingDock(tab: router.selectedTab)
-                                .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).minY.rounded(.down) }) {
-                                    floatingDockTop = $0
-                                }
+                            FloatingDock(tab: router.selectedTab, condensed: small, expand: { browsingDeep = false })
+                                .measureDock(small ? $compactDock : $floatingDock)
                         }
                     }
             } else {
@@ -150,15 +167,81 @@ struct RootTabView: View {
     }
 }
 
-/// One tab: its root screen in a NavigationStack over the router's path for it, with the mini
-/// player and the queue notice inset above the tab bar so every page scrolls clear of them.
+/// The overlay measures only what it draws. The system tab bar, keyboard and
+/// home indicator are already outside its proposed safe area.
+struct AuvioDockBounds: Equatable, Sendable {
+    let height: CGFloat
+    let top: CGFloat?
+
+    init(frame: CGRect = .zero) {
+        height = max(0, frame.height.rounded(.up))
+        top = height == 0 ? nil : frame.minY.rounded(.down)
+    }
+
+    var clearance: CGFloat { height + 16 }
+}
+
+private enum AuvioDockKey: EnvironmentKey {
+    static let defaultValue = AuvioDockBounds()
+}
+
+extension EnvironmentValues {
+    var auvioDock: AuvioDockBounds {
+        get { self[AuvioDockKey.self] }
+        set { self[AuvioDockKey.self] = newValue }
+    }
+}
+
+private enum TabDepth: Equatable, PreferenceKey {
+    case top, middle, deep
+    static let space = "auvio.tabViewport"
+    static let defaultValue = TabDepth.top
+    static func reduce(value: inout TabDepth, nextValue: () -> TabDepth) { value = nextValue() }
+}
+
+private struct TabContentEnd: ViewModifier {
+    @Environment(\.auvioDock) private var dock
+
+    func body(content: Content) -> some View {
+        content.padding(.bottom, dock.clearance)
+            .background {
+                GeometryReader { proxy in
+                    let y = proxy.frame(in: .named(TabDepth.space)).minY
+                    Color.clear.preference(key: TabDepth.self, value: y < -200 ? .deep : y > -52 ? .top : .middle)
+                }
+            }
+    }
+}
+
+extension View {
+    /// Apply inside the vertical scroll view so artwork passes behind the dock.
+    func auvioTabContent() -> some View { modifier(TabContentEnd()) }
+
+    /// Pushed pages also include Lists and Forms. Give them the same clearance
+    /// without relying on the scroll content margins API introduced in iOS 17.
+    func auvioDestinationInset(_ dock: AuvioDockBounds) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: dock.clearance)
+                .allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+
+    fileprivate func measureDock(_ bounds: Binding<AuvioDockBounds>) -> some View {
+        onGeometryChange(for: AuvioDockBounds.self, of: {
+            AuvioDockBounds(frame: $0.frame(in: .global))
+        }) { bounds.wrappedValue = $0 }
+    }
+}
+
 struct TabStack: View {
     let tab: AppTab
     var searchModel: SearchModel?
     var homeFeed: HomeFeedModel?
     var explore: ExploreModel?
-    var floatingDockTop: CGFloat?
-    @State private var nativeAccessoryTop: CGFloat?
+    var floatingDock = AuvioDockBounds()
+    var expandedTop: CGFloat? = nil
+    @State private var nativeAccessory = AuvioDockBounds()
+    private var dock: AuvioDockBounds { glass ? floatingDock : nativeAccessory }
     @AppStorage("appearance.liquidGlass") private var glass = true
     @RequiredEnvironment(\.auvioAppRouter) private var router
 
@@ -171,15 +254,15 @@ struct TabStack: View {
                 .appTopBar(TopBarPlacement(tab: tab, route: nil, path: path))
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
+                        .auvioDestinationInset(dock)
                         .appTopBar(TopBarPlacement(tab: tab, route: route, path: path))
                 }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .environment(\.auvioDock, dock)
+        .overlay(alignment: .bottom) {
             if !glass {
                 BottomAccessory(tab: tab)
-                    .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).minY.rounded(.down) }) {
-                        nativeAccessoryTop = $0
-                    }
+                    .measureDock($nativeAccessory)
             }
         }
 
@@ -195,7 +278,7 @@ struct TabStack: View {
     @ViewBuilder
     private var root: some View {
         switch tab {
-        case .home: HomeScreen(feed: homeFeed, dockTop: glass ? floatingDockTop : nativeAccessoryTop)
+        case .home: HomeScreen(feed: homeFeed, dockTop: expandedTop ?? dock.top)
         case .radio: RadioScreen(feed: homeFeed ?? HomeFeedModel(), explore: explore ?? ExploreModel())
         case .explore: ExploreScreen(feed: homeFeed, explore: explore)
         case .library: LibraryScreen()
@@ -206,6 +289,8 @@ struct TabStack: View {
 
 private struct FloatingDock: View {
     let tab: AppTab
+    let condensed: Bool
+    let expand: () -> Void
     @RequiredEnvironment(\.auvioAppRouter) private var router
     @RequiredEnvironment(\.auvioSettings) private var settings
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -223,7 +308,7 @@ private struct FloatingDock: View {
         } else {
             Capsule()
                 .fill(LinearGradient(colors: [
-                    .primary.opacity(contrast == .increased ? 0.26 : 0.18), .primary.opacity(0.08)
+                    .primary.opacity(contrast == .increased ? 0.30 : 0.22), .primary.opacity(0.12)
                 ], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .overlay(Capsule().strokeBorder(.white.opacity(0.20), lineWidth: 0.65))
                 .matchedGeometryEffect(id: "selected", in: selection)
@@ -237,46 +322,64 @@ private struct FloatingDock: View {
             let compact = height == .compact || typeSize.isAccessibilitySize
             let reduceBlur = settings.reduceDynamicBlur
             AuvioGlassGroup(spacing: 6) {
-                VStack(spacing: 0) {
-                    BottomAccessory(tab: tab)
+                if condensed {
                     HStack(spacing: 0) {
-                        ForEach(AppTab.allCases) { item in
-                            Button {
-                                if tab != item { Haptics.shared.play(.select) }
-                                router.select(item)
-                            } label: {
-                                VStack(spacing: 3) {
-                                    Image(systemName: item.symbol)
-                                        .font(.system(size: 21, weight: item == tab ? .semibold : .regular))
-                                    if !compact {
-                                        Text(item.title).font(.caption2.weight(item == tab ? .bold : .medium))
-                                            .lineLimit(1).minimumScaleFactor(0.75)
-                                    }
-                                }
-                                .foregroundStyle(item == tab ? Color.primary : Color.secondary)
-                                .frame(maxWidth: .infinity, minHeight: compact ? 44 : 52)
-                                .contentShape(Rectangle())
-                                .background {
-                                    if item == tab {
-                                        selectionBubble(reduceBlur: reduceBlur)
-                                    }
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(item.title)
-                            .accessibilityIdentifier(item.accessibilityID)
-                            .accessibilityAddTraits(item == tab ? .isSelected : [])
+                        Button(action: expand) {
+                            Image(systemName: tab.symbol)
+                                .font(.system(size: 21, weight: .semibold))
+                                .foregroundStyle(.primary)
+                                .frame(width: 48, height: 48)
+                                .modifier(AuvioGlass(shape: Circle(), reduceBlur: reduceBlur, floatingCapsule: true))
+                                .contentShape(Circle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(tab.title)
+                        .accessibilityIdentifier("dock.expand")
+                        .padding(.leading, 12)
+                        MiniPlayer(tab: tab)
                     }
-                    .padding(4)
-                    .modifier(AuvioGlass(shape: Capsule(), reduceBlur: reduceBlur))
-                    .animation(motion.selection, value: tab)
-                    .padding(.horizontal, height == .compact ? AppTheme.gutter : AppTheme.gutter + 8)
+                } else {
+                    VStack(spacing: 0) {
+                        BottomAccessory(tab: tab)
+                        HStack(spacing: 0) {
+                            ForEach(AppTab.allCases) { item in
+                                Button {
+                                    if tab != item { Haptics.shared.play(.select) }
+                                    router.select(item)
+                                } label: {
+                                    VStack(spacing: 3) {
+                                        Image(systemName: item.symbol)
+                                            .font(.system(size: 21, weight: item == tab ? .semibold : .regular))
+                                        if !compact {
+                                            Text(item.title).font(.caption2.weight(item == tab ? .bold : .medium))
+                                                .lineLimit(1).minimumScaleFactor(0.75)
+                                        }
+                                    }
+                                    .foregroundStyle(Color.primary.opacity(item == tab || contrast == .increased ? 1 : 0.78))
+                                    .frame(maxWidth: .infinity, minHeight: compact ? 44 : 48)
+                                    .contentShape(Rectangle())
+                                    .background {
+                                        if item == tab {
+                                            selectionBubble(reduceBlur: reduceBlur)
+                                        }
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(item.title)
+                                .accessibilityIdentifier(item.accessibilityID)
+                                .accessibilityAddTraits(item == tab ? .isSelected : [])
+                            }
+                        }
+                        .padding(4)
+                        .modifier(AuvioGlass(shape: Capsule(), reduceBlur: reduceBlur, floatingCapsule: true))
+                        .animation(motion.selection, value: tab)
+                        .padding(.horizontal, height == .compact ? 12 : 21)
+                    }
                 }
             }
             .frame(maxWidth: AppTheme.floatingBarMaxWidth)
             .padding(.bottom, 5)
-            .shadow(color: .black.opacity(0.09), radius: 9, y: 4)
+            .animation(motion.selection, value: condensed)
         }
     }
 }
@@ -301,10 +404,10 @@ private struct BottomAccessory: View {
             }
             if player.currentSong != nil {
                 MiniPlayer(tab: tab)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.move(edge: .bottom))
             }
         }
-        .padding(.bottom, player.currentSong == nil && player.notice == nil ? 0 : 8)
+        .padding(.bottom, player.currentSong == nil && player.notice == nil ? 0 : 5)
         .animation(motion.selection, value: player.notice?.id)
         .animation(motion.selection, value: player.currentSong == nil)
 

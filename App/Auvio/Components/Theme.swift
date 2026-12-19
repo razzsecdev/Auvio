@@ -58,3 +58,26 @@ extension ThemeMode {
         }
     }
 }
+
+/// A single static path of offset record grooves, clipped by the card that owns it.
+struct AuvioGrooves: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let radius = max(rect.width, rect.height) * 0.58
+        let center = CGPoint(x: rect.maxX - rect.width * 0.12, y: rect.minY + rect.height * 0.18)
+        for index in 0..<9 {
+            let r = radius * (0.36 + CGFloat(index) * 0.08)
+            path.addEllipse(in: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
+        }
+        return path
+    }
+}
+
+extension View {
+    func auvioGrooves(_ color: Color) -> some View {
+        overlay {
+            AuvioGrooves().stroke(color, lineWidth: 1)
+                .clipped().allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+}

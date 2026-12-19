@@ -101,7 +101,6 @@ struct ArtistScreen: View {
             }
             }
         }
-        .collectionsListBottomInset()
         .ignoresSafeArea(edges: .top)
     }
 
@@ -279,6 +278,7 @@ private struct StatChip: View {
 /// A release shelf's "Show all" (DetailScreen.kt's ArtistShelfGridPage): the whole shelf as a grid,
 /// on the page's own background.
 struct ArtistShelfGridPage: View {
+    @Environment(\.auvioDock) private var dock
     let shelf: HomeShelf
     let palette: ArtworkPalette
     let onOpen: (ShelfItem) -> Void
@@ -302,8 +302,8 @@ struct ArtistShelfGridPage: View {
                 .padding(.horizontal, CollectionsMetrics.gutter)
                 .padding(.vertical, 16)
             }
-            .collectionsListBottomInset()
         }
+        .auvioDestinationInset(dock)
         .background(palette.backgroundColor.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityElement(children: .contain)

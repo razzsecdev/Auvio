@@ -91,6 +91,16 @@ struct HomeShelfCard: View {
         VStack(alignment: .leading, spacing: 0) {
             CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.card, width: BrowseMetrics.shelfCardWidth,
                            cornerRadius: item.shelfBrowseItem?.type == .artist ? BrowseMetrics.shelfCardWidth / 2 : 14)
+                .overlay(alignment: .bottomTrailing) {
+                    if item.shelfBrowseItem?.type == .playlist {
+                        Image(systemName: "music.note.list")
+                            .font(.caption.bold()).foregroundStyle(.white)
+                            .frame(width: 28, height: 28)
+                            .background(.black.opacity(0.62), in: Circle())
+                            .overlay(Circle().strokeBorder(.white.opacity(0.32)))
+                            .padding(7).accessibilityHidden(true)
+                    }
+                }
             Text(item.title)
                 .font(BrowseFont.title)
                 .foregroundStyle(.primary)
@@ -104,6 +114,8 @@ struct HomeShelfCard: View {
         .frame(width: BrowseMetrics.shelfCardWidth, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(verbatim: item.title))
+        .accessibilityValue(Text(verbatim: ShelfLocalization.cardSubtitle(item.subtitle)))
         .accessibilityIdentifier("shelfCard")
 
         }
@@ -193,6 +205,7 @@ struct HeroCard: View {
                         ZStack(alignment: .top) {
                             LinearGradient(colors: [palette.accentColor, palette.washColor, palette.backgroundColor],
                                            startPoint: .topLeading, endPoint: .bottomTrailing)
+                                .auvioGrooves(.white.opacity(0.18))
                             ZStack {
                                 Circle().fill(.black.opacity(0.68))
                                     .overlay(Circle().strokeBorder(.white.opacity(0.22), lineWidth: 1))
@@ -225,6 +238,7 @@ struct HeroCard: View {
                 }
                 .overlay(alignment: .bottomLeading) { caption }
                 .clipShape(shape)
+                .overlay(shape.strokeBorder(.white.opacity(0.16)))
                 .contentShape(shape)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)

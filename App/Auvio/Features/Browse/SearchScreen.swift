@@ -49,7 +49,7 @@ struct SearchScreen: View {
                     Color.clear.frame(height: 0).id(Self.topAnchor)
                     WithPerceptionTracking {
                         content
-                            .padding(.bottom, 16)
+                            .auvioTabContent()
                     }
                 }
                 // Android keeps the keyboard up while the list under it changes (recent searches

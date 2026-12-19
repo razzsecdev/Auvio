@@ -40,26 +40,26 @@ struct ProfileHub: View {
                         VStack(spacing: 0) {
                             row(L10n.listenTogether, "person.2.fill", .indigo,
                                 id: "profile.together") { open(.listenTogether) }
-                            Divider().padding(.leading, 60)
+                            Divider().padding(.leading, 64)
                             row(L10n.replay, "chart.bar.fill", .orange, id: "profile.replay") { open(.replay) }
-                            Divider().padding(.leading, 60)
+                            Divider().padding(.leading, 64)
                             row(L10n.listeningHistory, AppSymbol.history, .teal,
                                 id: "profile.history") { open(.history) }
-                            Divider().padding(.leading, 60)
+                            Divider().padding(.leading, 64)
                             row(L10n.downloads, "arrow.down.circle.fill", .blue,
                                 id: "profile.downloads") { open(.downloads) }
                         }
-                        .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .modifier(AuvioGlass(shape: RoundedRectangle(cornerRadius: 26, style: .continuous)))
 
                         VStack(spacing: 0) {
                             if !signedIn {
                                 row(L10n.accountIntegrations, "link", .purple,
                                     id: "profile.account") { open(.account) }
-                                Divider().padding(.leading, 60)
+                                Divider().padding(.leading, 64)
                             }
                             row(L10n.settings, AppSymbol.settings, .gray, id: "profile.settings") { open(.settings) }
                         }
-                        .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .modifier(AuvioGlass(shape: RoundedRectangle(cornerRadius: 26, style: .continuous)))
                         Text(verbatim: "Auvio " + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""))
                             .font(.footnote.weight(.medium)).foregroundStyle(.secondary)
                             .padding(.vertical, 6)
@@ -70,7 +70,13 @@ struct ProfileHub: View {
             .frame(maxWidth: 560)
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity)
-            .background(AppTheme.canvas.ignoresSafeArea())
+            .background {
+                ArtworkPaletteReader(artwork: artwork, artPixels: ArtworkSize.row) { palette in
+                    LinearGradient(colors: [palette.washColor.opacity(0.20), .clear, palette.accentColor.opacity(0.16)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                        .background(AppTheme.canvas).ignoresSafeArea()
+                }
+            }
             .presentationDragIndicator(.visible)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("profile.hub")
@@ -136,8 +142,8 @@ struct ProfileHub: View {
             HStack(spacing: 12) {
                 Image(systemName: icon).font(.body.weight(.medium))
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                    .foregroundStyle(tint).frame(width: 34, height: 34)
-                    .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 11))
+                    .foregroundStyle(tint).frame(width: 38, height: 38)
+                    .background(tint.opacity(0.14), in: Circle())
                     .accessibilityHidden(true)
                 Text(title).font(.body.weight(.medium))
                     .multilineTextAlignment(.leading)

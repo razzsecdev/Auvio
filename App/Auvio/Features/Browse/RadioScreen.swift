@@ -73,7 +73,7 @@ struct RadioScreen: View {
                         }
                     }
                 }
-                .padding(.bottom, 20)
+                .auvioTabContent()
             }
             .background(AppTheme.canvas)
             .navigationTitle("Radio")
@@ -106,9 +106,17 @@ struct RadioScreen: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
                 : AnyLayout(HStackLayout(spacing: 18))
             layout {
-                ArtworkImage(song: song, pixels: ArtworkSize.card, cornerRadius: 16)
-                    .frame(width: 104, height: 104)
-                    .rotationEffect(.degrees(-5))
+                ZStack {
+                    Circle().fill(.black.opacity(0.52))
+                    ForEach(0..<3, id: \.self) { step in
+                        Circle().strokeBorder(.white.opacity(0.26 - Double(step) * 0.05))
+                            .padding(CGFloat(step) * 5)
+                    }
+                    ArtworkImage(song: song, pixels: ArtworkSize.card, cornerRadius: 39)
+                        .frame(width: 78, height: 78)
+                }
+                .frame(width: 106, height: 106)
+                .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {
                     Image("AuvioMark").resizable().scaledToFit().frame(width: 34, height: 34)
                         .scaleEffect(loadingID == song.videoId && motion.enabled ? 0.82 : 1)
@@ -130,7 +138,8 @@ struct RadioScreen: View {
                 ArtworkPaletteReader(artwork: song.thumbnailUrl) { palette in
                     LinearGradient(colors: [palette.accentColor, palette.backgroundColor],
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
-                        .overlay(.black.opacity(0.47))
+                        .auvioGrooves(.white.opacity(0.16))
+                        .overlay(.black.opacity(0.54))
                 }
             }
             .environment(\.colorScheme, .dark)
@@ -152,8 +161,9 @@ struct RadioScreen: View {
                     ForEach(songs, id: \.videoId) { song in
                         Button { start(song) } label: {
                             VStack(alignment: .leading, spacing: 5) {
-                                ArtworkImage(song: song, pixels: ArtworkSize.card, cornerRadius: 14)
+                                ArtworkImage(song: song, pixels: ArtworkSize.card, cornerRadius: 75)
                                     .frame(width: 150, height: 150)
+                                    .overlay(Circle().strokeBorder(.primary.opacity(0.12)))
                                     .overlay(alignment: .bottomTrailing) {
                                         WithPerceptionTracking {
                                             if loadingID == song.videoId {

@@ -99,7 +99,6 @@ struct LibraryShowAllScreen: View {
                     .padding(.vertical, 12)
                 }
             }
-            .collectionsListBottomInset()
         }
         .searchable(text: $query)
         .toolbar {

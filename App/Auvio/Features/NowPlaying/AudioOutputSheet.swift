@@ -123,16 +123,19 @@ private struct OutputRow: View {
 struct PlayerRoutePicker: UIViewRepresentable {
     /// Draws no glyph of its own, for covering a row that already says what it is.
     var invisible = false
+    var adaptiveTint = false
 
     func makeUIView(context: Context) -> AVRoutePickerView {
         let picker = AVRoutePickerView()
         picker.prioritizesVideoDevices = false
-        picker.tintColor = invisible ? .clear : .white
-        picker.activeTintColor = invisible ? .clear : .white
+        updateUIView(picker, context: context)
         return picker
     }
 
-    func updateUIView(_ view: AVRoutePickerView, context: Context) {}
+    func updateUIView(_ view: AVRoutePickerView, context: Context) {
+        view.tintColor = invisible ? .clear : (adaptiveTint ? .label : .white)
+        view.activeTintColor = invisible ? .clear : (adaptiveTint ? .systemBlue : .white)
+    }
 }
 
 /// Drills into the audio pipeline. Its subtitle is what's actually leaving the phone, read live,

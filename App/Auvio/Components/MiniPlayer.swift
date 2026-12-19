@@ -38,6 +38,8 @@ struct MiniPlayer: View {
     @RequiredEnvironment(\.auvioAppRouter) private var router
     @RequiredEnvironment(\.auvioSettings) private var settings
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var fitsOutputPicker = false
     @State private var dragOffset: CGFloat = 0
     /// How far a pull has raised the bar (a rubber band on the finger's travel).
     @State private var lift: CGFloat = 0
@@ -60,35 +62,44 @@ struct MiniPlayer: View {
     private func content(_ song: Song) -> some View {
         let shape = Capsule(style: .continuous)
         let reduceBlur = settings.reduceDynamicBlur
-        return HStack(spacing: 10) {
-            ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: 14)
-                .frame(width: 44, height: 44)
-                .id(song.thumbnailUrl)
-                .transition(.opacity)
-                .animation(motion.selection, value: song.thumbnailUrl)
-                .opacity(router.nowPlaying.coversMiniArt ? 0 : 1)
-                .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { rect in
-                    router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: 14), on: tab)
-                }
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 4) {
-                    Text(song.title)
-                        .font(AppTheme.Typeface.title)
-                        .lineLimit(1)
-                        .accessibilityIdentifier("miniPlayer.title")
-                    if song.isExplicit == true {
-                        Image(systemName: AppSymbol.explicit).font(.caption2).foregroundStyle(.secondary)
+        return HStack(spacing: 3) {
+            HStack(spacing: 11) {
+                ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: 22)
+                    .frame(width: 44, height: 44)
+                    .id(song.thumbnailUrl)
+                    .transition(.opacity)
+                    .animation(motion.selection, value: song.thumbnailUrl)
+                    .opacity(router.nowPlaying.coversMiniArt ? 0 : 1)
+                    .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { rect in
+                        router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: 22), on: tab)
                     }
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 4) {
+                        Text(song.title)
+                            .font(AppTheme.Typeface.title)
+                            .lineLimit(1)
+                            .accessibilityIdentifier("miniPlayer.title")
+                        if song.isExplicit == true {
+                            Image(systemName: AppSymbol.explicit).font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
+                    Text(song.artist)
+                        .font(AppTheme.Typeface.bodySmall)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("miniPlayer.artist")
                 }
-                Text(song.artist)
-                    .font(AppTheme.Typeface.bodySmall)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .accessibilityIdentifier("miniPlayer.artist")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .offset(x: dragOffset * 0.35)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .offset(x: dragOffset * 0.35)
+            .contentShape(Rectangle())
+            .onTapGesture { router.nowPlaying.open() }
 
+            if fitsOutputPicker && !typeSize.isAccessibilitySize {
+                PlayerRoutePicker(adaptiveTint: true)
+                    .frame(width: 44, height: 44)
+                    .accessibilityIdentifier("miniPlayer.output")
+            }
             playPauseButton
             Button {
                 Haptics.shared.play(.skipNext)
@@ -106,12 +117,13 @@ struct MiniPlayer: View {
             .accessibilityIdentifier("miniPlayer.next")
         }
         .padding(.leading, 9)
-        .padding(.trailing, 14)
-        .padding(.vertical, 8)
+        .padding(.trailing, 10)
+        .padding(.vertical, 7)
+        .onGeometryChange(for: Bool.self, of: { $0.size.width >= 362 }) { fitsOutputPicker = $0 }
         .background {
             ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
                 shape.fill(.clear)
-                    .modifier(AuvioGlass(shape: shape, reduceBlur: reduceBlur, tint: palette.accentColor))
+                    .modifier(AuvioGlass(shape: shape, reduceBlur: reduceBlur, tint: palette.accentColor, floatingCapsule: true))
             }
         }
         .overlay(alignment: .bottom) {
@@ -119,12 +131,7 @@ struct MiniPlayer: View {
                 .padding(.horizontal, 22)
                 .padding(.bottom, 3)
         }
-        .clipShape(shape)
         .contentShape(shape)
-        .onTapGesture {
-            // Deliberately silent (Android): the sheet rising is its own confirmation.
-            router.nowPlaying.open()
-        }
         .contextMenu {
             Button { router.present(.songActions(song)) } label: {
                 Label(L10n.more, systemImage: "ellipsis.circle")
@@ -139,7 +146,7 @@ struct MiniPlayer: View {
             cancelDrag(cancelled)
         }
         .offset(y: -lift)
-        .padding(.horizontal, AppTheme.gutter)
+        .padding(.horizontal, 9)
         .frame(maxWidth: AppTheme.floatingBarMaxWidth)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("miniPlayer")
@@ -276,10 +283,12 @@ private struct MiniPlayerProgress: View {
         let fraction = duration > 0 ? min(max(position / duration, 0), 1) : 0
         GeometryReader { proxy in
             Capsule()
-                .fill(Color.primary.opacity(0.55))
+                .fill(Color.primary.opacity(0.82))
                 .frame(width: proxy.size.width * fraction, height: 2)
         }
         .frame(height: 2)
+        .background(Color.primary.opacity(0.13), in: Capsule())
+        .allowsHitTesting(false)
         .accessibilityElement()
         .accessibilityIdentifier("miniPlayer.progress")
         .accessibilityLabel(L10n.nowPlaying)

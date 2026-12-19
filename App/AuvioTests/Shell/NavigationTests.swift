@@ -335,12 +335,12 @@ final class MiniPlayerTests: XCTestCase {
 extension UIView {
     /// Some SwiftUI accessibility proxies expose the button's spoken label
     /// without conforming to UIKit's optional identifier protocol.
-    func dockElement(_ identifier: String, buttonLabel: String? = nil) -> NSObject? {
+    func dockElement(_ identifier: String? = nil, buttonLabel: String? = nil) -> NSObject? {
         var labeledButton: NSObject?
         var visited = Set<ObjectIdentifier>()
         func find(_ element: NSObject) -> NSObject? {
             guard visited.insert(ObjectIdentifier(element)).inserted else { return nil }
-            if (element as? UIAccessibilityIdentification)?.accessibilityIdentifier == identifier { return element }
+            if let identifier, (element as? UIAccessibilityIdentification)?.accessibilityIdentifier == identifier { return element }
             if let buttonLabel, element.accessibilityLabel == buttonLabel,
                element.accessibilityTraits.contains(.button) {
                 labeledButton = element

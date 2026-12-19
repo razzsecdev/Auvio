@@ -3,7 +3,7 @@
   <img src=".github/assets/auvio-black.png" alt="Auvio" width="120">
 </picture>
 
-# Auvio for iOS
+# Auvio 1.0.0 for iOS
 
 Auvio is a SwiftUI music player for iPhone and iPad running iOS 16.0 or later. Browse YouTube Music, follow synced lyrics, share a lyric card or video, and save a Replay poster of your listening history.
 
@@ -12,11 +12,19 @@ Auvio is a SwiftUI music player for iPhone and iPad running iOS 16.0 or later. B
 Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [BitChord for iOS](https://github.com/maanya145/BitChord-iOS), based on [BitChord for Android](https://github.com/kushagrasinghx/BitChord). The Auvio changes are available on the [iOS 16 development branch](https://github.com/razzsecdev/Auvio/tree/design/auvio-glass).
 
 
+## Version 1.0.0 (build 17)
+
+[Release notes](docs/releases/1.0.0.md) | [Builds](https://github.com/razzsecdev/Auvio/actions/workflows/ipa.yml)
+
+The floating player and navigation adapt to the space on your screen. Scroll down a long feed during playback to tuck the glass tabs into a single button beside the player. Tap that button or return to the top to see all five tabs. Scroll to the end to bring the last row above the controls. Turn **Liquid Glass** on or off in Settings, or adjust its strength. On iOS 16 through 18 the glass look uses a live UIKit material; iOS 26 and later can use native Liquid Glass.
+
 ## Features
 
 ### Listening and discovery
 
 - On Home the Auvio wordmark scrolls with your music. Tap the floating profile photo to switch accounts, open Listen Together, or find Replay, History, Downloads and Settings.
+- Explore uses colour and cover art to distinguish categories. Browse stations on Radio, or start a search and play the top result directly.
+- When the mini player has room, its output button opens the system audio picker. On narrower screens it is available in Now Playing.
 - In Now Playing, tap a linked artist to open their profile. The track menu lists all available artist profiles. Tap the output name to see the system audio picker.
 - Save a public playlist from its page or the card menu while signed in. Find it under **Playlists** in Library. Removing it from your library leaves the original playlist intact.
 
@@ -35,7 +43,7 @@ Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [B
 
 - Synced lyrics with line and word highlighting, gathered from several providers: LRCLIB, Musixmatch, Genius, KuGou, PaxSenix, BetterLyrics, BiniLyrics, LyricsPlus, SimpMusic, Unison, Megalobiz and YouTube Music.
 - Choose and reorder providers, adjust the timing offset, and translate lyrics into another language.
-- Share selected lines as an image card.
+- Share selected lines as a still image or video with an optional Auvio logo.
 - Lyrics are kept on the device per track.
 
 ### Library and offline
@@ -77,12 +85,14 @@ Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [B
 
 ## Install
 
-Open a successful [Unsigned IPA workflow run](https://github.com/razzsecdev/Auvio/actions/workflows/ipa.yml) and download one artifact:
+Choose one IPA from [Releases](https://github.com/razzsecdev/Auvio/releases) when available, or download the matching artifact from a successful [Unsigned IPA run](https://github.com/razzsecdev/Auvio/actions/workflows/ipa.yml):
 
-- **Auvio-iOS16-WithPlugins** includes the widget and Share extension. Choose this if your signing setup supports a shared App Group.
-- **Auvio-iOS16-NoPlugins** contains only the main app and needs one App ID. Choose this for free-account sideloading when App Group registration fails.
+- `Auvio-1.0.0.ipa` (**Auvio-iOS16-WithPlugins**) includes widgets and the Share extension. Your signing setup needs to support a shared App Group.
+- `Auvio-1.0.0-NoPlugins.ipa` (**Auvio-iOS16-NoPlugins**) contains only the main app. It uses one App ID and does not require an App Group.
 
-Extract the ZIP and install the IPA with your sideloading tool. Both variants use the bundle ID `com.music.auvio`.
+If you downloaded a GitHub Actions ZIP, extract it once and select the `.ipa` inside. Install the IPA using your sideloading tool. Both variants use `com.music.auvio` and require signing for ordinary device installation.
+
+**Moving from a preview?** The version label changes from 1.0.3 (build 16) to 1.0.0 (build 17). Back up your settings and history before switching builds. Removing the app can delete its local data.
 
 ## Building from source
 

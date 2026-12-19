@@ -65,24 +65,26 @@ final class LibraryReplayEntryTests: XCTestCase {
 
 @MainActor
 final class ListBottomInsetTests: XCTestCase {
-    /// MainActivity hands the Library, History, Show all and artist pages the same `listPadding` as
-    /// an album (140 dp, 210 with something playing), so their last row or card scrolls clear of the
-    /// mini player and the tab bar instead of stopping underneath them.
     func testTheHistoryListEndsClearOfTheBottomBars() async {
         let service = FakeCollectionsService()
         service.historySongs = (0..<30).map { CollectionsFixtures.song("h\($0)", "Song \($0)") }
         let (model, _, _) = makeCollectionsTestModel(self, service: service)
-        let host = await host(HistoryScreen(), model: model)
+        let dock = AuvioDockBounds(frame: CGRect(x: 0, y: 608, width: 414, height: 128))
+        let host = await host(HistoryScreen().auvioDestinationInset(dock), model: model)
         let scrolls = host.view.collectionsSubviews.compactMap { $0 as? UIScrollView }
         XCTAssertFalse(scrolls.isEmpty, "the history is not a scroll view")
         let bottom = scrolls.map(\.adjustedContentInset.bottom).max() ?? 0
-        XCTAssertGreaterThanOrEqual(bottom, 140, "the list's foot is only \(bottom) pt above the screen's bottom edge")
+        XCTAssertGreaterThanOrEqual(bottom, dock.clearance, "the list's foot is only \(bottom) pt above the screen's bottom edge")
     }
 
-    func testTheInsetMatchesAndroidsListPadding() {
-        XCTAssertEqual(detailBottomInset(bottomInset: 83, isPlaying: true), 127)
-        XCTAssertEqual(detailBottomInset(bottomInset: 83, isPlaying: false), 57)
-        XCTAssertEqual(detailBottomInset(bottomInset: 300, isPlaying: true), 0, "never negative")
+    func testClearanceTracksTheActualAccessoryAndRoundsOutward() {
+        XCTAssertNil(AuvioDockBounds().top)
+        XCTAssertEqual(AuvioDockBounds().clearance, 16)
+        let tabs = AuvioDockBounds(frame: CGRect(x: 8, y: 671.5, width: 398, height: 64.5))
+        XCTAssertEqual(tabs.top, 671)
+        XCTAssertEqual(tabs.clearance, 81)
+        let playing = AuvioDockBounds(frame: CGRect(x: 8, y: 607, width: 398, height: 129))
+        XCTAssertEqual(playing.clearance, 145)
     }
 }
 

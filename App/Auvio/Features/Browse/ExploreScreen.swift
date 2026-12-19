@@ -42,7 +42,7 @@ struct ExploreScreen: View {
                     recommendations(shelf)
                 }
             }
-            .padding(.bottom, 16)
+            .auvioTabContent()
         }
         .background(AppTheme.canvas)
         .refreshable { await explore.refresh(model.repository) }
@@ -118,24 +118,32 @@ struct MoodGenreTile: View {
         WithPerceptionTracking {
 
         let color = MoodColor.color(for: item.title)
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         Button(action: onTap) {
             Text(item.title)
-                .font(.headline)
+                .font(.headline.bold())
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(14)
                 .frame(maxWidth: .infinity, minHeight: 114, alignment: .bottomLeading)
                 .background {
-                    if let artwork = item.thumbnailUrl {
-                        ArtworkImage(artwork, pixels: ArtworkSize.card, cornerRadius: 0)
-                            .overlay(LinearGradient(colors: [.clear, .black.opacity(0.82)],
-                                                    startPoint: .top, endPoint: .bottom))
-                    } else {
-                        color.darkened(0.64)
-                    }
+                    LinearGradient(colors: [color.darkened(0.44), color],
+                                   startPoint: .bottomLeading, endPoint: .topTrailing)
+                        .auvioGrooves(.white.opacity(0.23))
+                        .overlay(alignment: .topTrailing) {
+                            if let artwork = item.thumbnailUrl {
+                                ArtworkImage(artwork, pixels: ArtworkSize.card, cornerRadius: 12)
+                                    .frame(width: 84, height: 84)
+                                    .rotationEffect(.degrees(layoutDirection == .rightToLeft ? -12 : 12))
+                                    .offset(x: layoutDirection == .rightToLeft ? -8 : 8, y: -6)
+                            }
+                        }
+                        .overlay(LinearGradient(colors: [.black.opacity(0.06), .black.opacity(0.68)],
+                                                startPoint: .top, endPoint: .bottom))
                 }
                 .clipShape(shape)
+                .overlay(shape.strokeBorder(.white.opacity(0.16)))
                 .contentShape(shape)
         }
         .buttonStyle(.plain)

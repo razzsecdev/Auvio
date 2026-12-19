@@ -55,8 +55,8 @@ struct LibraryScreen: View {
                     }
                 }
             }
+            .auvioTabContent()
         }
-        .collectionsListBottomInset()
         .background(AppTheme.canvas)
         .navigationTitle(L10n.library)
         .navigationBarTitleDisplayMode(.large)

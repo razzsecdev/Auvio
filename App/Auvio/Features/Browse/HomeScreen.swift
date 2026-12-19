@@ -78,7 +78,7 @@ struct HomeScreen: View {
                         shelfList(shelves, width: proxy.size.width)
                     }
                 }
-                .padding(.bottom, 16)
+                .auvioTabContent()
                 .environment(\.homeHeroHeightLimit, visibleHeight
                     - (headerHeight ?? (model.accounts.isSignedIn ? 76 : 128)) - sectionHeadingSpace)
             }
