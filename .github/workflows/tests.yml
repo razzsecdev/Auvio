@@ -65,25 +65,32 @@ jobs:
       - name: Create and boot the simulator
         timeout-minutes: 10
         env:
-          DEVICE: ${{ matrix.suite == 'ipad' && 'ipad' || 'iphone' }}
+          SUITE: ${{ matrix.suite }}
         run: |
           set -euo pipefail
           VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version)
           RUNTIME="com.apple.CoreSimulator.SimRuntime.iOS-${VERSION//./-}"
-          TYPE=com.apple.CoreSimulator.SimDeviceType.iPhone-16
-          if [[ "$DEVICE" == ipad ]]; then
-            # Avoid the high-memory Pro configuration on a hosted VM.
-            TYPE=$(xcrun simctl list runtimes --json | python3 -c '
+          # The full plan runs thousands of tests on one hosted Mac. Prefer a
+          # smaller display to reduce rendering load. Keep layout captures on
+          # the iPhone 16 and iPad so both sizes stay covered independently.
+          TYPE=$(xcrun simctl list runtimes --json | python3 -c '
           import json, sys
           runtime = next(r for r in json.load(sys.stdin)["runtimes"] if r["identifier"] == sys.argv[1])
-          tablets = {d["name"]: d["identifier"] for d in runtime["supportedDeviceTypes"] if d["name"].startswith("iPad")}
-          preferred = ("iPad (A16)", "iPad (10th generation)", "iPad Air 11-inch (M2)", "iPad mini (A17 Pro)")
-          name = next((n for n in preferred if n in tablets), None)
-          print(tablets[name] if name else next(iter(tablets.values())))
-          ' "$RUNTIME")
-          fi
+          suite = sys.argv[2]
+          family = "iPad" if suite == "ipad" else "iPhone"
+          devices = {d["name"]: d["identifier"] for d in runtime["supportedDeviceTypes"] if d["name"].startswith(family)}
+          preferred = {
+              "full": ("iPhone SE (3rd generation)", "iPhone 13 mini", "iPhone 12 mini", "iPhone 16e", "iPhone 16"),
+              "iphone": ("iPhone 16",),
+              "ipad": ("iPad (A16)", "iPad (10th generation)", "iPad Air 11-inch (M2)", "iPad mini (A17 Pro)"),
+          }[suite]
+          if not devices:
+              sys.exit(f"{sys.argv[1]} has no supported {family} simulator")
+          name = next((n for n in preferred if n in devices), next(iter(devices)))
+          print(devices[name])
+          ' "$RUNTIME" "$SUITE")
           echo "Using $TYPE with $RUNTIME"
-          UDID=$(xcrun simctl create "Auvio $DEVICE" "$TYPE" "$RUNTIME")
+          UDID=$(xcrun simctl create "Auvio $SUITE" "$TYPE" "$RUNTIME")
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
 
