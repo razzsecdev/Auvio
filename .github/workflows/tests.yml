@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The Xcode the tests are known to pass with. The xcode-27 image also has 27.1 and 27.2.
-  DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+  # Use the host from the release launch checks. The device archive stays on Xcode 27.
+  DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
   XCB_FLAGS: >-
     -workspace Auvio.xcworkspace -scheme Auvio
     -skipPackagePluginValidation -skipMacroValidation
@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         suite: ${{ fromJSON(github.event_name == 'pull_request' && '["full","iphone","ipad"]' || '["full"]') }}
-    runs-on: xcode-27
+    runs-on: macos-15
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,8 +46,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .spm
-          key: spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ hashFiles('AuvioKit/Package.resolved', 'Auvio.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-          restore-keys: spm-${{ github.event.repository.name }}-${{ runner.os }}-
+          key: tests-26.2-spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ hashFiles('AuvioKit/Package.resolved', 'Auvio.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: tests-26.2-spm-${{ github.event.repository.name }}-${{ runner.os }}-
 
       - name: Render Auvio icon picker previews
         run: bash scripts/render-icon-previews.sh
@@ -62,31 +62,44 @@ jobs:
             -jobs "$(sysctl -n hw.ncpu)" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
             | xcbeautify --quiet --is-ci
 
-      - name: Create and boot the simulator
-        timeout-minutes: 10
+      - name: Select the test runtime and boot a fresh simulator
+        timeout-minutes: 20
         env:
           SUITE: ${{ matrix.suite }}
         run: |
           set -euo pipefail
-          VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          # Exercise the backport on iOS 16 and iPadOS 18. Run the full
+          # test plan on the simulator bundled with this Xcode.
+          case "$SUITE" in
+            iphone) VERSION=16.4 ;;
+            ipad)   VERSION=18.6 ;;
+            full)   VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version) ;;
+            *) exit 2 ;;
+          esac
           RUNTIME="com.apple.CoreSimulator.SimRuntime.iOS-${VERSION//./-}"
-          # The full plan runs thousands of tests on one hosted Mac. Prefer a
-          # smaller display to reduce rendering load. Keep layout captures on
-          # the iPhone 16 and iPad so both sizes stay covered independently.
+          if [[ "$SUITE" == iphone ]]; then
+            # Xcode 16.4 supplies the legacy disk image. Use Xcode 26.2 for
+            # compilation, device creation and XCTest in every job.
+            DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer \
+              xcodebuild -downloadPlatform iOS -buildVersion "$VERSION" > "$RUNNER_TEMP/runtime.log" 2>&1 \
+              || tail -c 1500 "$RUNNER_TEMP/runtime.log"
+          fi
           TYPE=$(xcrun simctl list runtimes --json | python3 -c '
           import json, sys
-          runtime = next(r for r in json.load(sys.stdin)["runtimes"] if r["identifier"] == sys.argv[1])
-          suite = sys.argv[2]
-          family = "iPad" if suite == "ipad" else "iPhone"
-          devices = {d["name"]: d["identifier"] for d in runtime["supportedDeviceTypes"] if d["name"].startswith(family)}
+          identifier, suite = sys.argv[1:]
+          runtimes = json.load(sys.stdin)["runtimes"]
+          runtime = next((r for r in runtimes if r["identifier"] == identifier and r["isAvailable"]), None)
+          if not runtime:
+              sys.exit(f"Missing simulator runtime {identifier}")
+          devices = {d["name"]: d["identifier"] for d in runtime["supportedDeviceTypes"]}
           preferred = {
-              "full": ("iPhone SE (3rd generation)", "iPhone 13 mini", "iPhone 12 mini", "iPhone 16e", "iPhone 16"),
-              "iphone": ("iPhone 16",),
-              "ipad": ("iPad (A16)", "iPad (10th generation)", "iPad Air 11-inch (M2)", "iPad mini (A17 Pro)"),
+              "full": ("iPhone SE (3rd generation)", "iPhone 13 mini", "iPhone 16"),
+              "iphone": ("iPhone 8 Plus",),
+              "ipad": ("iPad (A16)", "iPad mini (A17 Pro)", "iPad (10th generation)"),
           }[suite]
-          if not devices:
-              sys.exit(f"{sys.argv[1]} has no supported {family} simulator")
-          name = next((n for n in preferred if n in devices), next(iter(devices)))
+          name = next((n for n in preferred if n in devices), None)
+          if name is None:
+              sys.exit(f"No supported {suite} test device on {identifier}")
           print(devices[name])
           ' "$RUNTIME" "$SUITE")
           echo "Using $TYPE with $RUNTIME"
@@ -96,7 +109,7 @@ jobs:
 
       # Playback and Automix tests need a running audio clock. A virtual machine may have no
       # output device; BlackHole provides one.
-      - name: Make sure there is an audio output
+      - name: Check audio output and wait for the simulator
         timeout-minutes: 20
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -110,7 +123,8 @@ jobs:
             sleep 3
             SwitchAudioSource -t output -s "BlackHole 2ch" || true
           fi
-          xcrun simctl bootstatus "$SIM_UDID" -b > /dev/null
+          set -o pipefail
+          xcrun simctl bootstatus "$SIM_UDID" -b | tail -n 12
 
       # Pull requests also run the primary listening flows on their own iPhone.
       - name: Check navigation, profile, output and playlist saving
