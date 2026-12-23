@@ -1,4 +1,4 @@
-# An opt-in release smoke test. Compile once with the same SDK as the device IPA.
+# Check launch after package changes or on demand. Use the same SDK as the device IPA.
 name: Compatibility
 
 on:
@@ -7,6 +7,8 @@ on:
     paths:
       - .github/workflows/compatibility.yml
       - scripts/test-ios-compatibility.sh
+      - AuvioKit/Package.swift
+      - AuvioKit/Package.resolved
 
 permissions:
   contents: read

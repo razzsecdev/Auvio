@@ -72,7 +72,7 @@ The LGPL-2.1 lets you replace these libraries with a modified version. The full 
 
 - Project: [swift-issue-reporting](https://github.com/pointfreeco/swift-issue-reporting) 2.1.2 by Point-Free.
 - Licence: MIT; see [LICENSES/MIT-swift-issue-reporting.txt](LICENSES/MIT-swift-issue-reporting.txt).
-- Used by swift-perception for iOS 16 runtime issue reporting.
+- Used by swift-perception for iOS 16 runtime issue reporting. With Swift 6.0 through 6.3 the same module comes from [xctest-dynamic-overlay](https://github.com/pointfreeco/xctest-dynamic-overlay) 1.x under the same MIT licence.
 
 ### ONNX Runtime
 
