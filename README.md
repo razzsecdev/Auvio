@@ -16,7 +16,7 @@ Maintained by [razzsecdev](https://github.com/razzsecdev), Auvio is a fork of [B
 
 [Release notes](docs/releases/1.0.0.md) | [Builds](https://github.com/razzsecdev/Auvio/actions/workflows/ipa.yml)
 
-The floating player and navigation adapt to the space on your screen. Scroll down a long feed during playback to tuck the glass tabs into a single button beside the player. Tap that button or return to the top to see all five tabs. Scroll to the end to bring the last row above the controls. Turn **Liquid Glass** on or off in Settings, or adjust its strength. On iOS 16 through 18 the glass look uses a live UIKit material; iOS 26 and later can use native Liquid Glass.
+The floating player and navigation adapt to the space on your screen. Scroll down a long feed during playback to tuck the glass tabs into a single button beside the player. Tap that button or return to the top to see all five tabs. Scroll to the end to bring the last row above the controls. Turn **Liquid Glass** on or off in Settings, or adjust its strength. On iOS 16 through 18, live blur lets artwork show through the controls. iOS 26 and later can use native Liquid Glass.
 
 ## Features
 
@@ -137,7 +137,7 @@ The PaxSenix lyrics key is entered in the app under the lyrics sources, not at b
 
 ### Command line
 
-The scripts in `scripts/` wrap the common builds. They can be run from any directory.
+Run these commands from the repository root. After changing an alternate icon in Icon Composer, run `bash scripts/render-icon-previews.sh` to refresh the Settings previews and the icon files used for iOS 16 packaging.
 
 ```sh
 scripts/kit-test.sh                      # AuvioKit tests on the Mac, no simulator
@@ -146,14 +146,14 @@ scripts/kit-build-ios.sh                 # compile AuvioKit for the iOS Simulato
 scripts/app-build.sh                     # compile the app, extensions and test bundles
 scripts/sim-test.sh                      # run the Auvio test plan on the "iPhone 16" simulator
 scripts/make-ipa.sh                      # build both Release IPAs in build/ (requires ldid)
-scripts/verify-ipa.sh build/<file>.ipa   # verify a standard or NoPlugins archive
+bash scripts/verify-ipa.sh build/Auvio-1.0.0.ipa   # also accepts the NoPlugins IPA
 ```
 
 The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `AUVIO_SIM_NAME` picks a different simulator for `sim-test.sh`, `AUVIO_SIM_LOCK` sets the simulator lock path, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:AuvioTests`.
 
-The default test plan runs offline. To opt into tests that call real services, use `AUVIO_LIVE_TESTS=1` with SwiftPM or pass `TEST_RUNNER_AUVIO_LIVE_TESTS=1` to the simulator test process through Xcode. The **Tests** workflow also saves iPhone and iPad layout captures in the `listening-xcresult` and `tablet-xcresult` artifacts for pull requests.
+The default test plan runs offline. To opt into tests that call real services, use `AUVIO_LIVE_TESTS=1` with SwiftPM or pass `TEST_RUNNER_AUVIO_LIVE_TESTS=1` to the simulator test process through Xcode. The **Tests** workflow uses Xcode 26.2 for simulator checks. Pull requests also run iPhone and iPad layout checks and save the screenshots in the `listening-xcresult` and `tablet-xcresult` artifacts.
 
-The **Compatibility** workflow builds one arm64 Release simulator app and checks startup on iOS 16.0, 16.4, 17.5, 18.5, 18.6 and 26.2. It runs on demand and when the launch check changes. Each job starts with a fresh simulator and saves a screenshot. The iOS 18.5 simulator uses the [WebKit library lookup workaround](https://bugs.webkit.org/show_bug.cgi?id=293831) when the Swift overlay exists only in its OS cryptex. The same iPad model runs on 18.6 with normal library lookup. This change is confined to the simulator process. If an Apple runtime cannot be installed, its job reports the missing version. To try a locally installed runtime, use `scripts/test-ios-compatibility.sh /path/to/Auvio.app 16.4 "iPhone 8 Plus" /tmp/auvio-launch` with a simulator build. Add `--download` to let Xcode install that runtime.
+The **Compatibility** workflow builds one arm64 Release simulator app and checks startup on iOS 16.0, 16.4, 17.5, 18.5, 18.6 and 26.2. It runs on demand and after changes to the launch check, package manifest, dependency pins or Icon Composer files. Each job starts with a fresh simulator and captures the same app in light and dark mode. The iOS 18.5 simulator uses the [WebKit library lookup workaround](https://bugs.webkit.org/show_bug.cgi?id=293831) when the Swift overlay exists only in its OS cryptex. The same iPad model runs on 18.6 with normal library lookup. This change is confined to the simulator process. If an Apple runtime cannot be installed, its job reports the missing version. To try a locally installed runtime, use `scripts/test-ios-compatibility.sh /path/to/Auvio.app 16.4 "iPhone 8 Plus" /tmp/auvio-launch` with a simulator build. Add `--download` to let Xcode install that runtime.
 
 ## Project layout
 

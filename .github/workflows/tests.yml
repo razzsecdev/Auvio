@@ -148,6 +148,7 @@ jobs:
             -only-testing:AuvioTests/SettingsSearchTests/testGlassPreferencesAreSearchable \
             -only-testing:AudioCacheTests/ResourceLoaderPlaybackTests/testSubscriptionUsesBytesThatArrivedAfterACacheMiss \
             -only-testing:AuvioTests/LibraryTests/testOpeningLibraryDuringStartupSharesTheListenersRequest \
+            -only-testing:AuvioTests/AppIconPickerTests \
             -only-testing:AuvioTests/ListeningLayoutTests \
             -only-testing:AuvioTests/ListBottomInsetTests \
             -only-testing:AuvioTests/MiniPlayerTests/testProfileHubRendersOnCompactPhoneAndTablet \
@@ -176,6 +177,7 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/Tablet.xcresult" \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
             -maximum-test-execution-time-allowance 180 \
+            -only-testing:AuvioTests/AppIconPickerTests \
             -only-testing:AuvioTests/ListeningLayoutTests \
             -only-testing:AuvioTests/ListBottomInsetTests \
             -only-testing:AuvioTests/MiniPlayerTests/testGlassDockDoesNotDuplicateNativeTabsOrOverlapTheMiniPlayer \

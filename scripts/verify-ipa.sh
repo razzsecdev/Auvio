@@ -16,6 +16,7 @@ check_product() {
   echo "Verified $(basename "$bundle") executable: $expected"
 }
 check_product "$app" Auvio
+python3 "$(dirname "$0")/ipa-icon-fallbacks.py" "$app" --verify
 if [[ "$mode" == standard ]]; then
   codesign --verify --deep --strict "$app"
   for target in AuvioWidget AuvioShare; do
