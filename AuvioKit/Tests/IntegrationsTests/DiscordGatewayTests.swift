@@ -1,6 +1,7 @@
 import AuvioCore
 import AuvioTestSupport
 import Foundation
+import os
 import XCTest
 @testable import Integrations
 
@@ -246,9 +247,9 @@ final class DiscordAccountTests: XCTestCase {
 
     func testRpcImageResolutionAndCache() async {
         let cache = DiscordArtworkCache()
-        var fetches = 0
+        let fetches = OSAllocatedUnfairLock(initialState: 0)
         let resolve: @Sendable (String) async -> String? = { _ in
-            fetches += 1
+            fetches.withLock { $0 += 1 }
             return "mp:up/1"
         }
         let image = DiscordRpcImage.external("https://artwork/x.jpg")
@@ -256,7 +257,7 @@ final class DiscordAccountTests: XCTestCase {
         XCTAssertEqual(first, "mp:up/1")
         let second = await image.resolve(cache: cache, resolveExternal: resolve)
         XCTAssertEqual(second, "mp:up/1")
-        XCTAssertEqual(fetches, 1, "second resolve must hit the cache, not the network")
+        XCTAssertEqual(fetches.withLock { $0 }, 1, "second resolve must hit the cache, not the network")
         let discord = await DiscordRpcImage.discord("up/2").resolve(cache: cache, resolveExternal: resolve)
         XCTAssertEqual(discord, "mp:up/2")
     }
