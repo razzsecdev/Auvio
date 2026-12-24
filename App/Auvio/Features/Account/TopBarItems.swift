@@ -116,7 +116,11 @@ struct TopBarAccountButton: View {
 
     /// Android `AVATAR_SIZE`.
     static let avatarSize: CGFloat = 28
-    var floating = false
+    private let floating: Bool
+
+    init(floating: Bool = false) {
+        self.floating = floating
+    }
 
     var body: some View {
         WithPerceptionTracking {
