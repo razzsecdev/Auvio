@@ -93,8 +93,20 @@ xcrun simctl io "$udid" screenshot "$output/iOS-$version.png"
 # Switch system appearance on the running app, keeping the same process and
 # the original light screenshot name for existing release tooling.
 xcrun simctl ui "$udid" appearance dark
-sleep 3
-check_running "dark appearance"
-xcrun simctl io "$udid" screenshot "$output/iOS-$version-dark.png"
-check_running "after capture"
+light="$output/iOS-$version.png"
+dark="$output/iOS-$version-dark.png"
+# On a busy simulator the previous frame can still be visible after the switch.
+for delay in 3 3 6; do
+    sleep "$delay"
+    check_running "dark appearance"
+    xcrun simctl io "$udid" screenshot "$dark"
+    if [[ -s "$light" && -s "$dark" ]] && ! cmp -s "$light" "$dark"; then
+        check_running "after capture"
+        break
+    fi
+done
+if [[ ! -s "$light" || ! -s "$dark" ]] || cmp -s "$light" "$dark"; then
+    echo "Missing or identical light and dark frames on iOS $version" >&2
+    exit 1
+fi
 echo "Auvio stayed running on $device with iOS $version through the appearance change"

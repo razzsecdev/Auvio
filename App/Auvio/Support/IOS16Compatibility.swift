@@ -117,15 +117,6 @@ extension View {
         }
     }
     @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func auvioAnimation<Transformed: View>(
-        _ animation: Animation?,
-        @ViewBuilder body: (Self) -> Transformed
-    ) -> some View {
-        body(self).animation(animation)
-    }
-
-    @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @available(iOS, introduced: 16.0, obsoleted: 17.0)
     func auvioOnChange<Value: Equatable>(of value: Value, _ action: @escaping () -> Void) -> some View {
         modifier(IOS16InitialChange(value: value, initial: false, action: action))
     }
