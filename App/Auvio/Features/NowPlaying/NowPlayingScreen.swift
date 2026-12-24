@@ -35,8 +35,109 @@ struct NowPlayingScreen: View {
 
     var body: some View {
         WithPerceptionTracking {
+            playerWithArtwork
+                .task {
+                    // The route half of the pipeline, for the output caption and sheet, while the player
+                    // is up; and the party's badge, which changes about twice a party.
+                    let follow = AudioOutputStatus.shared.followAudioSession()
+                    defer { follow.cancel() }
+                    while !Task.isCancelled {
+                        let state = await app.party.state
+                        if state.inParty != model.inParty { model.inParty = state.inParty }
+                        try? await Task.sleep(for: .seconds(2))
+                    }
+                }
+                .auvioOnChange(of: player.currentSong?.id) {
+                    model.trackDidChange()
+                }
+                // Initial too: opened mid-track, the stream already playing is what an upgrade is judged
+                // against.
+                .auvioOnChange(of: player.currentStream, initial: true) { _, stream in
+                    model.streamDidChange(stream, entry: player.currentSong?.queueEntryId)
+                }
+                .auvioOnChange(of: model.panes.lyricsOpen, initial: true) { _, open in
+                    // Lyrics are read continuously: hold off the screen timeout while they're up.
+                    UIApplication.shared.isIdleTimerDisabled = open
+                    // A pick belongs to the panel and its bar: leaving the lyrics takes both away, and the
+                    // deck that stands down while picking comes back with the pane. Android gets the same
+                    // from its back handler, which is what a closed pane is here.
+                    if !open { lyricsShare.cancel() }
+                }
+                .onDisappear {
+                    UIApplication.shared.isIdleTimerDisabled = false
+                    router.nowPlaying.playerDidDisappear()
+                }
+                #if DEBUG
+                .dockProbe()
+                .task { await applyDebugArguments() }
+                #endif
+        }
+    }
 
-        @Perception.Bindable var model = model
+    // Keep these helpers synchronous so model reads stay inside the same
+    // Perception scope. Separate expressions keep Swift 6.2 type checking small.
+    private var playerWithArtwork: some View {
+        presentedPlayer
+            .task(id: PlayerArtworkLoader.url(for: player.currentSong)) {
+                await model.artwork.load(PlayerArtworkLoader.url(for: player.currentSong))
+            }
+            .task(id: meshKey) {
+                let url = PlayerArtworkLoader.url(for: player.currentSong)
+                if !energySaver && !settings.reduceDynamicBlur && !limitTransparency {
+                    if settings.legacyMeshGradient {
+                        await model.legacyPalette.load(url)
+                    } else {
+                        await model.mesh.load(url, trackID: player.currentSong?.videoId, artPixels: ArtworkSize.player)
+                    }
+                }
+                guard !Task.isCancelled else { return }
+                await model.tint.load(url, artPixels: ArtworkSize.player)
+            }
+            .task(id: canvasKey) {
+                await model.canvas.load(
+                    for: player.currentSong,
+                    allowed: canvasAllowed,
+                    spotifyFirst: settings.prioritizeSpotifyCanvas,
+                    lookup: app.canvas
+                )
+            }
+    }
+
+    private var presentedPlayer: some View {
+        @Perception.Bindable var presentation = self.model
+        return playerStage
+            .sheet(item: $presentation.sheet) { sheet in
+                WithPerceptionTracking {
+                    sheetContent(sheet)
+                }
+            }
+            .environment(\.auvioLyricsSession, model.lyrics)
+            .environment(\.auvioLyricsShare, lyricsShare)
+            .auvioOnChange(of: router.sheet) { _, sheet in
+                // A sheet the app asks for while the player is up (the song menu's "Add to playlist",
+                // "Lyrics offset") would be presented under the player and never seen: it replaces the
+                // player's own sheet instead, as it replaces the song menu everywhere else.
+                guard let sheet else { return }
+                router.sheet = nil
+                model.sheet = .app(sheet)
+            }
+            .auvioOnChange(of: lyricsShare.request?.id) {
+                // Share hands the passage over the moment it is confirmed: the sheet is drawn over the
+                // panel, so backing out of it leaves the lyrics underneath exactly where they were.
+                if lyricsShare.request != nil { model.sheet = .lyricsShare }
+            }
+            .onAppear {
+                model.persistPane = { [settings] screen in settings.lastPlayerScreen = screen }
+                router.nowPlaying.playerDidAppear()
+            }
+            // The lyrics were looked up when the track started (``CurrentTrackLyrics``, the app's);
+            // the player only reads them, so reopening it finds them loaded.
+            .auvioOnChange(of: ObjectIdentifier(app.currentLyrics), initial: true) {
+                model.attachLyrics(app.currentLyrics)
+            }
+    }
+
+    private var playerStage: some View {
         TrackedGeometryReader { proxy in
             ZStack {
                 if let song = player.currentSong {
@@ -65,119 +166,34 @@ struct NowPlayingScreen: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.nowPlaying")
         .accessibilityAction(.escape) { router.nowPlaying.close() }
-        .sheet(item: $model.sheet) { sheet in
-            WithPerceptionTracking {
-                sheetContent(sheet)
-            }
-        }
-        .environment(\.auvioLyricsSession, model.lyrics)
-        .environment(\.auvioLyricsShare, lyricsShare)
-        .auvioOnChange(of: router.sheet) { _, sheet in
-            // A sheet the app asks for while the player is up (the song menu's "Add to playlist",
-            // "Lyrics offset") would be presented under the player and never seen: it replaces the
-            // player's own sheet instead, as it replaces the song menu everywhere else.
-            guard let sheet else { return }
-            router.sheet = nil
-            model.sheet = .app(sheet)
-        }
-        .auvioOnChange(of: lyricsShare.request?.id) {
-            // Share hands the passage over the moment it is confirmed: the sheet is drawn over the
-            // panel, so backing out of it leaves the lyrics underneath exactly where they were.
-            if lyricsShare.request != nil { model.sheet = .lyricsShare }
-        }
-        .onAppear {
-            model.persistPane = { [settings] screen in settings.lastPlayerScreen = screen }
-            router.nowPlaying.playerDidAppear()
-        }
-        // The lyrics were looked up when the track started (``CurrentTrackLyrics``, the app's);
-        // the player only reads them, so reopening it finds them loaded.
-        .auvioOnChange(of: ObjectIdentifier(app.currentLyrics), initial: true) {
-            model.attachLyrics(app.currentLyrics)
-        }
-        .task(id: PlayerArtworkLoader.url(for: player.currentSong)) {
-            await model.artwork.load(PlayerArtworkLoader.url(for: player.currentSong))
-        }
-        .task(id: meshKey) {
-            let url = PlayerArtworkLoader.url(for: player.currentSong)
-            if !energySaver && !settings.reduceDynamicBlur && !limitTransparency {
-                if settings.legacyMeshGradient {
-                    await model.legacyPalette.load(url)
-                } else {
-                    await model.mesh.load(url, trackID: player.currentSong?.videoId, artPixels: ArtworkSize.player)
-                }
-            }
-            guard !Task.isCancelled else { return }
-            await model.tint.load(url, artPixels: ArtworkSize.player)
-        }
-        .task(id: canvasKey) {
-            await model.canvas.load(
-                for: player.currentSong,
-                allowed: canvasAllowed,
-                spotifyFirst: settings.prioritizeSpotifyCanvas,
-                lookup: app.canvas
-            )
-        }
-        .task {
-            // The route half of the pipeline, for the output caption and sheet, while the player
-            // is up; and the party's badge, which changes about twice a party.
-            let follow = AudioOutputStatus.shared.followAudioSession()
-            defer { follow.cancel() }
-            while !Task.isCancelled {
-                let state = await app.party.state
-                if state.inParty != model.inParty { model.inParty = state.inParty }
-                try? await Task.sleep(for: .seconds(2))
-            }
-        }
-        .auvioOnChange(of: player.currentSong?.id) {
-            model.trackDidChange()
-        }
-        // Initial too: opened mid-track, the stream already playing is what an upgrade is judged
-        // against.
-        .auvioOnChange(of: player.currentStream, initial: true) { _, stream in
-            model.streamDidChange(stream, entry: player.currentSong?.queueEntryId)
-        }
-        .auvioOnChange(of: model.panes.lyricsOpen, initial: true) { _, open in
-            // Lyrics are read continuously: hold off the screen timeout while they're up.
-            UIApplication.shared.isIdleTimerDisabled = open
-            // A pick belongs to the panel and its bar: leaving the lyrics takes both away, and the
-            // deck that stands down while picking comes back with the pane. Android gets the same
-            // from its back handler, which is what a closed pane is here.
-            if !open { lyricsShare.cancel() }
-        }
-        .onDisappear {
-            UIApplication.shared.isIdleTimerDisabled = false
-            router.nowPlaying.playerDidDisappear()
-        }
-        #if DEBUG
-        .dockProbe()
-        .task {
-            // Screenshots and manual checks: `-nowPlayingOrientation landscape` turns the window
-            // on its side (the simulator can't be rotated from the command line), and
-            // `-nowPlayingNerdStats YES` / `-nowPlayingFullBleed NO` set those two switches.
-            let arguments = UserDefaults.standard
-            if arguments.object(forKey: "nowPlayingNerdStats") != nil {
-                settings.showNerdStats = arguments.bool(forKey: "nowPlayingNerdStats")
-            }
-            if arguments.object(forKey: "nowPlayingFullBleed") != nil {
-                settings.fullBleedArtwork = arguments.bool(forKey: "nowPlayingFullBleed")
-            }
-            guard arguments.string(forKey: "nowPlayingOrientation") == "landscape" else { return }
-            try? await Task.sleep(for: .seconds(1))
-            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-            guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
-            for window in scene.windows {
-                var controller = window.rootViewController
-                while let next = controller {
-                    next.setNeedsUpdateOfSupportedInterfaceOrientations()
-                    controller = next.presentedViewController
-                }
-            }
-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
-        }
-        #endif
-
-        }
     }
+
+    #if DEBUG
+    private func applyDebugArguments() async {
+        // Screenshots and manual checks: `-nowPlayingOrientation landscape` turns the window
+        // on its side (the simulator can't be rotated from the command line), and
+        // `-nowPlayingNerdStats YES` / `-nowPlayingFullBleed NO` set those two switches.
+        let arguments = UserDefaults.standard
+        if arguments.object(forKey: "nowPlayingNerdStats") != nil {
+            settings.showNerdStats = arguments.bool(forKey: "nowPlayingNerdStats")
+        }
+        if arguments.object(forKey: "nowPlayingFullBleed") != nil {
+            settings.fullBleedArtwork = arguments.bool(forKey: "nowPlayingFullBleed")
+        }
+        guard arguments.string(forKey: "nowPlayingOrientation") == "landscape" else { return }
+        try? await Task.sleep(for: .seconds(1))
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
+        for window in scene.windows {
+            var controller = window.rootViewController
+            while let next = controller {
+                next.setNeedsUpdateOfSupportedInterfaceOrientations()
+                controller = next.presentedViewController
+            }
+        }
+        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
+    }
+    #endif
 
     @ViewBuilder
     private func sheetContent(_ sheet: NowPlayingSheet) -> some View {
