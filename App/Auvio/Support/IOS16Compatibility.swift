@@ -155,8 +155,8 @@ extension View {
     @ViewBuilder func auvioPresentationCompactAdaptation(_ adaptation: AuvioPresentationAdaptation) -> some View {
         if #available(iOS 16.4, *) { self.presentationCompactAdaptation(.popover) } else { self }
     }
-    @available(iOS, introduced: 16.0, obsoleted: 17.0)
-    @ViewBuilder func contentMargins(_ edges: Edge.Set = .all, _ length: CGFloat?, for placement: AuvioContentMarginPlacement) -> some View {
+    // Keep the backport out of SwiftUI's contentMargins overload set.
+    @ViewBuilder func auvioContentMargins(_ edges: Edge.Set = .all, _ length: CGFloat?, for placement: AuvioContentMarginPlacement) -> some View {
         if #available(iOS 17.0, *) {
             switch placement {
             case .scrollContent: self.contentMargins(edges, length, for: .scrollContent)

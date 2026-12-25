@@ -11,6 +11,8 @@ on:
       - AuvioKit/Package.resolved
       - scripts/render-icon-previews.sh
       - App/Auvio/*.icon/**
+      - App/Auvio/Assets.xcassets/AppIconPreviews/**
+      - App/Auvio/Support/IOS16Compatibility.swift
 
 permissions:
   contents: read

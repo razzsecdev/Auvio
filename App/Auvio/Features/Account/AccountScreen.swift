@@ -73,7 +73,7 @@ struct AccountScreen: View {
             }
         }
         .settingsGroupList()
-        .contentMargins(.bottom, 24, for: AuvioContentMarginPlacement.scrollContent)
+        .auvioContentMargins(.bottom, 24, for: .scrollContent)
         .navigationTitle(L10n.accountScrobbling)
         .navigationBarTitleDisplayMode(.inline)
         .accountAlert($alert) { which in
