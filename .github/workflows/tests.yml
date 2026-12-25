@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Use the host from the release launch checks. The device archive stays on Xcode 27.
+  # Run the simulator tests separately from the arm64 Xcode 27 archive pool.
   DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
   XCB_FLAGS: >-
     -workspace Auvio.xcworkspace -scheme Auvio
@@ -30,13 +30,14 @@ jobs:
       fail-fast: false
       matrix:
         suite: ${{ fromJSON(github.event_name == 'pull_request' && '["full","iphone","ipad"]' || '["full"]') }}
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Show tools
         run: |
+          uname -m
           xcodebuild -version
           xcrun simctl list runtimes
           xcbeautify --version
@@ -46,8 +47,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .spm
-          key: tests-26.2-spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ hashFiles('AuvioKit/Package.resolved', 'Auvio.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
-          restore-keys: tests-26.2-spm-${{ github.event.repository.name }}-${{ runner.os }}-
+          key: tests-26.2-spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('AuvioKit/Package.resolved', 'Auvio.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: tests-26.2-spm-${{ github.event.repository.name }}-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Render Auvio icon picker previews
         run: bash scripts/render-icon-previews.sh
@@ -59,7 +60,7 @@ jobs:
           xcodebuild build-for-testing $XCB_FLAGS \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath .derived-ci -clonedSourcePackagesDirPath .spm \
-            -jobs "$(sysctl -n hw.ncpu)" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            -jobs "$(sysctl -n hw.ncpu)" ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO \
             | xcbeautify --quiet --is-ci
 
       - name: Select the test runtime and boot a fresh simulator
