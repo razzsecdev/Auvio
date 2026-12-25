@@ -404,12 +404,30 @@ private struct LyricsList: View {
             }
             .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)
             // The followed line rests at this margin, whatever its height: see followAnchor.
-            .contentMargins(.top, LyricsPanelMetrics.followTop, for: AuvioContentMarginPlacement.scrollContent)
+            .auvioContentMargins(.top, LyricsPanelMetrics.followTop, for: .scrollContent)
             .coordinateSpace(name: Self.space)
             // Masked before bleeding out: a mask applied after the negative padding is sized to the
             // panel's own column, which shaved the bloom and every start-aligned line's first
             // letters, and knocked the platform-drawn lines off their frames.
             .mask(fadingEdges)
+            .overlay(alignment: .bottomTrailing) {
+                WithPerceptionTracking {
+                    if model.isSynced && model.browsing && !picking && !model.isScrolling {
+                        Button {
+                            model.browsing = false
+                        } label: {
+                            Image(systemName: "waveform")
+                                .font(.headline)
+                                .frame(width: 46, height: 46)
+                                .modifier(AuvioGlass(shape: Circle(), interactive: true))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(8)
+                        .accessibilityLabel("Return to current lyric")
+                        .accessibilityIdentifier("lyrics.follow")
+                    }
+                }
+            }
             .padding(.horizontal, -chrome.bleed)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { viewportHeight = $0 }
             .modifier(ScrollInteractionTracking(model: model, onTravel: travel))
@@ -986,6 +1004,7 @@ private struct LyricGapRow: View {
         WithPerceptionTracking {
 
         let swell: CGFloat = open ? 1 : 0
+        let fade = LyricMotion.easing(milliseconds: active ? 400 : 350, reduceMotion: systemReduceMotion)
         let metrics = LyricsPanelMetrics.self
         Button(action: onTap) {
             TimelineView(.animation(paused: !active)) { _ in
@@ -1008,9 +1027,10 @@ private struct LyricGapRow: View {
         // Only the brightness rides the row's own clock. The size and fade of opening are
         // `openGap`'s transaction's: a second curve on them fought it when `open` and `active`
         // flipped together (first placement, a seek).
-        .auvioAnimation(LyricMotion.easing(milliseconds: active ? 400 : 350, reduceMotion: systemReduceMotion)) { row in
-            row.opacity(alpha).blur(radius: blur)
-        }
+        .opacity(alpha)
+        .blur(radius: blur)
+        .animation(fade, value: alpha)
+        .animation(fade, value: blur)
         .scaleEffect(metrics.gapRestScale + (1 - metrics.gapRestScale) * swell, anchor: .leading)
         .opacity(swell)
         .frame(height: (metrics.gapRowHeight + metrics.gapRowSpacing) * swell, alignment: .leading)

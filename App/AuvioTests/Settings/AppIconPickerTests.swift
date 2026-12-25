@@ -20,17 +20,27 @@ final class AppIconPickerTests: XCTestCase {
         XCTAssertNil(AppIconChoice.default.alternateName, "the default is the primary icon, set back with nil")
     }
 
-    /// The tiles are rendered previews in the asset catalog, one for each appearance. A missing
-    /// dark image would fall back to the light one, so the two must differ.
-    func testEveryChoiceHasItsPreviewTileInLightAndDark() {
+    /// Alternate icons keep their design in both appearances. In each appearance, all
+    /// choices must still be distinguishable from one another, including the default.
+    func testEveryChoiceHasItsPreviewTileInLightAndDark() throws {
         func tile(_ choice: AppIconChoice, _ style: UIUserInterfaceStyle) -> UIImage? {
             UIImage(named: choice.preview, in: .main, compatibleWith: UITraitCollection(userInterfaceStyle: style))
         }
+        var lightTiles = Set<Data>()
+        var darkTiles = Set<Data>()
         for choice in AppIconChoice.allCases {
             let light = tile(choice, .light), dark = tile(choice, .dark)
+            let lightData = try XCTUnwrap(light?.pngData())
+            let darkData = try XCTUnwrap(dark?.pngData())
+            XCTAssertTrue(lightTiles.insert(lightData).inserted, "\(choice) duplicates another light tile")
+            XCTAssertTrue(darkTiles.insert(darkData).inserted, "\(choice) duplicates another dark tile")
             XCTAssertEqual(light?.size, CGSize(width: 68, height: 68), "\(choice) light: a 68 pt tile at 3x")
             XCTAssertEqual(dark?.size, CGSize(width: 68, height: 68), "\(choice) dark: a 68 pt tile at 3x")
-            XCTAssertNotEqual(light?.pngData(), dark?.pngData(), "\(choice): the dark tile fell back to the light one")
+            if choice == .default {
+                XCTAssertNotEqual(lightData, darkData, "The default mark adapts to appearance")
+            } else {
+                XCTAssertEqual(lightData, darkData, "\(choice) should show the same installed alternate in both appearances")
+            }
         }
     }
 

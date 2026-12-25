@@ -1,3 +1,4 @@
+import AuvioTestSupport
 import Foundation
 import os
 import XCTest
@@ -18,10 +19,10 @@ enum Fixture {
     }
 }
 
-/// Live tests talk to the real services and only run with `BITCHORD_LIVE_TESTS=1`.
+/// Live tests talk to the real services and only run with `AUVIO_LIVE_TESTS=1`.
 func requireLiveTests() throws {
-    guard ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1" else {
-        throw XCTSkip("Set BITCHORD_LIVE_TESTS=1 to run tests against the real services")
+    guard AuvioTestEnvironment.liveTests else {
+        throw XCTSkip("Set AUVIO_LIVE_TESTS=1 to run tests against the real services")
     }
 }
 

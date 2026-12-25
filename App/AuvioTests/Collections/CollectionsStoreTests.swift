@@ -78,7 +78,42 @@ final class AlbumPlaylistPageTests: XCTestCase {
         XCTAssertEqual(store.page(CollectionsFixtures.albumId)?.library?.saved, true, "a refused write is rolled back")
     }
 
-    /// An empty page says so rather than drawing nothing; a failed one shows its error.
+    /// Public bookmarks change library membership independently of edit rights.
+    func testDiscoveredPlaylistCanBeSavedFromACardAndRemovedWithoutTakingOwnership() async throws {
+        let (store, service) = makeCollectionsStore()
+        let item = BrowseItem(browseId: "VLPLpublic", title: "Night drives", subtitle: "Curator",
+                              thumbnailUrl: nil, type: .playlist)
+        service.libraryPage = LibraryPage(likedSongs: [], librarySongs: [],
+                                         shelves: [HomeShelf(title: "Albums", items: [])])
+        service.songPages[item.browseId] = .init(songs: [], continuation: nil,
+            library: LibraryState(playlistId: "PLpublic", saved: false), owned: false)
+        await store.loadLibrary()
+        let initial = await store.playlistSaveState(for: item)
+        await store.toggleLibrary(item, current: try XCTUnwrap(initial))
+        XCTAssertTrue(service.calls.contains("saved:PLpublic:true"))
+        XCTAssertNil(store.editablePlaylist(item.browseId))
+        XCTAssertEqual(store.library.value?.shelves.first?.items.first?.browseId, item.browseId)
+
+        await store.openPage(item.browseId, seed: item, type: .playlist)
+        XCTAssertEqual(store.page(item.browseId)?.library?.saved, true)
+        service.failWrites = true
+        await store.toggleLibrary(item.browseId)
+        XCTAssertEqual(store.page(item.browseId)?.library?.saved, true)
+        XCTAssertEqual(store.library.value?.shelves.first?.items.first?.browseId, item.browseId)
+        service.failWrites = false
+        await store.toggleLibrary(item.browseId)
+        XCTAssertTrue(service.calls.contains("saved:PLpublic:false"))
+        XCTAssertFalse(store.library.value?.shelves.flatMap(\.items).contains { $0.browseId == item.browseId } ?? true)
+
+        service.songPages[item.browseId]?.owned = true
+        let own = await store.playlistSaveState(for: item)
+        XCTAssertNil(own)
+        service.isSignedIn = false
+        let signedOut = await store.playlistSaveState(for: item)
+        XCTAssertNil(signedOut)
+    }
+
+    /// An empty page says so and a failed page shows its error.
     func testAnEmptyOrFailedPageSaysSo() async {
         let (store, service) = makeCollectionsStore()
         service.songPages["VLPLempty"] = .init(songs: [], continuation: nil)
@@ -237,6 +272,23 @@ final class LibraryTests: XCTestCase {
         // Shown again with nothing changed: no second fetch.
         await store.loadLibraryIfNeeded()
         XCTAssertEqual(service.calls.filter { $0 == "library" }.count, 1)
+    }
+
+    func testOpeningLibraryDuringStartupSharesTheListenersRequest() async {
+        let (store, service) = makeCollectionsStore()
+        service.libraryPage = libraryPage()
+        service.holdLibrary = true
+        let entered = expectation(description: "Library request started")
+        service.libraryEntered = entered
+        let startup = Task { await store.loadLibraryIfNeeded() }
+        await fulfillment(of: [entered], timeout: 5)
+        let visible = Task { await store.libraryShown() }
+        await Task.yield()
+        service.releaseLibrary()
+        await startup.value
+        await visible.value
+        XCTAssertEqual(service.calls.filter { $0 == "library" }.count, 1)
+        XCTAssertEqual(store.library.value?.shelves.first?.title, "Playlists")
     }
 
     /// Signed out, nothing is fetched: the page shows the sign-in prompt instead.

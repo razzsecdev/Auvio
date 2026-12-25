@@ -15,19 +15,25 @@ enum AppTheme {
     static let artCorner: CGFloat = 8
     /// The floating bars never run wider than this on an iPad or in landscape
     /// (Android's `FLOATING_BAR_MAX_WIDTH`).
-    static let floatingBarMaxWidth: CGFloat = 640
+    static let floatingBarMaxWidth: CGFloat = 600
+    static let canvas = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? .black : UIColor(red: 245/255, green: 245/255, blue: 247/255, alpha: 1)
+    })
+    static let surface = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(red: 16/255, green: 16/255, blue: 20/255, alpha: 1) : .white
+    })
 
     /// Heavy, tight typography — the backbone of the Apple Music look (Theme.kt's type scale).
     enum Typeface {
-        static let display = Font.system(size: 34, weight: .heavy)
-        static let headlineLarge = Font.system(size: 30, weight: .heavy)
-        static let headline = Font.system(size: 22, weight: .bold)
-        static let titleLarge = Font.system(size: 20, weight: .bold)
-        static let title = Font.system(size: 16, weight: .semibold)
-        static let body = Font.system(size: 16)
-        static let bodySmall = Font.system(size: 14)
-        static let label = Font.system(size: 12, weight: .semibold)
-        static let labelSmall = Font.system(size: 11, weight: .semibold)
+        static let display = Font.largeTitle.bold()
+        static let headlineLarge = Font.title.bold()
+        static let headline = Font.title2.bold()
+        static let titleLarge = Font.title3.bold()
+        static let title = Font.body.weight(.semibold)
+        static let body = Font.body
+        static let bodySmall = Font.subheadline
+        static let label = Font.caption.weight(.semibold)
+        static let labelSmall = Font.caption2.weight(.semibold)
     }
 }
 
@@ -49,6 +55,29 @@ extension ThemeMode {
         case .system: return .unspecified
         case .light: return .light
         case .dark: return .dark
+        }
+    }
+}
+
+/// A single static path of offset record grooves, clipped by the card that owns it.
+struct AuvioGrooves: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let radius = max(rect.width, rect.height) * 0.58
+        let center = CGPoint(x: rect.maxX - rect.width * 0.12, y: rect.minY + rect.height * 0.18)
+        for index in 0..<9 {
+            let r = radius * (0.36 + CGFloat(index) * 0.08)
+            path.addEllipse(in: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
+        }
+        return path
+    }
+}
+
+extension View {
+    func auvioGrooves(_ color: Color) -> some View {
+        overlay {
+            AuvioGrooves().stroke(color, lineWidth: 1)
+                .clipped().allowsHitTesting(false).accessibilityHidden(true)
         }
     }
 }

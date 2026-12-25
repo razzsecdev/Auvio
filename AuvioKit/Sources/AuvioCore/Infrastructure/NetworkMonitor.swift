@@ -1,5 +1,6 @@
 import Foundation
 import Network
+import Observation
 import Perception
 
 // Replaces AppSettings.watchConnection / meteredConnection (ConnectivityManager callbacks) with
@@ -133,3 +134,8 @@ public final class NetworkMonitor: NetworkStatusProviding, Perceptible, @uncheck
         return NetworkStatus(interface: interface, isExpensive: path.isExpensive, isConstrained: path.isConstrained)
     }
 }
+
+// Manual Perception registrars need the same dual conformance as @Perceptible.
+// On iOS 17+ the registrar stores a native ObservationRegistrar.
+@available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+extension NetworkMonitor: Observation.Observable {}

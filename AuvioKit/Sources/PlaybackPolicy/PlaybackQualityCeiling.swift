@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Perception
 import AuvioCore
 
@@ -76,7 +77,7 @@ public final class PlaybackQualityCeiling: Perceptible, @unchecked Sendable {
     /// `DirectSourceGate.isActive`): a party seeks every member to the host's position and expects
     /// the track to be there, and a start held for the sources would leave this phone behind.
     public var currentRequest: StreamRequest {
-        let (directSource, inParty) = lock.withLock { (directSource, inParty) }
+        let (directSource, inParty) = lock.withLock { (self.directSource, self.inParty) }
         return .playback(effectiveQuality, directSource: inParty ? .off : directSource)
     }
 
@@ -120,3 +121,8 @@ public final class PlaybackQualityCeiling: Perceptible, @unchecked Sendable {
         }
     }
 }
+
+// Manual Perception registrars need the same dual conformance as @Perceptible.
+// On iOS 17+ the registrar stores a native ObservationRegistrar.
+@available(iOS 17, macOS 14, tvOS 17, watchOS 10, *)
+extension PlaybackQualityCeiling: Observation.Observable {}

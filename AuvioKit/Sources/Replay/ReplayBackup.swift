@@ -154,7 +154,7 @@ public enum ReplayBackup {
     /// A suggested filename, dated so successive exports don't collide.
     public static func suggestedName(on date: Date = Date(), calendar: Calendar = .current) -> String {
         let components = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "bitchord-backup-%04d-%02d-%02d.json",
+        return String(format: "auvio-backup-%04d-%02d-%02d.json",
                       components.year ?? 2000, components.month ?? 1, components.day ?? 1)
     }
 }

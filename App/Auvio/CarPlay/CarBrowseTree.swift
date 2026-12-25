@@ -172,7 +172,7 @@ final class CarLibrary {
     }
 
     /// The car's search (onSearch / onGetSearchResult): songs first, then albums, artists and
-    /// playlists as folders. On CarPlay this answers Siri ("play … in BitChord"): audio apps get no
+    /// playlists as folders. On CarPlay this answers Siri ("play … in Auvio"): audio apps get no
     /// on-screen search template.
     func search(_ query: String) async -> [CarNode] {
         let safe = String(query.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxSearchQueryCharacters))

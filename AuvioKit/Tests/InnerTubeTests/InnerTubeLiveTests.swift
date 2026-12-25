@@ -1,8 +1,9 @@
+import AuvioTestSupport
 import XCTest
 import AuvioCore
 @testable import InnerTube
 
-/// Against the real YouTube Music, signed out. Skipped unless BITCHORD_LIVE_TESTS=1.
+/// Against the real YouTube Music, signed out. Skipped unless AUVIO_LIVE_TESTS=1.
 ///
 /// These prove the endpoints still answer in the shapes the parser reads. They assert on structure
 /// and on catalogue entries that don't change (Daft Punk's channel, *Discovery*, *Instant Crush*),
@@ -13,8 +14,8 @@ final class InnerTubeLiveTests: XCTestCase {
     private var repository: YTMusicRepository!
 
     override func setUp() async throws {
-        guard ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1" else {
-            throw XCTSkip("live test; set BITCHORD_LIVE_TESTS=1 to run against the real service")
+        guard AuvioTestEnvironment.liveTests else {
+            throw XCTSkip("live test; set AUVIO_LIVE_TESTS=1 to run against the real service")
         }
         client = InnerTubeClient(language: { "en" })
         repository = YTMusicRepository(client: client, likeState: LikeState())

@@ -66,8 +66,7 @@ struct DiscordScreen: View {
                 SettingsToggleRow(symbol: AppSymbol.discord, title: L10n.showWhatPlaying,
                                   subtitle: connected ? nil : L10n.connectAccountFirst,
                                   enabled: connected,
-                                  isOn: Binding(get: { settings.discordRpcEnabled && connected },
-                                                set: { settings.discordRpcEnabled = $0 }))
+                                  isOn: connected ? $settings.discordRpcEnabled : .constant(false))
                 SettingsToggleRow(symbol: "tag", title: L10n.leadWithSong, subtitle: L10n.leadWithSongSubtitle,
                                   enabled: optionsEnabled, isOn: $settings.discordUseDetails)
                 SettingsToggleRow(symbol: "waveform", title: L10n.discordShowAudioQuality,
@@ -111,7 +110,7 @@ struct DiscordScreen: View {
             }
         }
         .settingsGroupList()
-        .contentMargins(.bottom, 24, for: AuvioContentMarginPlacement.scrollContent)
+        .auvioContentMargins(.bottom, 24, for: .scrollContent)
         .navigationTitle(L10n.discord)
         .navigationBarTitleDisplayMode(.inline)
         // Refreshes the cached profile whenever the connected account changes. A failure leaves

@@ -1,4 +1,6 @@
-import AVFoundation
+// Xcode 26 has no Sendable annotation for AVAsset or AVAssetTrack. The
+// synchronous reader owns their use while decodeAllFrames awaits the queue.
+@preconcurrency import AVFoundation
 import Foundation
 import XCTest
 import AuvioCore
@@ -87,8 +89,9 @@ final class RangeServer: @unchecked Sendable {
     }
 
     private func respond(to request: URLRequest) throws -> URLProtocolStub.Response {
-        let state = lock.withLock { (_offline, refused, hosted, _maxBytesPerResponse, _emptyBodies, _ignoreRanges) }
-        let (offline, refused, hosted, maxBytes, empty, ignoreRanges) = state
+        let (offline, refused, hosted, maxBytes, empty, ignoreRanges) = lock.withLock {
+            (_offline, self.refused, self.hosted, _maxBytesPerResponse, _emptyBodies, _ignoreRanges)
+        }
         if offline { throw URLError(.notConnectedToInternet) }
         guard let url = request.url else { throw URLError(.badURL) }
         if let status = refused[url.absoluteString] { return .status(status) }
@@ -213,7 +216,7 @@ extension XCTestCase {
             queueWarmUpStagger: .milliseconds(1),
             networkRetryDelays: [.milliseconds(50), .milliseconds(100), .milliseconds(200)],
             availableCapacity: capacity ?? { _ in nil },
-            clock: clock.map { clock in { clock.now } } ?? { Date() }
+            clock: { clock?.now ?? Date() }
         ))
     }
 

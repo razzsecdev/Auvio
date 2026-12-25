@@ -1,12 +1,13 @@
 // These live end-to-end tests launch local servers with Process, which only exists on the
 // Mac host; on the iOS Simulator they compile out (they could never start a server there).
 #if os(macOS)
+import AuvioTestSupport
 import Foundation
 import XCTest
 @testable import NetworkLibrary
 
 /// End to end against throwaway local servers, skipped unless
-/// `BITCHORD_LIVE_TESTS=1`.
+/// `AUVIO_LIVE_TESTS=1`.
 ///
 /// An impacket SMB2 server (with a username and password, on a high port so
 /// no root is needed) shares a temp dir holding a generated FLAC and m4a
@@ -14,7 +15,7 @@ import XCTest
 /// basic auth shares the same dir. The tests list, range-read and stream,
 /// fetch cover art and (WebDAV) upload a local file.
 ///
-/// The Python venv is taken from `BITCHORD_TEST_VENV`; the tests skip when
+/// The Python venv is taken from `AUVIO_TEST_VENV`; the tests skip when
 /// it is unset. Each test launches its own servers so runs
 /// never share state.
 final class NetworkLibraryLiveTests: XCTestCase {
@@ -169,8 +170,8 @@ private final class LiveServers {
     private let directory: URL
 
     static func launch() async throws -> LiveServers {
-        guard let venv = ProcessInfo.processInfo.environment["BITCHORD_TEST_VENV"] else {
-            throw XCTSkip("Set BITCHORD_TEST_VENV to a Python venv with impacket and WsgiDAV to run tests against the local SMB/WebDAV servers")
+        guard let venv = AuvioTestEnvironment.testVenv else {
+            throw XCTSkip("Set AUVIO_TEST_VENV to a Python venv with impacket and WsgiDAV to run tests against the local SMB/WebDAV servers")
         }
         let venvURL = URL(fileURLWithPath: venv)
         for binary in ["bin/python", "bin/smbserver.py", "bin/wsgidav"] {

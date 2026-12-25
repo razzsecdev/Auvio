@@ -131,7 +131,6 @@ enum PlayerOutputLabel {
     static func label(for device: AudioRouting.Device, accountName: String?) -> String {
         switch device.kind {
         case .phone: return phone(accountName: accountName)
-        case .wired: return L10n.wiredHeadphones
         default: break
         }
         let name = device.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -141,14 +140,23 @@ enum PlayerOutputLabel {
         case .hdmi: return L10n.hdmiOutput
         case .airPlay: return "AirPlay"
         case .car: return "CarPlay"
-        case .phone, .wired, .bluetooth, .other: return phone(accountName: accountName)
+        case .wired: return device.portType == .lineOut ? "Line out" : L10n.wiredHeadphones
+        case .bluetooth: return "Bluetooth"
+        case .other: return L10n.audioOutput
+        case .phone: return phone(accountName: accountName)
         }
+    }
+
+    /// iOS can report several active sinks. Show a connected accessory first
+    /// in the single-line caption. The route picker still lists every output.
+    static func activeDevice(in devices: [AudioRouting.Device]) -> AudioRouting.Device? {
+        devices.first { $0.isActive && $0.kind != .phone } ?? devices.first(where: \.isActive) ?? devices.first
     }
 
     /// The name of whatever is playing the music, for the caption under the transport — derived
     /// from the same list the output sheet shows, so the two never disagree.
     static func activeName(of devices: [AudioRouting.Device], accountName: String?) -> String {
-        guard let active = devices.first(where: \.isActive) ?? devices.first else { return phone(accountName: accountName) }
+        guard let active = activeDevice(in: devices) else { return phone(accountName: accountName) }
         return label(for: active, accountName: accountName)
     }
 
@@ -162,12 +170,33 @@ enum PlayerOutputLabel {
         return L10n.thisPhone
     }
 
+    static func symbol(for device: AudioRouting.Device, isPad: Bool = false) -> String {
+        if device.kind == .phone && isPad { return "ipad" }
+        if device.portType == .displayPort { return "display" }
+        if device.portType == .lineOut { return "cable.connector" }
+        if device.portType == .builtInReceiver { return "phone.fill" }
+        let name = device.name.lowercased()
+        if device.kind == .bluetooth || device.kind == .airPlay {
+            if name.contains("airpods max") { return "airpodsmax" }
+            if name.contains("airpods pro") { return "airpodspro" }
+            if name.contains("airpods") { return "airpods" }
+            if name.contains("homepod mini") { return "homepodmini.fill" }
+            if name.contains("homepod") { return "homepod.fill" }
+            if name.contains("apple tv") { return "appletv.fill" }
+            if name.contains("speaker") || name.contains("beats pill") { return "hifispeaker.fill" }
+            if name.contains("buds") || name.contains("beats") || name.contains("headphone") {
+                return "headphones"
+            }
+        }
+        return symbol(for: device.kind)
+    }
+
     static func symbol(for kind: AudioRouting.Kind) -> String {
         switch kind {
         case .phone: return "iphone"
         case .wired: return "headphones"
         case .usb: return "cable.connector"
-        case .bluetooth: return "hifispeaker"
+        case .bluetooth: return "dot.radiowaves.left.and.right"
         case .hdmi: return "tv"
         case .airPlay: return "airplayaudio"
         case .car: return "car"

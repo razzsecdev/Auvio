@@ -19,6 +19,8 @@ struct BrowseActionsSheet: View {
     @RequiredEnvironment(\.auvioPlayer) private var player
     @RequiredEnvironment(\.auvioSettings) private var settings
     @Environment(\.dismiss) private var dismiss
+    @State private var menuLibrary: LibraryState?
+    @State private var menuListener: String?
     @State private var renaming = false
     @State private var confirmingDelete = false
     @State private var confirmingDeleteDownload = false
@@ -68,7 +70,15 @@ struct BrowseActionsSheet: View {
         }
         .presentationDragIndicator(.visible)
         .onDisappear { store.pageMenuContext = nil }
-        .task(id: item.browseId) {
+        .task(id: store.service.listenerKey) {
+            let listener = store.service.listenerKey
+            menuLibrary = nil
+            if remote && item.type == .playlist {
+                let state = await store.playlistSaveState(for: item)
+                guard !Task.isCancelled, listener == store.service.listenerKey else { return }
+                menuListener = listener
+                menuLibrary = state
+            }
             await store.loadPlaylistsIfNeeded()
             await store.resolvePlaylistOwnership(item.browseId)
         }
@@ -83,6 +93,20 @@ struct BrowseActionsSheet: View {
     private var rows: some View {
         BrowseSheetHeader(item: item, songCount: songs.count)
         SheetDivider()
+        if let state = menuLibrary, menuListener == store.service.listenerKey,
+           store.service.isSignedIn, store.playlistOwned[item.browseId] != true {
+            SheetActionRow(symbol: state.saved ? "bookmark.slash" : "bookmark",
+                           label: state.saved ? L10n.removeFromLibrary : L10n.addToLibrary,
+                           identifier: "browseActions.library") {
+                let listener = menuListener
+                close()
+                Task {
+                    guard listener == store.service.listenerKey else { return }
+                    await store.toggleLibrary(item, current: state)
+                }
+            }
+            .disabled(store.savingLibraryIDs.contains(item.browseId))
+        }
         if fromCard {
             SheetActionRow(symbol: AppSymbol.play, label: L10n.play, identifier: "browseActions.play") {
                 act { player.play($0, startAt: 0, source: source) }

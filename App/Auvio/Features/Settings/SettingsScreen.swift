@@ -24,6 +24,9 @@ struct SettingsScreen: View {
     @RequiredEnvironment(\.auvioPlayer) private var player
 
     @AppStorage("appearance.liquidGlass") private var liquidGlass = true
+    @AppStorage("appearance.glassStrength") private var glassStrength = 0.55
+    @AppStorage("appearance.energySaver") private var energySaver = false
+    @AppStorage("appearance.haptics") private var haptics = true
     @State private var query = ""
     @State private var metered: Bool?
     @State private var picking: QualityTarget?
@@ -95,7 +98,9 @@ struct SettingsScreen: View {
         .background { SearchFieldRedraw() }
         .navigationTitle(L10n.settings)
         .navigationBarTitleDisplayMode(.large)
-        .navigationDestination(isPresented: $openingSpotifyCanvas) { SpotifyCanvasSetupScreen() }
+        .navigationDestination(isPresented: $openingSpotifyCanvas) {
+            SpotifyCanvasSetupScreen().auvioDestinationInset()
+        }
         .task {
             for await status in app.network.statusUpdates() {
                 metered = status.isMetered
@@ -198,7 +203,7 @@ struct SettingsScreen: View {
             SettingsToggleRow(symbol: "hifispeaker.2.fill", title: L10n.dolbyAtmos,
                               subtitle: supported ? L10n.dolbyAtmosSubtitle : L10n.dolbyAtmosUnavailable,
                               enabled: supported,
-                              isOn: Binding(get: { settings.dolbyAtmos && supported }, set: { settings.dolbyAtmos = $0 }))
+                              isOn: supported ? $settings.dolbyAtmos : .constant(false))
         case .directSourceStream:
             SettingsRow(symbol: "arrow.triangle.branch", title: L10n.directSourceStream,
                         subtitle: L10n.directSourceStreamSubtitle,
@@ -222,8 +227,7 @@ struct SettingsScreen: View {
         case .crossfade:
             SettingsSliderRow(symbol: "water.waves", title: L10n.crossfade, subtitle: L10n.crossfadeSubtitle,
                               value: settings.crossfadeSeconds == 0 ? L10n.off : L10n.secondsShort(settings.crossfadeSeconds),
-                              sliderValue: Binding(get: { Double(settings.crossfadeSeconds) },
-                                                   set: { settings.crossfadeSeconds = Int($0.rounded()) }),
+                              sliderValue: $settings.crossfadeSeconds.sliderValue,
                               range: Double(AppSettings.crossfadeRange.lowerBound)...Double(AppSettings.crossfadeRange.upperBound),
                               step: 1)
         case .automix:
@@ -281,7 +285,22 @@ struct SettingsScreen: View {
             SettingsToggleRow(symbol: "circle.dashed", title: L10n.reduceAnimation,
                               subtitle: L10n.reduceAnimationSubtitle, isOn: $settings.reduceAnimation)
         case .liquidGlass:
-            SettingsToggleRow(symbol: "drop", title: "Liquid Glass", isOn: $liquidGlass)
+            VStack(alignment: .leading, spacing: 12) {
+                Toggle("Floating glass navigation", isOn: $liquidGlass)
+                if liquidGlass && !energySaver {
+                    Text("Glass intensity").font(.subheadline).foregroundStyle(.secondary)
+                    Slider(value: $glassStrength, in: 0...1)
+                        .accessibilityLabel("Glass intensity")
+                        .accessibilityValue(Text(glassStrength, format: .percent.precision(.fractionLength(0))))
+                }
+                Toggle("Haptic feedback", isOn: $haptics)
+                Toggle("Battery saver", isOn: $energySaver)
+                if energySaver {
+                    Text("Uses solid controls and pauses animated covers.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, 6)
         case .reduceDynamicBlur:
             SettingsToggleRow(symbol: "drop.halffull", title: L10n.reduceDynamicBlur,
                               subtitle: L10n.reduceDynamicBlurSubtitle, isOn: $settings.reduceDynamicBlur)
@@ -338,8 +357,9 @@ struct SettingsScreen: View {
             SettingsSliderRow(symbol: "internaldrive", title: L10n.songCacheLimit,
                               subtitle: SongCacheLimit.subtitle(megabytes: mb),
                               value: SongCacheLimit.format(megabytes: mb),
-                              sliderValue: Binding(get: { Double(SongCacheLimit.megabytes(ofBytes: settings.audioCacheLimitBytes)) },
-                                                   set: { settings.audioCacheLimitBytes = SongCacheLimit.bytes(ofMegabytes: Int($0.rounded())) }),
+                              sliderValue: $settings.audioCacheLimitBytes.converted(
+                                  get: { Double(SongCacheLimit.megabytes(ofBytes: $0)) },
+                                  set: { SongCacheLimit.bytes(ofMegabytes: Int($0.rounded())) }),
                               range: Double(SongCacheLimit.minMB)...Double(SongCacheLimit.maxMB),
                               step: Double(SongCacheLimit.stepMB))
         case .clearSongCache:
@@ -569,8 +589,7 @@ extension AutomixPerformanceMode {
 
 // MARK: - Colophon
 
-/// "bitchord 1.0  GitHub  Developer  Discord  Website" and the backend credit, centred under the
-/// last group (not localized on Android either: names and links).
+/// Version, support links and upstream credit at the end of Settings.
 private struct SettingsColophon: View {
     var body: some View {
         Text("Auvio \(SettingsBackup.appVersion)")
@@ -592,5 +611,6 @@ private struct SettingsColophon: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
+        .accessibilityLabel(Text(verbatim: title))
     }
 }

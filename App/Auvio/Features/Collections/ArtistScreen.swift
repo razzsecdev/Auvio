@@ -37,7 +37,7 @@ struct ArtistScreen: View {
 
         let page = page
         ArtworkPaletteReader(artwork: page.thumbnailUrl) { palette in
-            GeometryReader { proxy in
+            TrackedGeometryReader { proxy in
                 content(page: page, palette: palette, size: proxy.size)
             }
             // Outside the scroll view, so the header's reading moves as the page scrolls.
@@ -101,14 +101,13 @@ struct ArtistScreen: View {
             }
             }
         }
-        .collectionsListBottomInset()
         .ignoresSafeArea(edges: .top)
     }
 
     private func header(page: DetailPage, palette: ArtworkPalette, artHeight: CGFloat) -> some View {
         ZStack(alignment: .bottom) {
             DetailArtworkHeaderBackground(artwork: page.thumbnailUrl, palette: palette, artHeight: artHeight,
-                                          reduceBlur: settings.reduceDynamicBlur)
+                                          reduceBlur: settings.reduceDynamicBlur, space: "artist")
             Text(page.title)
                 .font(CollectionsType.display)
                 .foregroundStyle(palette.onBackgroundColor)
@@ -150,6 +149,16 @@ struct ArtistScreen: View {
     private func actionRow(page: DetailPage, palette: ArtworkPalette, songs: [Song]) -> some View {
         let subscription = store.service.isSignedIn ? page.subscription : nil
         return HStack(spacing: 10) {
+            if let url = URL(string: "https://music.youtube.com/channel/" + browseId) {
+                ShareLink(item: url) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.headline)
+                        .frame(width: 50, height: 50)
+                        .modifier(AuvioGlass(shape: Circle(), interactive: true))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.share)
+            }
             // Subscribing sits where saving does on a release, with the same pair of icons.
             if let subscription {
                 CircleIconButton(symbol: subscription.subscribed ? AppSymbol.check : AppSymbol.plus,
@@ -158,7 +167,7 @@ struct ArtistScreen: View {
                     Task { await store.toggleSubscription(browseId) }
                 }
             }
-            PlayPill {
+            PlayPill(iconOnly: true, size: 58) {
                 player.play(songs, startAt: 0, source: source(page))
             }
             CircleIconButton(symbol: AppSymbol.shuffle, label: L10n.shuffle, haptic: .resume, identifier: "detail.shuffle") {
@@ -292,8 +301,8 @@ struct ArtistShelfGridPage: View {
                 .padding(.horizontal, CollectionsMetrics.gutter)
                 .padding(.vertical, 16)
             }
-            .collectionsListBottomInset()
         }
+        .auvioDestinationInset()
         .background(palette.backgroundColor.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityElement(children: .contain)

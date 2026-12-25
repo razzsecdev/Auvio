@@ -1,9 +1,10 @@
+import AuvioTestSupport
 import ImageIO
 import XCTest
 @testable import Theming
 
 /// The whole pipeline on real sleeves, as YouTube Music serves them (captured
-/// into Fixtures/), and — with `BITCHORD_LIVE_TESTS=1` — fetched live.
+/// into Fixtures/), and — with `AUVIO_LIVE_TESTS=1` — fetched live.
 final class RealArtworkFixtureTests: XCTestCase {
     func testRandomAccessMemoriesPageIsBlackWithAGoldAccent() throws {
         let pixels = try ThemingFixtures.pixels(ThemingFixtures.randomAccessMemories, side: ArtworkSeed.decodePixels)
@@ -67,7 +68,7 @@ final class RealArtworkFixtureTests: XCTestCase {
     }
 }
 
-/// Real artwork over the network. Skipped unless `BITCHORD_LIVE_TESTS=1`.
+/// Real artwork over the network. Skipped unless `AUVIO_LIVE_TESTS=1`.
 final class LiveArtworkTests: XCTestCase {
     /// Daft Punk — Random Access Memories, as YouTube Music's search returns it.
     private let randomAccessMemories = URL(string: "https://yt3.googleusercontent.com/N55arCGj69gtw6thXK8JUPisxoVYiwuIEQ7I6SGlkEyNcSJ7xIWPe76Vuu1SiUqRyx5w9qvR_zV8fV3CWQ=w544-h544-l90-rj")!
@@ -78,7 +79,7 @@ final class LiveArtworkTests: XCTestCase {
     private let session = URLSession(configuration: .ephemeral)
 
     override func setUpWithError() throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1", "set BITCHORD_LIVE_TESTS=1 to hit YouTube Music's image servers")
+        try XCTSkipUnless(AuvioTestEnvironment.liveTests, "set AUVIO_LIVE_TESTS=1 to hit YouTube Music's image servers")
     }
 
     func testSizedArtworkIsServedAtTheRequestedSize() async throws {

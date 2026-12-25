@@ -32,7 +32,17 @@ let core: Target.Dependency = "AuvioCore"
 // tests still run on the Mac host.
 let onnxRuntime: Target.Dependency = .product(name: "onnxruntime", package: "onnxruntime-swift-package-manager")
 let perception: Target.Dependency = .product(name: "Perception", package: "swift-perception")
+
+// Perception 2.0.12 changes the identity of IssueReporting in its Swift 6.4
+// manifest. Link it explicitly for standalone test bundles, but only resolve
+// the package that PerceptionCore uses with the active compiler.
+#if compiler(>=6.4)
+let reportingPackage: Package.Dependency = .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.1.0")
 let issueReporting: Target.Dependency = .product(name: "IssueReporting", package: "swift-issue-reporting")
+#else
+let reportingPackage: Package.Dependency = .package(url: "https://github.com/pointfreeco/xctest-dynamic-overlay", from: "1.13.0")
+let issueReporting: Target.Dependency = .product(name: "IssueReporting", package: "xctest-dynamic-overlay")
+#endif
 
 let modules: [(name: String, dependencies: [Target.Dependency])] = [
     ("AuvioCore", []),
@@ -87,8 +97,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/amosavian/AMSMB2.git", from: "4.0.0"),
         .package(url: "https://github.com/tryAGI/onnxruntime-swift-package-manager", exact: "1.24.2"),
-        .package(url: "https://github.com/pointfreeco/swift-perception", from: "2.0.12"),
-        .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.1.0"),
+        .package(url: "https://github.com/pointfreeco/swift-perception", exact: "2.0.12"),
+        reportingPackage,
     ],
     targets: modules.map { module in
         .target(name: module.name, dependencies: module.dependencies + [perception, issueReporting], resources: moduleResources[module.name])
