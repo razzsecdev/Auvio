@@ -33,6 +33,12 @@ enum EqualizerMath {
         return (x, y)
     }
 
+    /// Vertical position of a band, from the maximum gain at the top to the minimum at the bottom.
+    static func faderPosition(for gain: Float, range: Float = rangeDb) -> CGFloat {
+        let normalized: Float = (gain / range + 1) / 2
+        return CGFloat(1 - normalized)
+    }
+
     /// The gain a fader reports for a touch `fraction` of the way down its travel (0 = top).
     static func gain(atFraction fraction: CGFloat, range: Float = rangeDb) -> Float {
         let f = Float(min(max(fraction, 0), 1))

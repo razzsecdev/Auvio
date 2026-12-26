@@ -18,6 +18,16 @@ final class EqualizerScreenTests: XCTestCase {
         XCTAssertTrue(EqualizerMath.toneStep(at: CGPoint(x: -100, y: 999), in: size, inset: inset) == (-5, -5))
     }
 
+    func testFaderPositionMatchesItsTouchScale() {
+        XCTAssertEqual(EqualizerMath.faderPosition(for: 12), 0)
+        XCTAssertEqual(EqualizerMath.faderPosition(for: 0), 0.5)
+        XCTAssertEqual(EqualizerMath.faderPosition(for: -12), 1)
+        for gain: Float in [-12, -7.5, -1, 0, 1, 4.5, 12] {
+            let fraction = EqualizerMath.faderPosition(for: gain)
+            XCTAssertEqual(EqualizerMath.gain(atFraction: fraction), gain)
+        }
+    }
+
     func testAFaderSnapsToHalfDecibelsWithADetentAtZero() {
         XCTAssertEqual(EqualizerMath.gain(atFraction: 0), 12)
         XCTAssertEqual(EqualizerMath.gain(atFraction: 1), -12)
