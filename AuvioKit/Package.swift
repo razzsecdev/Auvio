@@ -91,6 +91,9 @@ let package = Package(
     platforms: [.iOS(.v16), .macOS(.v14)],
     products: [
         .library(name: "AuvioKit", targets: modules.map(\.name)),
+        // The hosted XCTest bundle links Perception separately from the app.
+        // Expose the same compiler-selected IssueReporting product to Xcode.
+        .library(name: "AuvioTestReporting", targets: ["AuvioTestReporting"]),
     ],
     // NetworkLibrary streams SMB shares through AMSMB2 (LGPL-2.1, wraps libsmb2).
     // Perception backports Observation for every module to the iOS 16 deployment target.
@@ -112,6 +115,7 @@ let package = Package(
         // Shared test helpers (URLProtocol stubs, in-memory stores, fixture loading).
         // Only test targets depend on it; it never ships in the app.
         .target(name: "AuvioTestSupport", dependencies: [core]),
+        .target(name: "AuvioTestReporting", dependencies: [issueReporting]),
     ] + modules.map { module in
         let extra = extraTestDependencies[module.name] ?? []
         return .testTarget(

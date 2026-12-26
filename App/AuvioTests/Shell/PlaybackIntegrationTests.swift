@@ -3336,7 +3336,7 @@ final class ReadAheadWiringTests: XCTestCase {
         return await heldBytes(cache, key)
     }
 
-    private static let queueOnly = StreamRequest.playback(.lossless, directSource: .queueOnly)
+    nonisolated private static let queueOnly = StreamRequest.playback(.lossless, directSource: .queueOnly)
 
     private func queueOnlyFactory(_ resolver: StreamResolving) -> PlaybackSourceFactory {
         let factory = PlaybackSourceFactory(resolver: resolver, youTube: nil, cache: try? makeTestCache(in: makeTemporaryDirectory(self)),
