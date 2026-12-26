@@ -108,9 +108,7 @@ final class LyricLineUIView: UIView, LyricClockListener {
         clock: LyricFrameClock?,
         animated: Bool
     ) {
-        let relayout = line.text != self.line.text || style.typeface != self.style.typeface
-            || style.alignEnd != self.style.alignEnd || rightToLeftLayout != self.rightToLeftLayout
-            || style.room != self.style.room || style.maxLines != self.style.maxLines
+        let relayout = !matchesLayout(line, style, rightToLeftLayout)
         let changed = relayout || line != self.line || style != self.style
         self.line = line
         self.style = style
@@ -141,10 +139,14 @@ final class LyricLineUIView: UIView, LyricClockListener {
     /// added with its endpoints rather than left to the layer's action — an action with no
     /// start or end animates nothing, so the new brightness would land in one frame.
     private static func setOpacity(_ layer: CALayer, _ value: Float, animated: Bool, spring: Bool) {
-        let changed = value != layer.opacity
+        if !animated { layer.removeAnimation(forKey: "fade") }
+        guard value != layer.opacity else { return }
         let fade: CAAnimation?
-        if changed, animated {
-            let from = layer.presentation()?.opacity ?? layer.opacity
+        if animated {
+            // A fresh layer can still present its default opacity. Only an interrupted
+            // fade has an in-flight value that should override the previous target.
+            let from = layer.animation(forKey: "fade") == nil
+                ? layer.opacity : (layer.presentation()?.opacity ?? layer.opacity)
             if spring {
                 // Compose's default spring for the text's own brightness (damping ratio 1,
                 // stiffness 1500: PlayerLyrics.kt's animateFloatAsState on the unsung tail).
@@ -152,9 +154,9 @@ final class LyricLineUIView: UIView, LyricClockListener {
                 spring.mass = 1
                 spring.stiffness = 1500
                 spring.damping = 2 * (1500 as CGFloat).squareRoot()
-                spring.duration = spring.settlingDuration
                 spring.fromValue = from
                 spring.toValue = value
+                spring.duration = spring.settlingDuration
                 fade = spring
             } else {
                 // The bloom's 420 ms FastOutSlowIn (PlayerLyrics.kt's glow tween).
@@ -185,17 +187,36 @@ final class LyricLineUIView: UIView, LyricClockListener {
 
     // MARK: Layout
 
+    private func matchesLayout(_ line: LyricLine, _ style: LyricVoiceStyle, _ rtl: Bool) -> Bool {
+        line.text == self.line.text && style.typeface == self.style.typeface
+            && style.alignEnd == self.style.alignEnd && rtl == rightToLeftLayout
+            && style.room == self.style.room && style.maxLines == self.style.maxLines
+    }
+
     func textLayout(forWidth width: CGFloat) -> LyricTextLayout {
+        textLayout(forWidth: width, line: line, style: style, rightToLeftLayout: rightToLeftLayout)
+    }
+
+    private func textLayout(forWidth width: CGFloat, line: LyricLine, style: LyricVoiceStyle,
+                            rightToLeftLayout: Bool) -> LyricTextLayout {
         let inner = max(width - style.room * 2, 1)
-        if let layout, abs(layout.container.size.width - inner) < 0.5 { return layout }
+        let current = matchesLayout(line, style, rightToLeftLayout)
+        if current, let layout, abs(layout.container.size.width - inner) < 0.5 { return layout }
         let fresh = LyricTextLayout(text: line.text, typeface: style.typeface, width: inner, alignEnd: style.alignEnd,
                                     rightToLeftLayout: rightToLeftLayout, maxLines: style.maxLines)
-        layout = fresh
+        if current { layout = fresh }
         return fresh
     }
 
     func fittingSize(forWidth width: CGFloat) -> CGSize {
-        let measured = textLayout(forWidth: width)
+        fittingSize(forWidth: width, line: line, style: style, rightToLeftLayout: rightToLeftLayout)
+    }
+
+    // SwiftUI can measure the next row state before updateUIView. Measuring must leave
+    // the current words, clock subscription and both in-flight fades untouched.
+    func fittingSize(forWidth width: CGFloat, line: LyricLine, style: LyricVoiceStyle,
+                     rightToLeftLayout: Bool) -> CGSize {
+        let measured = textLayout(forWidth: width, line: line, style: style, rightToLeftLayout: rightToLeftLayout)
         guard style.hugs else { return CGSize(width: width, height: measured.size.height + style.room * 2) }
         // The inked width, rounded up so laying out again at exactly that width wraps (or cuts)
         // at the same place.
@@ -567,8 +588,7 @@ struct LyricVoice: UIViewRepresentable {
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: LyricLineUIView, context: Context) -> CGSize? {
         let width = proposal.width ?? 320
         guard width.isFinite, width > 0 else { return nil }
-        configure(uiView, animated: false)
-        return uiView.fittingSize(forWidth: width)
+        return uiView.fittingSize(forWidth: width, line: line, style: style, rightToLeftLayout: layoutDirection == .rightToLeft)
     }
 
     static func dismantleUIView(_ view: LyricLineUIView, coordinator: Coordinator) {

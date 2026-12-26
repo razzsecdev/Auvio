@@ -461,9 +461,13 @@ final class PlayerDock {
             elapsed: (now - start) * (reduced() ? PlayerDockMotion.reducedPace : 1) / Self.timeScale,
             threshold: PlayerDockMotion.settledPoints / max(travel, 1)
         )
+        // Let SwiftUI commit the fully closed position before removing the cover.
+        // A slow frame may have skipped straight from partway down to the end.
+        // Keeping the slide alive also lets a new open or drag cancel dismissal.
+        let needsLandingFrame = current.to == 0 && fraction != 0
         setFraction(result.settled ? current.to : result.value)
         refreshFlags()
-        guard result.settled else { return }
+        guard result.settled, !needsLandingFrame else { return }
         slide = nil
         stopLink()
         current.then?()

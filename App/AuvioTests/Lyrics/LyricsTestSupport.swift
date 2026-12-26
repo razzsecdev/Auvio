@@ -67,7 +67,18 @@ func hostLyricsPanel(lines: [LyricLine], clock: LyricFrameClock, settings: AppSe
 extension UIView {
     /// Where the view is drawn now, in window coordinates: the presentation layer, so a move that
     /// Core Animation or SwiftUI is part way through is seen part way through.
-    var drawnTopInWindow: CGFloat { (layer.presentation() ?? layer).convert(CGPoint.zero, to: nil).y }
+    var drawnTopInWindow: CGFloat {
+        // SwiftUI can replace a compositing layer when a blur finishes. A detached
+        // presentation subtree reports coordinates relative to its own temporary root.
+        if let rendered = layer.presentation(), let target = window?.layer {
+            var parent: CALayer? = rendered
+            while let current = parent {
+                if current.model() === target { return rendered.convert(CGPoint.zero, to: current).y }
+                parent = current.superlayer
+            }
+        }
+        return layer.convert(CGPoint.zero, to: window?.layer).y
+    }
 }
 
 @MainActor

@@ -313,6 +313,29 @@ final class PlayerDockTests: XCTestCase {
         XCTAssertEqual(dock.fraction, 0)
     }
 
+    func testLateFrameStillShowsTheLandingAndReopeningCancelsDismissal() {
+        let (dock, clock) = makeDock()
+        dock.open()
+        dock.playerDidAppear()
+        run(dock, clock, until: { dock.fraction == 1 })
+        for reopen in [true, false] {
+            dock.close()
+            clock.tick(dock)
+            clock.now += 1
+            clock.tick(dock)
+            XCTAssertEqual(dock.fraction, 0)
+            XCTAssertTrue(dock.isPresented, "the cover must retain its final frame")
+            if reopen {
+                dock.open()
+                run(dock, clock, until: { dock.fraction == 1 })
+                XCTAssertTrue(dock.isPresented)
+            } else {
+                clock.tick(dock)
+                XCTAssertFalse(dock.isPresented)
+            }
+        }
+    }
+
     func testClosingAPlayerThatIsNotOnTheWindowDropsTheCoverAtOnce() {
         let (dock, _) = makeDock()
         dock.open()

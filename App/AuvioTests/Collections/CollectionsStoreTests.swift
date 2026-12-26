@@ -147,13 +147,19 @@ final class AlbumPlaylistPageTests: XCTestCase {
         let (model, _, _) = makeCollectionsTestModel(self, service: service)
         model.settings.animatedCanvas = true
 
-        _ = await host(AlbumPlaylistScreen(browseId: CollectionsFixtures.albumId, seed: nil), model: model)
+        let album = await host(AlbumPlaylistScreen(browseId: CollectionsFixtures.albumId, seed: nil), model: model)
+        await waitUntil("the loaded header has requested its canvas") { !service.albumCanvasRequests.isEmpty }
         XCTAssertEqual(service.albumCanvasRequests.last, "Discovery|Daft Punk")
         XCTAssertFalse(service.albumCanvasRequests.contains { $0.hasPrefix("|") || $0.hasSuffix("|") },
                        "never asked before the title and credit are known")
 
+        album.view.window?.isHidden = true
+        album.rootView = AnyView(EmptyView())
         service.albumCanvasRequests = []
         _ = await host(AlbumPlaylistScreen(browseId: CollectionsFixtures.playlistId, seed: nil), model: model)
+        await waitUntil("the playlist has loaded") {
+            CollectionsStore.shared(for: model).page(CollectionsFixtures.playlistId)?.songs.value != nil
+        }
         XCTAssertEqual(service.albumCanvasRequests, [])
 
         // The same album, whose title and credit are known: only the setting keeps it from asking.
@@ -805,14 +811,18 @@ private extension UIView {
     /// The controls under this view that speak `label` and carry `identifier` — what a tap from a
     /// VoiceOver user lands on, never a plain view — then those that only speak the one or only
     /// carry the other. The sheet's heading reads "Add to playlist" too, so a match is a button.
-    func accessibleControls(identifier: String, label: String) -> [NSObject] {
+    func accessibleControls(identifier: String, label: String, firstOnly: Bool = false) -> [NSObject] {
+        var visited = Set<ObjectIdentifier>()
         var both: [NSObject] = []
         var named: [NSObject] = []
         var identified: [NSObject] = []
         func walk(_ element: Any) {
+            guard !firstOnly || both.isEmpty else { return }
             if let object = element as? NSObject {
-                let isButton = object.accessibilityTraits.contains(.button)
+                // Some UIViews occur in both hierarchies. Visit a shared subtree once.
+                guard visited.insert(ObjectIdentifier(object)).inserted else { return }
                 if !(object is UIView) {
+                    let isButton = object.accessibilityTraits.contains(.button)
                     let name = object.accessibilityLabel
                     let id = (object as? UIAccessibilityIdentification)?.accessibilityIdentifier
                     let speaks = name == label || name?.hasPrefix(label + ",") == true
@@ -855,7 +865,7 @@ private extension UIView {
     func control(identifier: String, label: String, timeout: TimeInterval = 5) async -> NSObject? {
         let deadline = Date().addingTimeInterval(timeout)
         repeat {
-            if let found = accessibleControls(identifier: identifier, label: label).first { return found }
+            if let found = accessibleControls(identifier: identifier, label: label, firstOnly: true).first { return found }
             try? await Task.sleep(for: .milliseconds(50))
         } while Date() < deadline
         return nil

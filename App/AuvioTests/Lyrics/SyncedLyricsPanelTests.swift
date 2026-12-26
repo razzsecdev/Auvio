@@ -170,6 +170,8 @@ final class SyncedLyricsPanelTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         let view = LyricLineUIView(frame: CGRect(x: 0, y: 0, width: 340, height: 90))
         window.addSubview(view)
+        // The window owns the view. Keep it alive across suspensions in the test.
+        addTeardownBlock { @MainActor in window.isHidden = true }
         window.layoutIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         return view
@@ -185,37 +187,73 @@ final class SyncedLyricsPanelTests: XCTestCase {
         let line = LyricsDemo.japanese[2] // 遠い波の音が窓をたたく朝, line-synced
         view.configure(line: line, style: style, rightToLeftLayout: false,
                        dimAlpha: LyricRowStyle.unsungAlpha, glowAlpha: 0, clock: nil, animated: false)
-        try await Task.sleep(for: .milliseconds(100))
-        XCTAssertEqual(view.layer.sublayers?.count ?? 0, 4, "the dim, bloom, lit and particle copies")
-        let dim = view.layer.sublayers![0] as CALayer
-        let glow = view.layer.sublayers![1] as CALayer
-        XCTAssertEqual(dim.opacity, Float(LyricRowStyle.unsungAlpha), accuracy: .ulpOfOne, "the unsung line starts dim")
+        let layers = try XCTUnwrap(view.layer.sublayers)
+        XCTAssertEqual(layers.count, 4, "the dim, bloom, lit and particle copies")
+        let dim = layers[0], glow = layers[1]
+        let unsung = Float(LyricRowStyle.unsungAlpha)
+        await waitUntil("the first dim frame is on screen") { dim.presentation()?.opacity == unsung }
+        XCTAssertEqual(dim.opacity, unsung, accuracy: .ulpOfOne)
 
-        // The line starts: its brightness rises on the spring, not in one frame.
+        // Step the layer clock by exactly 50 ms. A busy simulator can resume a
+        // sleeping test after a short spring has already reached its end.
+        let start = view.layer.convertTime(CACurrentMediaTime(), from: nil)
+        view.layer.speed = 0
+        view.layer.timeOffset = start
         view.configure(line: line, style: style, rightToLeftLayout: false,
                        dimAlpha: 1, glowAlpha: 0, clock: nil, animated: true)
-        try await Task.sleep(for: .milliseconds(50))
-        let mid = dim.presentation()?.opacity ?? 1
-        XCTAssertGreaterThan(mid, 0.46, "still rising from the unsung tail (\(mid))")
-        XCTAssertLessThan(mid, 0.99, "not there yet at 50 ms (\(mid))")
-        await waitUntil("the fade settles") { dim.presentation()?.opacity ?? 1 >= 0.999 }
-        XCTAssertEqual(dim.opacity, 1 as Float)
+        CATransaction.flush()
+        let spring = try XCTUnwrap(dim.animation(forKey: "fade") as? CASpringAnimation)
+        XCTAssertGreaterThan(spring.duration, 0.05)
+        view.layer.timeOffset = start + 0.05
+        await waitUntil("the line has started to brighten") { (dim.presentation()?.opacity ?? 0) > 0.46 }
+        let mid = try XCTUnwrap(dim.presentation()).opacity
+        XCTAssertGreaterThan(mid, 0.46)
+        XCTAssertLessThan(mid, 0.99, "the line must still be fading at 50 ms")
+        view.layer.timeOffset = start + 1
+        await waitUntil("the fade settles") { (dim.presentation()?.opacity ?? 0) >= 0.999 }
+        XCTAssertEqual(dim.opacity, 1)
 
-        // The bloom crossfades the same way (a held note's glow): held at 1.0 first, then
-        // fifty ms into its 420 ms fade down to 0.62 it is already partway down — mid-fade,
-        // not the 0.62 an inert action would land in the first frame.
         view.configure(line: LyricsDemo.wordSynced[5], style: style, rightToLeftLayout: false,
                        dimAlpha: 1, glowAlpha: 1, clock: nil, animated: false)
-        try await Task.sleep(for: .milliseconds(50))
-        XCTAssertEqual(glow.opacity, 1, "the bloom starts held at full")
+        await waitUntil("the bloom starts held at full") { glow.presentation()?.opacity == 1 }
         view.configure(line: LyricsDemo.wordSynced[5], style: style, rightToLeftLayout: false,
                        dimAlpha: 1, glowAlpha: LyricRowStyle.glowAlpha, clock: nil, animated: true)
-        try await Task.sleep(for: .milliseconds(50))
-        let glowMid = glow.presentation()?.opacity ?? 0.62
-        XCTAssertGreaterThanOrEqual(glowMid, 0.62, "the bloom is on its way down, not stepped (\(glowMid))")
-        XCTAssertLessThan(glowMid, 0.999, "and not landed yet (\(glowMid))")
-        await waitUntil("the bloom fades down to its rest strength") { glow.presentation()?.opacity ?? 1 <= 0.621 }
+        CATransaction.flush()
+        let tween = try XCTUnwrap(glow.animation(forKey: "fade"))
+        XCTAssertEqual(tween.duration, 0.42, accuracy: 0.001)
+        view.layer.timeOffset = start + 1.05
+        await waitUntil("the bloom has started to fade") { (glow.presentation()?.opacity ?? 1) < 0.999 }
+        let glowMid = try XCTUnwrap(glow.presentation()).opacity
+        XCTAssertGreaterThan(glowMid, Float(LyricRowStyle.glowAlpha))
+        XCTAssertLessThan(glowMid, 0.999)
+        view.layer.timeOffset = start + 2
+        await waitUntil("the bloom fades down to its rest strength") { (glow.presentation()?.opacity ?? 1) <= 0.621 }
         XCTAssertEqual(glow.opacity, Float(LyricRowStyle.glowAlpha))
+    }
+
+    func testMeasuringAProposedLineLeavesTheCurrentFadeAlone() throws {
+        let view = hostedLineView()
+        let line = LyricsDemo.japanese[2]
+        let style = LyricVoiceStyle(typeface: .plain, room: 0, sweeps: false, rises: false)
+        view.configure(line: line, style: style, rightToLeftLayout: false,
+                       dimAlpha: LyricRowStyle.unsungAlpha, glowAlpha: 0, clock: nil, animated: false)
+        view.configure(line: line, style: style, rightToLeftLayout: false,
+                       dimAlpha: 1, glowAlpha: 0, clock: nil, animated: true)
+        let dim = try XCTUnwrap(view.layer.sublayers?.first)
+        let before = try XCTUnwrap(dim.animation(forKey: "fade") as? CASpringAnimation)
+        let proposed = LyricVoiceStyle(typeface: .synced, room: 10)
+        let measured = view.fittingSize(forWidth: 240, line: LyricsDemo.wordSynced[5], style: proposed,
+                                        rightToLeftLayout: true)
+        XCTAssertGreaterThan(measured.height, 20)
+        XCTAssertEqual(view.line, line)
+        XCTAssertEqual(view.style, style)
+        XCTAssertEqual(dim.opacity, 1)
+        XCTAssertEqual(dim.animation(forKey: "fade")?.duration, before.duration)
+
+        // Disabling animation while the line is fading should end that fade.
+        view.configure(line: line, style: style, rightToLeftLayout: false,
+                       dimAlpha: 1, glowAlpha: 0, clock: nil, animated: false)
+        XCTAssertNil(dim.animation(forKey: "fade"))
     }
 
     /// With the fade off (Reduce Motion, or a layout pass), the brightness lands at once.

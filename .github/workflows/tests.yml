@@ -146,6 +146,13 @@ jobs:
             -only-testing:AuvioTests/AlbumPlaylistPageTests/testDiscoveredPlaylistCanBeSavedFromACardAndRemovedWithoutTakingOwnership \
             -only-testing:AuvioTests/AlbumPlaylistPageTests/testSavingToTheLibraryIsOptimisticAndRolledBackOnRefusal \
             -only-testing:AuvioTests/AudioOutputPickerTests/testOutputsAreNamedAsTheSheetShowsThem \
+            -only-testing:AuvioTests/AlbumPlaylistPageTests/testAnAlbumHeaderLooksUpItsCanvasAndAPlaylistDoesNot \
+            -only-testing:AuvioTests/SyncedLyricsPanelTests/testABreakOpensAndClosesWithThePageAndTheLineAfterItRestsAtTheFollowTop \
+            -only-testing:AuvioTests/SyncedLyricsPanelTests/testALineSyncedLinesBrightnessCrossfadesInsteadOfPopping \
+            -only-testing:AuvioTests/SyncedLyricsPanelTests/testMeasuringAProposedLineLeavesTheCurrentFadeAlone \
+            -only-testing:AuvioTests/PlayerDockTests/testLateFrameStillShowsTheLandingAndReopeningCancelsDismissal \
+            -only-testing:AuvioTests/NowPlayingScreenTests/testClosingCarriesThePlayerOffTheWindowBeforeTheCoverGoesWithoutASlideOfItsOwn \
+            -only-testing:AuvioTests/EqualizerScreenTests/testFaderPositionMatchesItsTouchScale \
             -only-testing:AuvioTests/SettingsSearchTests/testGlassPreferencesAreSearchable \
             -only-testing:AudioCacheTests/ResourceLoaderPlaybackTests/testSubscriptionUsesBytesThatArrivedAfterACacheMiss \
             -only-testing:AuvioTests/LibraryTests/testOpeningLibraryDuringStartupSharesTheListenersRequest \
