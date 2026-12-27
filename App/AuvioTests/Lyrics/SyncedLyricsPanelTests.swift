@@ -1,5 +1,6 @@
 import AuvioCore
 import Lyrics
+import QuartzCore
 import SwiftUI
 import XCTest
 @testable import Auvio
@@ -614,35 +615,42 @@ final class SyncedLyricsPanelTests: XCTestCase {
         let after = "Back again now"
         let below = [after, "And on we go"]
         var jumps: [String] = []
-        // Plays from `from` to `to`, noting a row below the break that moves faster than the
-        // page's glide. The limit is per elapsed time, not per runner frame, so a loaded runner
-        // does not turn one sparse sample into a false jump.
+        // Measure once per display update. Polling every 8 ms could count the same
+        // frame twice, then charge the next frame's entire movement to half its time.
         func play(from: Int, to: Int) {
             clock.reset(positionMs: from, isPlaying: true)
-            var last: (tops: [CGFloat], at: Date)?
+            var last: (tops: [CGFloat], at: CFTimeInterval)?
             var samples = 0
-            while clock.positionMs < to {
-                RunLoop.main.run(until: Date().addingTimeInterval(0.008))
-                // A row's layer seen before its first commit reads as the window's origin: skipped.
+            let probe = BreakFrameProbe { now in
+                if let last, now <= last.at { return }
+                // A row's layer seen before its first commit reads as the window's origin.
                 let tops = below.compactMap { host.lyricsVoice($0)?.drawnTopInWindow }.filter { abs($0) > 0.5 }
-                let now = Date()
-                guard tops.count == below.count else { last = nil; continue }
+                guard tops.count == below.count else { last = nil; return }
                 if let last {
                     samples += 1
-                    let maximumTravel = CGFloat(1_400 * now.timeIntervalSince(last.at) + 8)
+                    let interval = now - last.at
+                    let maximumTravel = CGFloat(1_400 * interval + 8)
                     for ((text, was), top) in zip(zip(below, last.tops), tops) where abs(top - was) > maximumTravel {
                         let modelTop = host.lyricsVoice(text)?.convert(CGPoint.zero, to: host.view.window).y ?? 0
-                        jumps.append("\(text) \(Int(was - 120)) to \(Int(top - 120)) at \(clock.positionMs) ms, layout \(Int(modelTop - 120))")
+                        jumps.append("\(text) \(Int(was - 120)) to \(Int(top - 120)) at \(clock.positionMs) ms, frame \(Int((interval * 1_000).rounded())) ms, layout \(Int(modelTop - 120))")
                         if jumps.count == 1 {
                             let image = UIGraphicsImageRenderer(bounds: host.view.bounds).image { _ in
                                 host.view.drawHierarchy(in: host.view.bounds, afterScreenUpdates: false)
                             }
-                            add(XCTAttachment(image: image))
+                            self.add(XCTAttachment(image: image))
                         }
                     }
                 }
                 last = (tops, now)
             }
+            let link = CADisplayLink(target: probe, selector: #selector(BreakFrameProbe.sample(_:)))
+            link.add(to: .main, forMode: .common)
+            defer { link.invalidate() }
+            let deadline = CACurrentMediaTime() + 6
+            while clock.positionMs < to, CACurrentMediaTime() < deadline {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+            }
+            XCTAssertGreaterThanOrEqual(clock.positionMs, to, "The clock must cross the entire transition")
             XCTAssertGreaterThan(samples, 2, "Each side of the break needs consecutive on-screen samples")
         }
         play(from: 2_900, to: 4_200)    // the page moves onto the break and the dots open
@@ -701,5 +709,18 @@ final class SyncedLyricsPanelTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(scroll.remaining(track: "a", now: start.addingTimeInterval(0.2))), 0.3, accuracy: 0.001)
         XCTAssertNil(scroll.remaining(track: "b", now: start.addingTimeInterval(0.2)), "another track has no move to wait for")
         XCTAssertNil(scroll.remaining(track: "a", now: start.addingTimeInterval(0.6)), "the move is over")
+    }
+}
+
+@MainActor
+private final class BreakFrameProbe: NSObject {
+    let record: @MainActor (CFTimeInterval) -> Void
+
+    init(record: @escaping @MainActor (CFTimeInterval) -> Void) {
+        self.record = record
+    }
+
+    @objc func sample(_ link: CADisplayLink) {
+        record(link.timestamp)
     }
 }
