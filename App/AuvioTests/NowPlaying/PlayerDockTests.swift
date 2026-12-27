@@ -147,6 +147,7 @@ final class PlayerDockTests: XCTestCase {
         XCTAssertEqual(dock.fraction, 0)
         clock.tick(dock)
         XCTAssertEqual(dock.fraction, 0, "it moved before the player had appeared")
+        XCTAssertEqual(dock.frame(miniOn: .home).stageOffset, 0, "measure the artwork before opening")
 
         dock.playerDidAppear()
         var fractions: [CGFloat] = []
@@ -325,6 +326,8 @@ final class PlayerDockTests: XCTestCase {
             clock.tick(dock)
             XCTAssertEqual(dock.fraction, 0)
             XCTAssertTrue(dock.isPresented, "the cover must retain its final frame")
+            XCTAssertEqual(dock.frame(miniOn: .home).stageOffset, travel,
+                           "the last frame must keep the stage below the window")
             if reopen {
                 dock.open()
                 run(dock, clock, until: { dock.fraction == 1 })
@@ -334,6 +337,17 @@ final class PlayerDockTests: XCTestCase {
                 XCTAssertFalse(dock.isPresented)
             }
         }
+    }
+
+    func testDraggingAllTheWayDownKeepsThePlayerBelowTheWindow() {
+        let (dock, clock) = makeDock()
+        dock.open()
+        dock.playerDidAppear()
+        run(dock, clock, until: { dock.fraction == 1 })
+        dock.hold(offset: travel)
+        XCTAssertEqual(dock.frame(miniOn: .home).stageOffset, travel)
+        dock.close()
+        XCTAssertFalse(dock.isPresented)
     }
 
     func testClosingAPlayerThatIsNotOnTheWindowDropsTheCoverAtOnce() {

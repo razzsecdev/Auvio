@@ -125,8 +125,13 @@ final class ListeningLayoutTests: XCTestCase {
     func testLibraryLastCardClearsThePlayer() async throws { try await checkEnd(of: .library) }
     func testSearchLastRemoveButtonClearsThePlayer() async throws { try await checkEnd(of: .search) }
 
+    func testExploreEndWithStandardTabs() async throws { try await checkEnd(of: .explore, glass: false) }
+    func testRadioEndWithStandardTabs() async throws { try await checkEnd(of: .radio, glass: false) }
+    func testLibraryEndWithStandardTabs() async throws { try await checkEnd(of: .library, glass: false) }
+    func testSearchEndWithStandardTabs() async throws { try await checkEnd(of: .search, glass: false) }
+
     /// Each test opens the real tab stack with enough offline content to scroll on an iPad.
-    private func checkEnd(of tab: AppTab) async throws {
+    private func checkEnd(of tab: AppTab, glass: Bool = true) async throws {
         await enableAccessibilityTree()
         let harness = PlayerHarness(test: self)
         let app = makeAppModel(self, settings: harness.settings)
@@ -170,7 +175,7 @@ final class ListeningLayoutTests: XCTestCase {
         harness.player.play([song], startAt: 0)
         let suite = "auvio.tab.layout.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defaults.set(true, forKey: "appearance.liquidGlass")
+        defaults.set(glass, forKey: "appearance.liquidGlass")
         addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
         let root = RootTabView(explore: explore)
             .nowPlayingEnvironment(app: app, harness: harness)
@@ -181,7 +186,7 @@ final class ListeningLayoutTests: XCTestCase {
         let host = hostInScene(root, test: self, size: size)
         let view = try XCTUnwrap(host.viewIfLoaded)
         await waitUntil("\(tab) shows a scrollable feed") { self.verticalScroll(in: view) != nil }
-        let name = String(describing: tab).capitalized
+        let name = String(describing: tab).capitalized + (glass ? "" : "Standard")
         try await capture(view, named: name)
         if tab == .search { view.endEditing(true) }
         let scroll = try XCTUnwrap(verticalScroll(in: view))
@@ -192,7 +197,19 @@ final class ListeningLayoutTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(item.accessibilityFrame.height, 44)
         XCTAssertGreaterThan(item.accessibilityFrame.maxY, scroll.accessibilityFrame.minY)
         XCTAssertLessThanOrEqual(item.accessibilityFrame.maxY, mini.accessibilityFrame.minY,
-                                 "\(tab) should scroll the final item above the player")
+                                 "\(name) should scroll the final item above the player")
+        if glass && tab == .search {
+            let expand = try XCTUnwrap(view.dockElement("dock.expand", buttonLabel: tab.title))
+            XCTAssertTrue(expand.accessibilityActivate())
+            await waitUntil("The expanded dock returns at the end of Search") {
+                view.dockElement(AppTab.library.accessibilityID, buttonLabel: AppTab.library.title) != nil
+            }
+            try await scrollToEnd(scroll, in: view)
+            let last = try XCTUnwrap(view.dockElement(buttonLabel: lastLabel))
+            let expanded = try XCTUnwrap(view.accessibilityParent(ofLabel: L10n.widgetNext))
+            XCTAssertLessThanOrEqual(last.accessibilityFrame.maxY, expanded.accessibilityFrame.minY,
+                                     "Search must update clearance when the full dock returns")
+        }
     }
 
     func testLastSettingsLinkIsAboveTheExpandedDock() async throws {

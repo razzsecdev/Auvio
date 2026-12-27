@@ -72,6 +72,8 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      # Leave runner capacity for the release archive and the three test plans.
+      max-parallel: 2
       matrix:
         include:
           - ios: "16.0"

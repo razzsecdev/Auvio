@@ -205,12 +205,19 @@ private extension EnvironmentValues {
 
 private struct TabContentEnd: ViewModifier {
     @Environment(\.auvioDock) private var dock
+
+    func body(content: Content) -> some View {
+        content.padding(.bottom, dock.clearance).auvioTabDepth()
+    }
+}
+
+private struct TabDepthObserver: ViewModifier {
     @Environment(\.auvioScrollingDeep) private var scrollingDeep
 
     func body(content: Content) -> some View {
         // Keep the coordinate space and observation inside the navigation
         // host. NavigationStack does not reliably forward scroll preferences.
-        content.padding(.bottom, dock.clearance)
+        content
             .onGeometryChange(for: TabDepth.self, of: { proxy in
                 let y = proxy.frame(in: .named(TabDepth.space)).minY
                 return y < -200 ? .deep : y > -52 ? .top : .middle
@@ -240,8 +247,11 @@ extension View {
     /// Apply inside the vertical scroll view so artwork passes behind the dock.
     func auvioTabContent() -> some View { modifier(TabContentEnd()) }
 
-    /// Pushed pages also include Lists and Forms. Give them the same clearance
-    /// without relying on the scroll content margins API introduced in iOS 17.
+    /// Observe scrolling separately when the viewport owns the bottom inset.
+    func auvioTabDepth() -> some View { modifier(TabDepthObserver()) }
+
+    /// Lists, Forms and the Search reader need the inset on their viewport.
+    /// This also works before the scroll content margins API introduced in iOS 17.
     func auvioDestinationInset() -> some View { modifier(DestinationContentEnd()) }
 
     fileprivate func measureDock(_ bounds: Binding<AuvioDockBounds>) -> some View {

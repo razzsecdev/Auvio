@@ -23,14 +23,14 @@ struct DockFrame: Equatable {
     /// How strong the top edge's dissolve is this frame, 0 to 1. Built by the dock; see
     /// ``PlayerDock/edgeShare``.
     var edgeShare: CGFloat = 0
+    var isClosing: Bool = false
 
     /// What the artwork and the fade read: held at 1 while not docking (Android's `dockT`).
     var t: CGFloat { docks ? fraction : 1 }
-    /// How far below fully open the player is drawn (Android's `position()`). Docked on the mini
-    /// player the player is invisible (fade 0), so it stays laid out on screen instead: a view
-    /// parked below the window gets no geometry updates, and its first layout was the one the
-    /// whole flight landed on (verify 53 and 57).
-    var stageOffset: CGFloat { docks && fraction == 0 ? 0 : (1 - fraction) * travel }
+    /// Before opening, keep the invisible stage on screen so SwiftUI measures the
+    /// artwork. On the last frame of a close it must stay below the window until
+    /// the cover is gone, even when the fraction has already reached zero.
+    var stageOffset: CGFloat { docks && fraction == 0 && !isClosing ? 0 : (1 - fraction) * travel }
     /// Never quite 0: a view at opacity 0 is dropped from the render tree and stops reporting its
     /// geometry, so a player docked on the mini player would keep its first layout (Android's 1/255).
     var fade: Double { max(Double(PlayerDockMotion.fade(t)), 1.0 / 255) }
@@ -305,7 +305,8 @@ final class PlayerDock {
     func frame(miniOn tab: AppTab) -> DockFrame {
         let mini = miniArt[tab]
         return DockFrame(fraction: fraction, travel: travel, mini: mini,
-                         docks: isPresented && mini != nil && !reduced(), edgeShare: edgeShare)
+                         docks: isPresented && mini != nil && !reduced(), edgeShare: edgeShare,
+                         isClosing: closing || (held && !headingUp))
     }
 
     /// How far along the whole trip the player is, by the way it is heading: the fraction going

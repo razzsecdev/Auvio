@@ -47,16 +47,15 @@ struct SearchScreen: View {
             TrackedScrollViewReader { proxy in
                 ScrollView {
                     Color.clear.frame(height: 0).id(Self.topAnchor)
-                    WithPerceptionTracking {
-                        content
-                            .auvioTabContent()
-                    }
+                    WithPerceptionTracking { content }
+                        .auvioTabDepth()
                 }
-                // Android keeps the keyboard up while the list under it changes (recent searches
-                // give way to completions as you type); it never drops on a scroll or a content
-                // swap, so neither does this.
                 .auvioOnChange(of: search.scrollResetTrigger) { _, _ in proxy.scrollTo(Self.topAnchor, anchor: .top) }
             }
+            // On iOS 16 the reader can retain the initial padding of a lazy
+            // result list. Keep the live clearance outside the changing rows
+            // so the last action stays reachable after the keyboard drops.
+            .auvioDestinationInset()
         }
         // Search has no big in-list heading to hand its title to — the field takes that space —
         // so the bar's title is always up, as on Android.
