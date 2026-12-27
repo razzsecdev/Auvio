@@ -73,7 +73,7 @@ struct DockFrame: Equatable {
 
 /// The artwork's resting look on one surface.
 struct ArtworkShape: Equatable {
-    /// 8 on the card, 6 on the collapsed thumb, 10 in landscape. The banner computes its own.
+    /// The portrait card, compact thumbnail and landscape sleeve each supply their own radius.
     var corner: CGFloat
     /// A picture is showing: the placeholder tile casts no shadow.
     var castsShadow: Bool

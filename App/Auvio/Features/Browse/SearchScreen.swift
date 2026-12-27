@@ -59,9 +59,9 @@ struct SearchScreen: View {
         }
         // Search has no big in-list heading to hand its title to — the field takes that space —
         // so the bar's title is always up, as on Android.
-        .background(AppTheme.canvas)
+        .background(AuvioCanvas(tab: .search))
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(L10n.search)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if search.catalog == nil { search.catalog = model.repository }
@@ -113,7 +113,13 @@ struct SearchScreen: View {
                 resultList(rows)
             }
         } else if history.recent.isEmpty {
-            BrowseMessage(message: L10n.searchEmpty)
+            VStack(spacing: 0) {
+                AuvioRibbon().stroke(AppTab.search.lightSource.opacity(0.64), lineWidth: 1)
+                    .frame(maxWidth: 420).frame(height: 100)
+                    .clipped().accessibilityHidden(true)
+                BrowseMessage(message: L10n.searchEmpty)
+            }
+            .padding(.top, 36)
         } else {
             recentSearches
         }
@@ -170,7 +176,11 @@ struct SearchScreen: View {
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button(L10n.clear) { history.clear() }
-                    .font(BrowseFont.title)
+                    .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 34)
+                        .background(AppTab.search.lightSource.opacity(0.16), in: Capsule())
+                        .frame(minHeight: 44)
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("search.clearHistory")
             }
@@ -217,7 +227,7 @@ struct SearchScreen: View {
                         .onAppear { search.rowAppeared(at: before + index, of: total) }
                         .prefetchingCovers(after: before + index, in: ordered, covers: Self.cover)
                     if index < section.rows.count - 1 {
-                        Divider().padding(.leading, BrowseMetrics.rowDividerInset)
+                        Divider().padding(.horizontal, BrowseMetrics.gutter).opacity(0.45)
                     }
                 }
             }

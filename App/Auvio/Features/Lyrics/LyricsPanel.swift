@@ -1215,7 +1215,7 @@ struct LyricsTranslationDisc: View {
         let tint: Double = (!enabled || state == .sameLanguage) ? 0.42 : (active ? 1 : 0.78)
         Button(action: action) {
             ZStack {
-                Circle().fill(.white.opacity(active ? 0.34 : 0.18))
+                Circle().fill(.white.opacity(active ? 0.27 : 0.05))
                 if loading {
                     ProgressView()
                         .controlSize(.small)
@@ -1226,7 +1226,8 @@ struct LyricsTranslationDisc: View {
                         .foregroundStyle(.white.opacity(tint))
                 }
             }
-            .frame(width: 34, height: 34)
+            .frame(width: 38, height: 38)
+            .modifier(AuvioGlass(shape: Circle(), tint: active ? .white : .clear, interactive: true))
             .animation(.easeOut(duration: 0.2), value: active)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())

@@ -43,7 +43,7 @@ private struct DockMaterial: UIViewRepresentable {
                 resetLens()
                 style = next
             }
-            let amount = CGFloat(0.28 + min(1, max(0, strength)) * 0.5)
+            let amount = CGFloat(0.20 + min(1, max(0, strength)) * 0.49)
             guard fraction != amount || animator == nil else { return }
             fraction = amount
             if window != nil { applyLens() }
@@ -121,27 +121,31 @@ struct AuvioGlass<S: InsettableShape>: ViewModifier {
                             shape.fill(.ultraThinMaterial)
                         }
                     }
-                        .overlay(shape.fill(floor.opacity((dark ? 0.30 : 0.44) + strength * 0.10)))
-                        .overlay(shape.fill((tint ?? .clear).opacity(strength * 0.13)))
+                        .overlay(shape.fill(floor.opacity(floatingCapsule
+                            ? (dark ? 0.32 : 0.46) + strength * 0.06
+                            : (dark ? 0.25 : 0.38) + strength * 0.10)))
+                        .overlay(shape.fill((tint ?? .clear).opacity(strength * 0.16)))
                         .overlay {
                             shape.fill(LinearGradient(stops: [
-                                .init(color: .white.opacity(dark ? 0.13 : 0.33), location: 0),
-                                .init(color: .clear, location: 0.38),
-                                .init(color: floor.opacity(0.08), location: 1)
-                            ], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                .init(color: .white.opacity(dark ? 0.20 : 0.52), location: 0),
+                                .init(color: .white.opacity(dark ? 0.04 : 0.10), location: 0.14),
+                                .init(color: .clear, location: 0.42),
+                                .init(color: floor.opacity(0.09), location: 0.88),
+                                .init(color: .white.opacity(0.10), location: 1)
+                            ], startPoint: .top, endPoint: .bottom))
                         }
                         .allowsHitTesting(false)
                 }
                 .overlay {
                     shape.strokeBorder(
                         LinearGradient(stops: [
-                            .init(color: .white.opacity(dark ? 0.53 : 0.96), location: 0),
-                            .init(color: .primary.opacity(0.16), location: 0.28),
-                            .init(color: .white.opacity(0.15), location: 0.58),
-                            .init(color: .primary.opacity(0.16), location: 0.78),
-                            .init(color: .white.opacity(dark ? 0.42 : 0.95), location: 1)
+                            .init(color: .white.opacity(dark ? 0.69 : 1), location: 0),
+                            .init(color: .primary.opacity(0.12), location: 0.26),
+                            .init(color: .white.opacity(0.26), location: 0.50),
+                            .init(color: .primary.opacity(0.15), location: 0.76),
+                            .init(color: .white.opacity(dark ? 0.55 : 1), location: 1)
                         ], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        lineWidth: 0.9
+                        lineWidth: floatingCapsule ? 1 : 0.75
                     )
                     .allowsHitTesting(false)
                 }
@@ -245,7 +249,11 @@ struct SearchField: View {
         WithPerceptionTracking {
 
         HStack(spacing: 8) {
-            Image(systemName: AppSymbol.search).foregroundStyle(.secondary)
+            Image(systemName: AppSymbol.search)
+                .font(.system(size: 16, weight: .semibold))
+                .frame(width: 32, height: 32)
+                .background(AppTab.search.lightSource.opacity(0.18), in: Circle())
+                .accessibilityHidden(true)
             TextField(prompt, text: $text)
                 .focused(focus)
                 .textInputAutocapitalization(.never)
@@ -267,10 +275,12 @@ struct SearchField: View {
                 .accessibilityLabel(L10n.clearSearch)
             }
         }
-        .padding(.leading, 16)
+        .padding(.leading, 9)
         .padding(.trailing, text.isEmpty ? 16 : 4)
-        .frame(minHeight: 48)
-        .modifier(AuvioGlass(shape: Capsule()))
+        .frame(minHeight: 52)
+        .modifier(AuvioGlass(shape: Capsule(), tint: AppTab.search.lightSource))
+        .overlay(Capsule().strokeBorder(AppTab.search.lightSource.opacity(focus.wrappedValue ? 0.65 : 0),
+                                        lineWidth: 1.2).allowsHitTesting(false))
 
         }
     }

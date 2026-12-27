@@ -46,14 +46,16 @@ struct SheetActionRowLabel: View {
     var body: some View {
         WithPerceptionTracking {
 
-        HStack(spacing: 18) {
+        HStack(spacing: 13) {
             Image(systemName: symbol)
-                .font(.system(size: 19, weight: .regular))
+                .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle((tint ?? .primary).opacity(enabled ? 1 : 0.4))
-                .frame(width: 24)
+                .frame(width: 38, height: 38)
+                .background((tint ?? accent).opacity(0.12), in: Circle())
+                .overlay(Circle().strokeBorder(.white.opacity(0.24)))
                 .accessibilityHidden(true)
             Text(label)
-                .font(CollectionsType.body)
+                .font(.system(.body, design: .rounded, weight: .medium))
                 .foregroundStyle(Color.primary.opacity(enabled ? 1 : 0.4))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let value {
@@ -64,8 +66,8 @@ struct SheetActionRowLabel: View {
             }
             if let trailing { trailing }
         }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 14)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
         .contentShape(Rectangle())
 
         }

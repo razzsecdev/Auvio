@@ -20,7 +20,7 @@ struct ProfileHub: View {
                 HStack(spacing: 9) {
                     Image("AuvioMark").resizable().scaledToFit().frame(width: 32, height: 32)
                         .accessibilityHidden(true)
-                    Text("Auvio").font(.title.bold()).lineLimit(1).minimumScaleFactor(0.65)
+                    Text("Auvio").font(.system(.title, design: .rounded, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.65)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     Button { router.dismissSheet() } label: {
@@ -74,7 +74,7 @@ struct ProfileHub: View {
                 ArtworkPaletteReader(artwork: artwork, artPixels: ArtworkSize.row) { palette in
                     LinearGradient(colors: [palette.washColor.opacity(0.20), .clear, palette.accentColor.opacity(0.16)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
-                        .background(AppTheme.canvas).ignoresSafeArea()
+                        .background(AuvioCanvas(tab: .home)).ignoresSafeArea()
                 }
             }
             .presentationDragIndicator(.visible)
@@ -99,7 +99,7 @@ struct ProfileHub: View {
                         .modifier(AuvioGlass(shape: Circle()))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(signedIn ? name : L10n.signInYoutubeMusic)
-                            .font(.title2.bold()).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                            .font(.system(.title2, design: .rounded, weight: .bold)).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                         Text(signedIn ? L10n.accountIntegrations : L10n.personalizedRecommendations)
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
@@ -124,10 +124,12 @@ struct ProfileHub: View {
             ArtworkPaletteReader(artwork: artwork ?? identity.account?.thumbnailUrl) { palette in
                 LinearGradient(colors: [palette.accentColor.opacity(0.25), .clear],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .background(AppTheme.surface)
+                    .background(AppTheme.surface.opacity(0.82))
+                    .auvioRibbon(palette.accentColor.opacity(0.14))
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(.white.opacity(0.35)))
     }
 
     private var chevron: some View {
@@ -142,10 +144,11 @@ struct ProfileHub: View {
             HStack(spacing: 12) {
                 Image(systemName: icon).font(.body.weight(.medium))
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                    .foregroundStyle(tint).frame(width: 38, height: 38)
-                    .background(tint.opacity(0.14), in: Circle())
+                    .foregroundStyle(tint).frame(width: 40, height: 40)
+                    .background(tint.opacity(0.17), in: Circle())
+                    .overlay(Circle().strokeBorder(.white.opacity(0.30)))
                     .accessibilityHidden(true)
-                Text(title).font(.body.weight(.medium))
+                Text(title).font(.system(.body, design: .rounded, weight: .semibold))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)

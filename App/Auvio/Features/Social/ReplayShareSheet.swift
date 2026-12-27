@@ -84,7 +84,7 @@ struct ReplayShareSheet: View {
 
         VStack(alignment: .leading, spacing: 0) {
             Text(L10n.shareMyReplay)
-                .font(.title.weight(.heavy))
+                .font(.system(.title, design: .rounded, weight: .heavy))
                 .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, 4)
             Text(page == nil ? L10n.replayShareSummaryDescription : L10n.replayShareCardDescription)
@@ -121,6 +121,7 @@ struct ReplayShareSheet: View {
         .padding(.horizontal, 20)
         .padding(.top, 28)
         .padding(.bottom, 20)
+        .background(AuvioCanvas(tab: .library))
         .task { await model.render() }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -181,14 +182,15 @@ struct ShareActionLabel: View {
 
         HStack(spacing: 10) {
             Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
-            Text(title).font(.headline).lineLimit(1)
+            Text(title).font(.system(.headline, design: .rounded, weight: .bold)).lineLimit(1).minimumScaleFactor(0.75)
         }
         .foregroundStyle(accent ? Color.white : Color.primary)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 15)
         .background((accent ? Color.accentColor : Color(.secondarySystemFill)).opacity(enabled ? 1 : 0.4),
-                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.28)))
+        .contentShape(Capsule())
 
         }
     }

@@ -76,7 +76,7 @@ struct MiniPlayer: View {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 4) {
                         Text(song.title)
-                            .font(AppTheme.Typeface.title)
+                            .font(.system(.body, design: .rounded, weight: .bold))
                             .lineLimit(1)
                             .accessibilityIdentifier("miniPlayer.title")
                         if song.isExplicit == true {
@@ -85,7 +85,7 @@ struct MiniPlayer: View {
                     }
                     Text(song.artist)
                         .font(AppTheme.Typeface.bodySmall)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.primary.opacity(0.72))
                         .lineLimit(1)
                         .accessibilityIdentifier("miniPlayer.artist")
                 }
@@ -106,7 +106,7 @@ struct MiniPlayer: View {
                 player.next()
             } label: {
                 Image(systemName: AppSymbol.next)
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.system(size: 19, weight: .semibold))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -124,6 +124,12 @@ struct MiniPlayer: View {
             ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
                 shape.fill(.clear)
                     .modifier(AuvioGlass(shape: shape, reduceBlur: reduceBlur, tint: palette.accentColor, floatingCapsule: true))
+                    .overlay(alignment: .leading) {
+                        if !reduceBlur {
+                            shape.fill(LinearGradient(colors: [palette.accentColor.opacity(0.22), .clear, .clear],
+                                                      startPoint: .leading, endPoint: .trailing))
+                        }
+                    }
             }
         }
         .overlay(alignment: .bottom) {
@@ -165,7 +171,10 @@ struct MiniPlayer: View {
                 player.togglePlayPause()
             } label: {
                 Image(systemName: player.playWhenReady ? AppSymbol.pause : AppSymbol.play)
-                    .font(.system(size: 24, weight: .semibold))
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(Color(uiColor: .systemBackground))
+                    .frame(width: 36, height: 36)
+                    .background(Color.primary, in: Circle())
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -283,7 +292,8 @@ private struct MiniPlayerProgress: View {
         let fraction = duration > 0 ? min(max(position / duration, 0), 1) : 0
         GeometryReader { proxy in
             Capsule()
-                .fill(Color.primary.opacity(0.82))
+                .fill(LinearGradient(colors: [.primary.opacity(0.58), .primary],
+                                     startPoint: .leading, endPoint: .trailing))
                 .frame(width: proxy.size.width * fraction, height: 2)
         }
         .frame(height: 2)

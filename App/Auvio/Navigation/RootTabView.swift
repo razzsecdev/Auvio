@@ -332,14 +332,15 @@ private struct FloatingDock: View {
     @ViewBuilder private func selectionBubble(reduceBlur: Bool) -> some View {
         if #available(iOS 26, *), !materialOnly, !reduceBlur, !solid, contrast != .increased, motion.enabled {
             Capsule().fill(.clear)
-                .glassEffect(.regular.tint(Color.primary.opacity(0.12)).interactive(), in: Capsule())
+                .glassEffect(.regular.tint(tab.lightSource.opacity(0.22)).interactive(), in: Capsule())
                 .glassEffectID("selected", in: selection)
         } else {
             Capsule()
                 .fill(LinearGradient(colors: [
-                    .primary.opacity(contrast == .increased ? 0.30 : 0.22), .primary.opacity(0.12)
+                    .primary.opacity(contrast == .increased ? 0.30 : 0.19),
+                    tab.lightSource.opacity(0.25), .primary.opacity(0.10)
                 ], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(Capsule().strokeBorder(.white.opacity(0.20), lineWidth: 0.65))
+                .overlay(Capsule().strokeBorder(.white.opacity(0.33), lineWidth: 0.8))
                 .matchedGeometryEffect(id: "selected", in: selection)
         }
     }
@@ -354,11 +355,11 @@ private struct FloatingDock: View {
                 if condensed {
                     HStack(spacing: 0) {
                         Button(action: expand) {
-                            Image(systemName: tab.symbol)
+                            Image(systemName: tab.dockSymbol(selected: true))
                                 .font(.system(size: 21, weight: .semibold))
                                 .foregroundStyle(.primary)
                                 .frame(width: 48, height: 48)
-                                .modifier(AuvioGlass(shape: Circle(), reduceBlur: reduceBlur, floatingCapsule: true))
+                                .modifier(AuvioGlass(shape: Circle(), reduceBlur: reduceBlur, tint: tab.lightSource, floatingCapsule: true))
                                 .contentShape(Circle())
                         }
                         .buttonStyle(.plain)
@@ -377,10 +378,11 @@ private struct FloatingDock: View {
                                     router.select(item)
                                 } label: {
                                     VStack(spacing: 3) {
-                                        Image(systemName: item.symbol)
-                                            .font(.system(size: 21, weight: item == tab ? .semibold : .regular))
+                                        Image(systemName: item.dockSymbol(selected: item == tab))
+                                            .font(.system(size: 21, weight: item == tab ? .bold : .medium))
+                                            .frame(height: 23)
                                         if !compact {
-                                            Text(item.title).font(.caption2.weight(item == tab ? .bold : .medium))
+                                            Text(item.title).font(.system(.caption2, design: .rounded, weight: item == tab ? .bold : .medium))
                                                 .lineLimit(1).minimumScaleFactor(0.75)
                                         }
                                     }
@@ -400,7 +402,7 @@ private struct FloatingDock: View {
                             }
                         }
                         .padding(4)
-                        .modifier(AuvioGlass(shape: Capsule(), reduceBlur: reduceBlur, floatingCapsule: true))
+                        .modifier(AuvioGlass(shape: Capsule(), reduceBlur: reduceBlur, tint: tab.lightSource, floatingCapsule: true))
                         .animation(motion.selection, value: tab)
                         .padding(.horizontal, height == .compact ? 12 : 21)
                     }

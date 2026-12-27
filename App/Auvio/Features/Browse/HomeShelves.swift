@@ -89,8 +89,8 @@ struct HomeShelfCard: View {
         WithPerceptionTracking {
 
         VStack(alignment: .leading, spacing: 0) {
-            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.card, width: BrowseMetrics.shelfCardWidth,
-                           cornerRadius: item.shelfBrowseItem?.type == .artist ? BrowseMetrics.shelfCardWidth / 2 : 14)
+            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.card, width: BrowseMetrics.shelfCardWidth - 12,
+                           cornerRadius: item.shelfBrowseItem?.type == .artist ? BrowseMetrics.shelfCardWidth / 2 : 16)
                 .overlay(alignment: .bottomTrailing) {
                     if item.shelfBrowseItem?.type == .playlist {
                         Image(systemName: "music.note.list")
@@ -105,13 +105,18 @@ struct HomeShelfCard: View {
                 .font(BrowseFont.title)
                 .foregroundStyle(.primary)
                 .lineLimit(1)
-                .padding(.top, 10)
+                .padding(.top, 9)
+                    .padding(.horizontal, 5)
             Text(ShelfLocalization.cardSubtitle(item.subtitle))
                 .font(BrowseFont.body)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                    .padding(.horizontal, 5)
+                    .padding(.bottom, 5)
         }
+        .padding(6)
         .frame(width: BrowseMetrics.shelfCardWidth, alignment: .leading)
+        .auvioTile(radius: 22, tint: AppTab.home.lightSource)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: item.title))
@@ -194,51 +199,34 @@ struct HeroCard: View {
     var body: some View {
         WithPerceptionTracking {
 
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
         ArtworkPaletteReader(artwork: item.thumbnailUrl, artPixels: ArtworkSize.card) { palette in
             Color.clear
                 .frame(width: width, height: size.height)
                 .overlay {
-                    if item.shelfBrowseItem?.type == .playlist {
-                        // Float the original square sleeve above a matching vinyl edge.
-                        // The title sits on the colour field instead of covering the art.
-                        ZStack(alignment: .top) {
-                            LinearGradient(colors: [palette.accentColor, palette.washColor, palette.backgroundColor],
-                                           startPoint: .topLeading, endPoint: .bottomTrailing)
-                                .auvioGrooves(.white.opacity(0.18))
-                            ZStack {
-                                Circle().fill(.black.opacity(0.68))
-                                    .overlay(Circle().strokeBorder(.white.opacity(0.22), lineWidth: 1))
-                                    .overlay(Circle().inset(by: 6).stroke(.white.opacity(0.10)))
-                                    .overlay(Circle().inset(by: 12).stroke(.white.opacity(0.10)))
-                                    .offset(x: width * 0.14)
-                                ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.card, cornerRadius: 14)
-                                    .frame(width: width * 0.62, height: width * 0.62)
-                                    .rotationEffect(.degrees(-5))
-                                    .offset(x: -width * 0.07)
-                                    .shadow(color: .black.opacity(0.24), radius: 8, y: 5)
-                            }
-                            .frame(width: width * 0.62, height: width * 0.62)
-                            .padding(.top, min(width * 0.14, size.height * 0.09))
-                        }
-                    } else {
-                        ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0)
-                    }
+                    ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0)
                 }
                 .overlay {
                     LinearGradient(stops: [
-                        .init(color: .clear, location: 0.34),
-                        .init(color: palette.washColor.opacity(0.54), location: 0.74),
-                        .init(color: palette.washColor, location: 1)
+                        .init(color: .clear, location: 0.42),
+                        .init(color: palette.washColor.opacity(0.28), location: 0.70),
+                        .init(color: palette.backgroundColor, location: 1)
                     ], startPoint: .top, endPoint: .bottom)
                 }
-                .overlay {
-                    LinearGradient(colors: [.clear, .black.opacity(0.86)],
-                                   startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom)
+                .overlay(alignment: .topLeading) {
+                    if item.shelfBrowseItem?.type == .playlist {
+                        Image(systemName: "music.note.list")
+                            .font(.headline).foregroundStyle(.white)
+                            .frame(width: 36, height: 36)
+                            .background(.black.opacity(0.48), in: Circle())
+                            .overlay(Circle().strokeBorder(.white.opacity(0.41)))
+                            .padding(14).accessibilityHidden(true)
+                    }
                 }
                 .overlay(alignment: .bottomLeading) { caption }
                 .clipShape(shape)
-                .overlay(shape.strokeBorder(.white.opacity(0.16)))
+                .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.46), .clear, .white.opacity(0.23)],
+                                                            startPoint: .topLeading, endPoint: .bottomTrailing)))
                 .contentShape(shape)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
@@ -250,27 +238,31 @@ struct HeroCard: View {
     }
 
     private var caption: some View {
-        HStack(alignment: .bottom, spacing: 8) {
+        HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(item.title).font(.title2.bold()).lineLimit(2)
+                Text(item.title).font(.system(.title2, design: .rounded, weight: .bold)).lineLimit(2)
                 if !item.subtitle.isEmpty {
                     Text(ShelfLocalization.cardSubtitle(item.subtitle))
-                        .font(.subheadline).lineLimit(2)
+                        .font(.subheadline).lineLimit(1)
                         .foregroundStyle(.white.opacity(0.85))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if item.shelfSong != nil || item.shelfBrowseItem != nil {
                 Image(systemName: item.shelfSong != nil ? AppSymbol.play : "chevron.forward")
-                    .font(.headline)
-                    .frame(width: 44, height: 44)
-                    .modifier(AuvioGlass(shape: Circle()))
-                    .environment(\.colorScheme, .dark)
+                    .font(.headline.bold()).foregroundStyle(.black)
+                        .frame(width: 40, height: 40)
+                        .background(.white, in: Circle())
                     .accessibilityHidden(true)
             }
         }
         .foregroundStyle(.white)
-        .padding(16)
+        .padding(.leading, 15)
+        .padding(.trailing, 10)
+        .padding(.vertical, 12)
+        .modifier(AuvioGlass(shape: RoundedRectangle(cornerRadius: 22, style: .continuous)))
+        .environment(\.colorScheme, .dark)
+        .padding(9)
     }
 }
 
@@ -351,7 +343,7 @@ private struct RecentTrackRow: View {
         WithPerceptionTracking {
 
         HStack(spacing: 12) {
-            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.row, width: 48, cornerRadius: 7)
+            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.row, width: 48, cornerRadius: 13)
             VStack(alignment: .leading, spacing: 0) {
                 Text(item.title)
                     .font(BrowseFont.title)
@@ -377,7 +369,9 @@ private struct RecentTrackRow: View {
                 .accessibilityLabel(L10n.more)
             }
         }
-        .padding(.vertical, 4)
+        .padding(6)
+        .auvioTile(radius: 19, tint: AppTab.home.lightSource)
+        .padding(.vertical, 3)
         .contentShape(Rectangle())
         .onTapGesture { onOpen(item) }
         .onLongPressGesture(minimumDuration: 0.4) { onMenu?(item) }

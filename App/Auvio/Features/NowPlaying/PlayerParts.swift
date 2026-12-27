@@ -32,35 +32,47 @@ struct PlayerTopStrip: View {
     var body: some View {
         WithPerceptionTracking {
 
-        ZStack(alignment: .top) {
+        HStack(spacing: 10) {
             Button(action: onClose) {
-                Capsule()
-                    .fill(Color.white.opacity(0.7))
-                    .frame(width: 38, height: 5)
-                    .shadow(color: .black.opacity(0.25), radius: 2)
-                    .frame(width: 88, height: 18)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .modifier(AuvioGlass(shape: Circle(), interactive: true))
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L10n.close)
             .accessibilityIdentifier("nowPlaying.close")
+            Spacer(minLength: 0)
             if let caption, captionVisible {
                 Button(action: onCaption) {
                     Text(caption)
-                        .font(.caption.weight(.semibold))
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
                         .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
                         .lineLimit(1)
-                        .padding(.horizontal, NowPlayingLayout.gutter)
+                        .padding(.horizontal, 14)
+                        .frame(height: 30)
+                        .background(.black.opacity(0.42), in: Capsule())
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.24)))
+                        .frame(height: 44)
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 15)
                 .transition(.opacity)
                 .accessibilityIdentifier("nowPlaying.playingFrom")
             }
+            Spacer(minLength: 0)
+            Image("AuvioMark")
+                .resizable().scaledToFit()
+                .frame(width: 32, height: 32)
+                .frame(width: 44)
+                .shadow(color: .black.opacity(0.36), radius: 3, y: 1)
+                .accessibilityHidden(true)
         }
+        .padding(.horizontal, 16)
         .frame(maxWidth: .infinity)
-        .frame(height: 34, alignment: .top)
+        .frame(height: 34)
 
         }
     }
@@ -112,7 +124,7 @@ struct PlayerCredits: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: compact ? 0 : 1) {
                 HStack(spacing: 6) {
-                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .title2.weight(.bold), enabled: !compact)
+                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .system(.title2, design: .rounded, weight: .bold), enabled: !compact)
                         .accessibilityIdentifier("nowPlaying.title")
                     if song.isExplicit == true {
                         Image(systemName: AppSymbol.explicit)
@@ -127,7 +139,11 @@ struct PlayerCredits: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 0) {
                         ForEach(Array(artists.enumerated()), id: \.offset) { index, artist in
-                            if index > 0 { Text(", ") }
+                            if index > 0 {
+                                Circle().fill(.white.opacity(0.52))
+                                    .frame(width: 3, height: 3)
+                                    .padding(.horizontal, 8).accessibilityHidden(true)
+                            }
                             if let id = artist.browseId {
                                 Button(artist.name) { open(id) }
                                     .buttonStyle(.plain)
@@ -139,7 +155,7 @@ struct PlayerCredits: View {
                     }
                     .lineLimit(1)
                     .font(compact ? .subheadline : .body.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(.white.opacity(0.84))
                 }
                 .accessibilityIdentifier("nowPlaying.artist")
                 .task(id: song.videoId) {

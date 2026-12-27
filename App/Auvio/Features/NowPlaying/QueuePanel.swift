@@ -222,14 +222,15 @@ private struct QueueRowView: View {
             }
             // Clipped to its 44pt square as Android's AsyncImage is: ArtworkImage lays out at the
             // filled image's own aspect ratio, so wide (video) art otherwise spills over the title.
-            ArtworkImage(song: row.song, pixels: ArtworkSize.row, cornerRadius: 6)
+            ArtworkImage(song: row.song, pixels: ArtworkSize.row, cornerRadius: 13)
                 .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(.white.opacity(0.22)))
             VStack(alignment: .leading, spacing: 2) {
                 ExplicitSongTitle(song: row.song, font: .body.weight(.semibold), color: .white.opacity(isCurrent ? 1 : 0.92))
                 Text(row.song.artist)
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.white.opacity(0.72))
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -254,7 +255,13 @@ private struct QueueRowView: View {
         .contentShape(Rectangle())
         // Disabled rather than ignored while the host holds the queue.
         .onTapGesture { if !locked { onJump() } }
-        .listRowBackground(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(isCurrent ? 0.10 : 0)))
+        .listRowBackground(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color.white.opacity(isCurrent ? 0.16 : 0.025))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(.white.opacity(isCurrent ? 0.32 : 0)))
+                .padding(.vertical, 2)
+        )
         .listRowSeparator(.hidden)
         .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
         .accessibilityElement(children: .combine)

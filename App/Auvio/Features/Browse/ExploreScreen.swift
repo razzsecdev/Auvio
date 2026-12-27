@@ -44,15 +44,15 @@ struct ExploreScreen: View {
             }
             .auvioTabContent()
         }
-        .background(AppTheme.canvas)
+        .background(AuvioCanvas(tab: .explore))
         .refreshable { await explore.refresh(model.repository) }
         #if DEBUG
         .auvioOnChange(of: explore.state.value?.first?.items.first) { _, first in
             if let first, BrowseDebugLaunch.take("moodGenre") != nil { model.router.open(.moodGenre(first)) }
         }
         #endif
-        .navigationTitle(L10n.explore)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             guard !explore.hasLoaded else { return }
             reload()
@@ -86,7 +86,7 @@ struct MoodGenreGrid: View {
     let section: MoodGenreSection
     let onOpen: (MoodGenre) -> Void
 
-    private static let columns = [GridItem(.adaptive(minimum: 136, maximum: 260), spacing: 12)]
+    private static let columns = [GridItem(.adaptive(minimum: 136, maximum: 252), spacing: 12)]
 
     var body: some View {
         WithPerceptionTracking {
@@ -112,39 +112,51 @@ struct MoodGenreTile: View {
     let item: MoodGenre
     let onTap: () -> Void
 
-    @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
         WithPerceptionTracking {
 
         let color = MoodColor.color(for: item.title)
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
         Button(action: onTap) {
-            Text(item.title)
-                .font(.headline.bold())
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(14)
-                .frame(maxWidth: .infinity, minHeight: 114, alignment: .bottomLeading)
-                .background {
-                    LinearGradient(colors: [color.darkened(0.44), color],
-                                   startPoint: .bottomLeading, endPoint: .topTrailing)
-                        .auvioGrooves(.white.opacity(0.23))
-                        .overlay(alignment: .topTrailing) {
-                            if let artwork = item.thumbnailUrl {
-                                ArtworkImage(artwork, pixels: ArtworkSize.card, cornerRadius: 12)
-                                    .frame(width: 84, height: 84)
-                                    .rotationEffect(.degrees(layoutDirection == .rightToLeft ? -12 : 12))
-                                    .offset(x: layoutDirection == .rightToLeft ? -8 : 8, y: -6)
-                            }
-                        }
-                        .overlay(LinearGradient(colors: [.black.opacity(0.06), .black.opacity(0.68)],
-                                                startPoint: .top, endPoint: .bottom))
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top) {
+                    if let artwork = item.thumbnailUrl {
+                        ArtworkImage(artwork, pixels: ArtworkSize.card, cornerRadius: 33)
+                            .frame(width: 66, height: 66)
+                            .overlay(Circle().strokeBorder(.white.opacity(0.33)))
+                            .background(Circle().fill(.black.opacity(0.20)).padding(-5))
+                    } else {
+                        Image(systemName: "waveform").font(.title2.weight(.medium))
+                            .frame(width: 66, height: 66)
+                            .background(.white.opacity(0.15), in: Circle())
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "arrow.up.forward")
+                        .font(.system(size: 13, weight: .semibold))
+                        .frame(width: 26, height: 26)
+                        .background(.white.opacity(0.15), in: Circle())
                 }
-                .clipShape(shape)
-                .overlay(shape.strokeBorder(.white.opacity(0.16)))
-                .contentShape(shape)
+                .accessibilityHidden(true)
+                Spacer(minLength: 16)
+                Text(item.title)
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(.white)
+            .padding(15)
+            .frame(maxWidth: .infinity, minHeight: 142, alignment: .bottomLeading)
+            .background {
+                LinearGradient(colors: [color, color.darkened(0.60)],
+                               startPoint: .topTrailing, endPoint: .bottomLeading)
+                    .auvioRibbon(.white.opacity(0.20))
+                    .overlay(LinearGradient(colors: [.black.opacity(0.06), .black.opacity(0.55)],
+                                            startPoint: .top, endPoint: .bottom))
+            }
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(.white.opacity(0.25)))
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.title)

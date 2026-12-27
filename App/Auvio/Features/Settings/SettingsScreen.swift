@@ -592,8 +592,12 @@ extension AutomixPerformanceMode {
 /// Version, support links and upstream credit at the end of Settings.
 private struct SettingsColophon: View {
     var body: some View {
-        Text("Auvio \(SettingsBackup.appVersion)")
-            .font(.headline)
+        HStack(spacing: 8) {
+            Image("AuvioMark").resizable().scaledToFit().frame(width: 32, height: 32)
+                .accessibilityHidden(true)
+            Text("Auvio \(SettingsBackup.appVersion)")
+                .font(.system(.headline, design: .rounded, weight: .bold))
+        }
         resource("GitHub", symbol: "chevron.left.forwardslash.chevron.right", url: "https://github.com/razzsecdev/Auvio")
         resource("razzsecdev", symbol: "person.crop.circle", url: "https://github.com/razzsecdev")
         resource("Telegram @RAZZiPA", symbol: "paperplane.fill", url: "https://t.me/RAZZiPA")
@@ -606,8 +610,14 @@ private struct SettingsColophon: View {
 
     private func resource(_ title: String, symbol: String, url: String) -> some View {
         Link(destination: URL(string: url)!) {
-            Label(title, systemImage: symbol)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            HStack {
+                Label(title, systemImage: symbol)
+                Spacer()
+                Image(systemName: "arrow.up.forward")
+                    .font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)

@@ -182,7 +182,7 @@ struct LandscapePlayer: View {
                         pausedForTransition: router.nowPlaying.isMoving,
                         onCanvasRendered: { model.canvas.rendered = $0 }
                     )
-                    .docked(open: rect, shape: ArtworkShape(corner: 10, castsShadow: image != nil), pose: pose)
+                    .docked(open: rect, shape: ArtworkShape(corner: min(rect.width * 0.12, 28), castsShadow: image != nil), pose: pose)
                     .animation(.timingCurve(0.215, 0.61, 0.355, 1, duration: 0.5), value: player.playWhenReady)
                     .animation(.timingCurve(0.215, 0.61, 0.355, 1, duration: 0.5), value: model.scrub.scrubbing)
                     if settings.showNerdStats && !model.panes.panelOpen {
@@ -215,10 +215,12 @@ struct LandscapePlayer: View {
                     PlayerPlaybackOrigin.open(song: song, player: player, router: router, model: model)
                 } label: {
                     Text(caption)
-                        .font(.caption2.weight(.semibold))
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
                         .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
                         .lineLimit(1)
+                        .padding(.horizontal, 12).padding(.vertical, 5)
+                        .background(.black.opacity(0.35), in: Capsule())
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.24)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("nowPlaying.playingFrom")

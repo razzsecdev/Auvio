@@ -54,7 +54,11 @@ struct SongActionsSheet: View {
                         rows(palette: palette)
                     }
                 }
-                .padding(.top, 12)
+                .padding(.vertical, 6)
+                .modifier(AuvioGlass(shape: RoundedRectangle(cornerRadius: 28, style: .continuous),
+                                     tint: palette.accentColor))
+                .padding(.horizontal, 12)
+                .padding(.top, 15)
                 .padding(.bottom, 24)
             }
             .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)

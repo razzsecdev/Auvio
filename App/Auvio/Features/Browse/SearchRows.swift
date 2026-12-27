@@ -28,8 +28,8 @@ struct SearchFilterPills: View {
                             .foregroundStyle(selected ? Color(.systemBackground) : Color.primary)
                             .padding(.horizontal, 15)
                             .frame(minHeight: 36)
-                            .background(selected ? Color.primary : AppTheme.surface, in: Capsule())
-                            .overlay(Capsule().strokeBorder(Color.primary.opacity(selected ? 0 : 0.12), lineWidth: 0.75))
+                            .background(selected ? Color.primary : AppTheme.surface.opacity(0.68), in: Capsule())
+                            .overlay(Capsule().strokeBorder(selected ? Color.clear : AppTab.search.lightSource.opacity(0.38), lineWidth: 0.8))
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -190,7 +190,7 @@ struct RecentSearchRow: View {
 
         HStack(spacing: 12) {
             CroppedArtwork(raw: entity.artworkUrl, pixels: ArtworkSize.row, width: 48,
-                           cornerRadius: entity.entityType == .artist ? 24 : AppTheme.artCorner,
+                           cornerRadius: entity.entityType == .artist ? 24 : 15,
                            placeholderSymbol: entity.entityType == .artist ? AppSymbol.artist : AppSymbol.musicNote)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entity.title)
@@ -205,8 +205,10 @@ struct RecentSearchRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onRemove) {
                 Image(systemName: AppSymbol.close)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(.secondary)
+                    .frame(width: 26, height: 26)
+                    .background(.primary.opacity(0.08), in: Circle())
                     .frame(width: 44, height: 44)
                     .contentShape(Circle())
             }
@@ -214,9 +216,12 @@ struct RecentSearchRow: View {
             .accessibilityLabel(L10n.recentSearchRemove(entity.title))
             .accessibilityIdentifier("search.recent.remove")
         }
-        .padding(.leading, BrowseMetrics.gutter)
-        .padding(.trailing, 8)
-        .padding(.vertical, 6)
+        .padding(.leading, 7)
+        .padding(.trailing, 4)
+        .padding(.vertical, 7)
+        .auvioTile(radius: 22, tint: AppTab.search.lightSource)
+        .padding(.horizontal, BrowseMetrics.gutter)
+        .padding(.vertical, 4)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
         .accessibilityElement(children: .contain)
@@ -251,14 +256,15 @@ struct TopResultCard: View {
             ? AnyLayout(VStackLayout(spacing: 8))
             : AnyLayout(HStackLayout(spacing: 10))
         VStack(alignment: .leading, spacing: 0) {
-            Text(BrowseStrings.topResult)
+            Label(BrowseStrings.topResult, systemImage: "sparkles")
                 .font(.caption.bold())
                 .textCase(.uppercase).tracking(1.4)
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: 14) {
                 if !typeSize.isAccessibilitySize {
-                    CroppedArtwork(raw: song.thumbnailUrl, pixels: ArtworkSize.row, width: 72, cornerRadius: 17)
+                    CroppedArtwork(raw: song.thumbnailUrl, pixels: ArtworkSize.card, width: 84, cornerRadius: 21)
+                        .overlay(RoundedRectangle(cornerRadius: 21, style: .continuous).strokeBorder(.white.opacity(0.36)))
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(song.title)
@@ -276,6 +282,8 @@ struct TopResultCard: View {
                     Image(systemName: AppSymbol.more)
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.primary)
+                        .frame(width: 40, height: 40)
+                        .background(.primary.opacity(0.09), in: Circle())
                         .frame(width: 48, height: 48)
                         .contentShape(Circle())
                 }
@@ -300,14 +308,14 @@ struct TopResultCard: View {
         .padding(16)
         .background {
             ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
-                LinearGradient(colors: [palette.accentColor.opacity(0.22), .clear],
+                LinearGradient(colors: [palette.accentColor.opacity(0.33), AppTab.search.lightSource.opacity(0.10)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                     .background(AppTheme.surface)
-                    .auvioGrooves(.primary.opacity(0.045))
+                    .auvioRibbon(.primary.opacity(0.07))
             }
         }
         .clipShape(shape)
-        .overlay(shape.strokeBorder(.primary.opacity(0.09)))
+        .overlay(shape.strokeBorder(.white.opacity(0.32)))
         .contentShape(shape)
         .onTapGesture(perform: onPlay)
         .onLongPressGesture(minimumDuration: 0.4) {

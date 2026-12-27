@@ -93,7 +93,7 @@ struct HomeScreen: View {
                 await feed.refresh(model.repository, listener: model.accounts.listenerKey, signedIn: model.accounts.isSignedIn)
             }
         }
-        .background(AppTheme.canvas)
+        .background(AuvioCanvas(tab: .home))
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -217,6 +217,8 @@ struct SignInBanner: View {
             HStack(spacing: 12) {
                 Image(systemName: "person.badge.plus")
                     .font(.body.weight(.medium))
+                        .frame(width: 30, height: 30)
+                        .background(AppTab.home.lightSource.opacity(0.22), in: Circle())
                 ViewThatFits(in: .horizontal) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L10n.signInYoutubeMusic).font(BrowseFont.title)
@@ -239,7 +241,7 @@ struct SignInBanner: View {
             .multilineTextAlignment(.leading)
             .frame(minHeight: 44)
             .padding(.horizontal, 14)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .auvioTile(radius: 22, tint: AppTab.home.lightSource)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -289,8 +291,8 @@ private struct AuvioMasthead: View {
                 .frame(width: 48, height: 48)
                 .accessibilityHidden(true)
             Text(verbatim: "Auvio")
-                .font(.largeTitle.weight(.bold))
-                .tracking(-1)
+                .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                    .tracking(-1.3)
                 .lineLimit(1)
                 .minimumScaleFactor(0.62)
                 .accessibilityAddTraits(.isHeader)
@@ -298,7 +300,7 @@ private struct AuvioMasthead: View {
             TopBarDownloadButton()
         }
         .padding(.horizontal, AppTheme.gutter)
-        .padding(.bottom, 20)
+        .padding(.bottom, 14)
         .modifier(MastheadScale(enabled: motion.enabled))
     }
 }

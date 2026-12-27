@@ -43,7 +43,8 @@ struct SettingsIcon: View {
             .font(.system(size: glyph, weight: .medium))
             .foregroundStyle(.white)
             .frame(width: box, height: box)
-            .background(accent.gradient, in: RoundedRectangle(cornerRadius: box * 0.28, style: .continuous))
+            .background(accent.gradient, in: Circle())
+            .overlay(Circle().strokeBorder(.white.opacity(0.35)))
             .accessibilityHidden(true)
 
         }
@@ -470,11 +471,12 @@ struct SettingsGroup<Content: View>: View {
             // Android's row padding: 16 either side, 12 above and below a 28 pt line (52 pt rows).
             content()
                 .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                .listRowBackground(AppTheme.surface.opacity(0.83))
         } header: {
             Group {
                 if let header {
-                    Text(header.uppercased(with: LanguageBundle.locale))
-                        .font(.caption2.weight(.semibold))
+                    Text(header)
+                        .font(.system(.subheadline, design: .rounded, weight: .bold))
                         .foregroundStyle(.secondary)
                         .textCase(nil)
                         .accessibilityAddTraits(.isHeader)
@@ -503,6 +505,8 @@ extension View {
     /// (carried by the group headers) and its 52 pt minimum row height.
     func settingsGroupList() -> some View {
         listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(AuvioCanvas(tab: .library))
             .auvioListSectionSpacing(0)
             .environment(\.defaultMinListRowHeight, 0)
     }

@@ -53,7 +53,8 @@ struct PlayerThinSlider: View {
                 }
                 let filled = width * min(max(value, 0), 1)
                 if filled > 0 && !loading {
-                    Capsule().fill(Color.white.opacity(0.92))
+                    Capsule().fill(LinearGradient(colors: [.white.opacity(0.74), .white],
+                                                    startPoint: .leading, endPoint: .trailing))
                         .frame(width: min(max(filled, height), width))
                         .transition(.opacity)
                 }
@@ -161,7 +162,7 @@ struct PlayerScrubberView: View {
                     Text(duration > 0 ? labels.remaining : "--:--")
                 }
                 .font(.caption.weight(.medium).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.white.opacity(0.76))
                 if let badge {
                     PlayerQualityBadgeView(badge: badge)
                         .padding(.horizontal, 44)
@@ -276,10 +277,10 @@ struct PlayerTransportRow: View {
     var body: some View {
         WithPerceptionTracking {
 
-        let skip: CGFloat = compact ? 30 : 36
-        let play: CGFloat = compact ? 36 : 46
+        let skip: CGFloat = compact ? 22 : 25
+        let play: CGFloat = compact ? 23 : 28
         let touch: CGFloat = compact ? 64 : 84
-        HStack {
+        HStack(spacing: 0) {
             Spacer(minLength: 0)
             Button {
                 Haptics.shared.play(.skipPrevious)
@@ -301,8 +302,15 @@ struct PlayerTransportRow: View {
                         onPlayPause()
                     } label: {
                         Image(systemName: isPlaying ? AppSymbol.pause : AppSymbol.play)
-                            .font(.system(size: play))
+                            .font(.system(size: play, weight: .bold))
+                            .foregroundStyle(.black)
                             .auvioReplaceTransition()
+                            .offset(x: isPlaying ? 0 : 1.5)
+                            .frame(width: touch - 14, height: touch - 14)
+                            .background(LinearGradient(colors: [.white, .white.opacity(0.85)],
+                                                       startPoint: .top, endPoint: .bottom), in: Circle())
+                            .overlay(Circle().strokeBorder(.white.opacity(0.90)))
+                            .shadow(color: .black.opacity(0.20), radius: 5, y: 3)
                             .frame(width: touch, height: touch)
                     }
                     .accessibilityLabel(isPlaying ? L10n.pause : L10n.play)
@@ -323,6 +331,7 @@ struct PlayerTransportRow: View {
             .accessibilityIdentifier("nowPlaying.next")
             Spacer(minLength: 0)
         }
+        .modifier(AuvioGlass(shape: Capsule(), tint: .white, floatingCapsule: true))
         .buttonStyle(PlayerGlyphButtonStyle())
         .foregroundStyle(.white)
         .animation(.easeOut(duration: 0.2), value: previousEnabled)
@@ -334,6 +343,7 @@ struct PlayerTransportRow: View {
 
 /// A glyph that dips when pressed, with a soft disc behind it, as Apple Music's transport does.
 struct PlayerGlyphButtonStyle: ButtonStyle {
+    private var motion = AuvioMotion()
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(
@@ -341,8 +351,8 @@ struct PlayerGlyphButtonStyle: ButtonStyle {
                     .fill(Color.white.opacity(configuration.isPressed ? 0.12 : 0))
                     .padding(6)
             )
-            .scaleEffect(configuration.isPressed ? 0.86 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && motion.enabled ? 0.92 : 1)
+            .animation(motion.selection, value: configuration.isPressed)
             .contentShape(Rectangle())
     }
 }
@@ -365,7 +375,7 @@ struct PlayerVolumeRow: View {
             Image(systemName: "speaker.wave.3.fill")
         }
         .font(.footnote)
-        .foregroundStyle(.white.opacity(0.5))
+        .foregroundStyle(.white.opacity(0.72))
         .accessibilityElement(children: .contain)
 
         }
@@ -462,9 +472,9 @@ struct PlayerCircleGlyph: View {
         Image(systemName: symbol)
             .font(.system(size: 16, weight: .semibold))
             .auvioReplaceTransition()
-            .foregroundStyle(.white)
-            .frame(width: 34, height: 34)
-            .modifier(AuvioGlass(shape: Circle(), tint: active ? .white : .clear, interactive: true))
+            .foregroundStyle(active ? Color.pink : Color.white)
+            .frame(width: 39, height: 39)
+            .modifier(AuvioGlass(shape: Circle(), tint: active ? .pink : .clear, interactive: true))
             .frame(width: 44, height: 44)
             .contentShape(Circle())
             .animation(.easeOut(duration: 0.18), value: active)
@@ -520,7 +530,7 @@ struct PlayerActionRow: View {
     var body: some View {
         WithPerceptionTracking {
 
-        HStack {
+        HStack(spacing: 0) {
             BottomGlyph(symbol: AppSymbol.lyricsQuote, highlighted: panes.lyricsOpen,
                         label: panes.lyricsOpen ? L10n.closeLyrics : L10n.openLyrics) {
                 Haptics.shared.play(.tap)
@@ -535,11 +545,11 @@ struct PlayerActionRow: View {
                     Haptics.shared.play(.tap)
                     onOpenOutput()
                 } label: {
-                    VStack(spacing: 4) {
+                    HStack(spacing: 8) {
                         Image(systemName: outputSymbol)
-                            .font(.system(size: 23, weight: .medium))
+                            .font(.system(size: 17, weight: .semibold))
                             .auvioReplaceTransition()
-                            .frame(height: 28)
+                            .frame(width: 22)
                         Group {
                             if shines {
                                 PlayerShimmerText(text: outputName, font: .caption.weight(.semibold))
@@ -551,9 +561,11 @@ struct PlayerActionRow: View {
                         .truncationMode(.middle)
                         .accessibilityIdentifier("nowPlaying.outputCaption")
                     }
-                    .foregroundStyle(.white.opacity(0.9))
-                    .frame(maxWidth: 220, minHeight: 56)
-                    .contentShape(Rectangle())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .frame(maxWidth: 210, minHeight: 46)
+                    .modifier(AuvioGlass(shape: Capsule(), tint: .white, interactive: true))
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L10n.audioOutput)
@@ -629,9 +641,10 @@ private struct BottomGlyph: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 21, weight: .medium))
-                .foregroundStyle(.white.opacity(highlighted ? 1 : 0.75))
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(Color.white.opacity(highlighted ? 0.2 : 0)))
+                .foregroundStyle(.white)
+                .frame(width: 46, height: 46)
+                .modifier(AuvioGlass(shape: Circle(), tint: highlighted ? .white : .clear, interactive: true))
+                .overlay(Circle().strokeBorder(.white.opacity(highlighted ? 0.9 : 0), lineWidth: 2))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

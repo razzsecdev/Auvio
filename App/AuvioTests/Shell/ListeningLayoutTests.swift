@@ -9,6 +9,15 @@ import XCTest
 final class ListeningLayoutTests: XCTestCase {
     private var tablet: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
+    func testDockIconsResolveOnTheInstalledSystem() {
+        for selected in [false, true] {
+            let names = AppTab.allCases.map { $0.dockSymbol(selected: selected) }
+            XCTAssertEqual(Set(names).count, AppTab.allCases.count)
+            for symbol in names {
+                XCTAssertNotNil(UIImage(systemName: symbol), "Missing dock symbol \(symbol)")
+            }
+        }
+    }
     func testLeadCardAdaptsToShortAndTallViewports() {
         let layouts: [(CGFloat, CGFloat)] = [(375, 281), (414, 389), (440, 510), (820, 818)]
         for (width, heightLimit) in layouts {
@@ -332,6 +341,14 @@ final class ListeningLayoutTests: XCTestCase {
                                   "Output missing from \(stage.renderedLabels)")
         XCTAssertGreaterThanOrEqual(route.accessibilityFrame.height, 44)
         XCTAssertFalse(route.accessibilityValue?.isEmpty ?? true)
+        let lyrics = try XCTUnwrap(stage.dockElement("nowPlaying.lyrics", buttonLabel: L10n.openLyrics))
+        let queue = try XCTUnwrap(stage.dockElement("nowPlaying.queue", buttonLabel: L10n.upNext))
+        for button in [lyrics, queue] {
+            XCTAssertGreaterThanOrEqual(button.accessibilityFrame.width, 44)
+            XCTAssertGreaterThanOrEqual(button.accessibilityFrame.height, 44)
+            XCTAssertFalse(route.accessibilityFrame.intersects(button.accessibilityFrame),
+                           "The route picker cannot cover a pane button")
+        }
         XCTAssertNil(stage.dockElement("nowPlaying.listenTogether"))
     }
 

@@ -55,9 +55,16 @@ private struct ReplayBanner: View {
 
         Button(action: action) {
             HStack(spacing: 12) {
+                Image(systemName: "chart.bar.fill")
+                    .font(.system(size: 19, weight: .semibold))
+                    .frame(width: 42, height: 42)
+                    .foregroundStyle(.white)
+                    .background(.white.opacity(0.17), in: Circle())
+                    .overlay(Circle().strokeBorder(.white.opacity(0.42)))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.yourReplay)
-                        .font(CollectionsType.titleLarge)
+                        .font(.system(.title3, design: .rounded, weight: .bold))
                         .foregroundStyle(.white)
                     Text(L10n.replaySubtitle)
                         .font(CollectionsType.bodySmall)
@@ -76,14 +83,14 @@ private struct ReplayBanner: View {
             .background {
                 ZStack {
                     ReplayBannerMesh()
-                    // Light, and running the other way from the mesh's own scrim: just enough under
-                    // the words at the leading end, almost nothing over the colour at the trailing end.
-                    LinearGradient(colors: [.black.opacity(0.34), .black.opacity(0.12), .clear],
+                        .auvioRibbon(.white.opacity(0.22))
+                    LinearGradient(colors: [.black.opacity(0.48), .black.opacity(0.36), .black.opacity(0.15)],
                                    startPoint: .leading, endPoint: .trailing)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.32)))
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("library.replay")

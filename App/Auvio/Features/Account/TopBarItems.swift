@@ -72,6 +72,11 @@ private struct AppTopBarItems: ViewModifier {
             content.toolbar(.hidden, for: .navigationBar)
         } else {
             content.toolbar {
+                if placement.route == nil {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        AuvioPageTitle(tab: placement.tab)
+                    }
+                }
                 if placement.showsItems {
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         if placement.showsHistory {
