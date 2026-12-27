@@ -126,9 +126,7 @@ struct TopBarAccountButton: View {
         WithPerceptionTracking {
 
         let identity = AccountIdentity(model.accounts)
-        AccountAvatar(url: identity.signedIn ? identity.account?.thumbnailUrl : nil, size: floating ? 34 : Self.avatarSize)
-            .frame(width: floating ? 48 : 40, height: floating ? 48 : 40)
-            .modifier(AuvioGlass(shape: Circle(), interactive: true))
+        avatar(identity)
             .frame(width: floating ? 48 : 44, height: floating ? 48 : 44)
             .contentShape(Rectangle())
             .offset(y: nudge)
@@ -154,6 +152,19 @@ struct TopBarAccountButton: View {
             }
             .accessibilityIdentifier("topBar.account")
 
+        }
+    }
+
+    @ViewBuilder
+    private func avatar(_ identity: AccountIdentity) -> some View {
+        let image = AccountAvatar(url: identity.signedIn ? identity.account?.thumbnailUrl : nil,
+                                  size: floating ? 34 : Self.avatarSize)
+            .frame(width: floating ? 48 : 40, height: floating ? 48 : 40)
+        if #available(iOS 26, *), !floating {
+            // The navigation bar already supplies glass behind this item.
+            image
+        } else {
+            image.modifier(AuvioGlass(shape: Circle(), interactive: true))
         }
     }
 

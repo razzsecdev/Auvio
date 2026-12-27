@@ -620,6 +620,7 @@ final class SyncedLyricsPanelTests: XCTestCase {
         func play(from: Int, to: Int) {
             clock.reset(positionMs: from, isPlaying: true)
             var last: (tops: [CGFloat], at: Date)?
+            var samples = 0
             while clock.positionMs < to {
                 RunLoop.main.run(until: Date().addingTimeInterval(0.008))
                 // A row's layer seen before its first commit reads as the window's origin: skipped.
@@ -627,13 +628,22 @@ final class SyncedLyricsPanelTests: XCTestCase {
                 let now = Date()
                 guard tops.count == below.count else { last = nil; continue }
                 if let last {
+                    samples += 1
                     let maximumTravel = CGFloat(1_400 * now.timeIntervalSince(last.at) + 8)
                     for ((text, was), top) in zip(zip(below, last.tops), tops) where abs(top - was) > maximumTravel {
-                        jumps.append("\(text) \(Int(was - 120)) to \(Int(top - 120)) at \(clock.positionMs) ms")
+                        let modelTop = host.lyricsVoice(text)?.convert(CGPoint.zero, to: host.view.window).y ?? 0
+                        jumps.append("\(text) \(Int(was - 120)) to \(Int(top - 120)) at \(clock.positionMs) ms, layout \(Int(modelTop - 120))")
+                        if jumps.count == 1 {
+                            let image = UIGraphicsImageRenderer(bounds: host.view.bounds).image { _ in
+                                host.view.drawHierarchy(in: host.view.bounds, afterScreenUpdates: false)
+                            }
+                            add(XCTAttachment(image: image))
+                        }
                     }
                 }
                 last = (tops, now)
             }
+            XCTAssertGreaterThan(samples, 2, "Each side of the break needs consecutive on-screen samples")
         }
         play(from: 2_900, to: 4_200)    // the page moves onto the break and the dots open
         uiSnapshot(host, "lyrics-break-open")

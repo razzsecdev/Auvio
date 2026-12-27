@@ -901,6 +901,10 @@ private struct LyricRow: View {
         // The lane the other voice sings in, kept clear.
         .padding(.leading, duet && alignEnd ? LyricsPanelMetrics.duetLane : 0)
         .padding(.trailing, duet && !alignEnd ? LyricsPanelMetrics.duetLane : 0)
+        // Keep the lead, backing and glow together when the blur and opacity
+        // reach their identity values. The scroll and stagger move the row
+        // outside this group, independently of the text effects.
+        .compositingGroup()
         .opacity(alpha)
         .blur(radius: blur)
         .animation(LyricMotion.easing(milliseconds: 400, reduceMotion: systemReduceMotion), value: alpha)

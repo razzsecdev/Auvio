@@ -1,4 +1,4 @@
-# Check launch after package changes or on demand. Use the same SDK as the device IPA.
+# Check launch after project, shell or package changes. Use the same SDK as the device IPA.
 name: Compatibility
 
 on:
@@ -13,6 +13,9 @@ on:
       - App/Auvio/*.icon/**
       - App/Auvio/Assets.xcassets/AppIconPreviews/**
       - App/Auvio/Support/IOS16Compatibility.swift
+      - App/Auvio.xcodeproj/project.pbxproj
+      - App/Auvio/Navigation/RootTabView.swift
+      - App/Auvio/Features/Account/TopBarItems.swift
 
 permissions:
   contents: read

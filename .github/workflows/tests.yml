@@ -150,6 +150,8 @@ jobs:
             -only-testing:AuvioTests/SyncedLyricsPanelTests/testABreakOpensAndClosesWithThePageAndTheLineAfterItRestsAtTheFollowTop \
             -only-testing:AuvioTests/SyncedLyricsPanelTests/testALineSyncedLinesBrightnessCrossfadesInsteadOfPopping \
             -only-testing:AuvioTests/SyncedLyricsPanelTests/testMeasuringAProposedLineLeavesTheCurrentFadeAlone \
+            -only-testing:AuvioTests/LyricsPanelShiftTests/testTheFollowedLineRestsAtTheSameHeightWhateverItsHeight \
+            -only-testing:AuvioTests/PlayerDockTests/testDraggingAllTheWayDownKeepsThePlayerBelowTheWindow \
             -only-testing:AuvioTests/PlayerDockTests/testLateFrameStillShowsTheLandingAndReopeningCancelsDismissal \
             -only-testing:AuvioTests/NowPlayingScreenTests/testClosingCarriesThePlayerOffTheWindowBeforeTheCoverGoesWithoutASlideOfItsOwn \
             -only-testing:AuvioTests/EqualizerScreenTests/testFaderPositionMatchesItsTouchScale \
@@ -186,6 +188,8 @@ jobs:
             -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
             -maximum-test-execution-time-allowance 180 \
             -only-testing:AuvioTests/AppIconPickerTests \
+            -only-testing:AuvioTests/LyricsPanelShiftTests/testTheFollowedLineRestsAtTheSameHeightWhateverItsHeight \
+            -only-testing:AuvioTests/SyncedLyricsPanelTests/testABreakOpensAndClosesWithThePageAndTheLineAfterItRestsAtTheFollowTop \
             -only-testing:AuvioTests/ListeningLayoutTests \
             -only-testing:AuvioTests/ListBottomInsetTests \
             -only-testing:AuvioTests/MiniPlayerTests/testGlassDockDoesNotDuplicateNativeTabsOrOverlapTheMiniPlayer \
