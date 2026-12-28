@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Run the simulator tests separately from the arm64 Xcode 27 archive pool.
+  # Match the SDK used for the device archive and release simulator build.
   DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
   XCB_FLAGS: >-
     -workspace Auvio.xcworkspace -scheme Auvio

@@ -10,6 +10,16 @@ import Perception
 // player is drawn in white alphas over its artwork-coloured backdrop whatever the app's theme, as
 // on Android and in Apple Music.
 
+private enum PlaybackAccentKey: EnvironmentKey {
+    static let defaultValue = Color.white
+}
+
+extension EnvironmentValues {
+    var playbackAccent: Color {
+        get { self[PlaybackAccentKey.self] }
+        set { self[PlaybackAccentKey.self] = newValue }
+    }
+}
 // MARK: - Thin slider
 
 /// A hairline capsule with no thumb that thickens under the finger and settles back on release.
@@ -28,6 +38,7 @@ struct PlayerThinSlider: View {
     var transitionWindow: ClosedRange<Double>?
     var idleHeight: CGFloat = 7
     var activeHeight: CGFloat = 12
+    var accent: Color = .white
 
     @State private var dragging = false
     /// Resets on its own when the system takes the touch away, which `onEnded` never hears about.
@@ -53,8 +64,9 @@ struct PlayerThinSlider: View {
                 }
                 let filled = width * min(max(value, 0), 1)
                 if filled > 0 && !loading {
-                    Capsule().fill(LinearGradient(colors: [.white.opacity(0.74), .white],
-                                                    startPoint: .leading, endPoint: .trailing))
+                    Capsule().fill(LinearGradient(colors: [.white, accent, .white],
+                                                   startPoint: .leading, endPoint: .trailing))
+                        .overlay(Capsule().fill(.white.opacity(0.36)))
                         .frame(width: min(max(filled, height), width))
                         .transition(.opacity)
                 }
@@ -131,6 +143,8 @@ struct PlayerScrubberView: View {
     var loading = false
     var badge: PlaybackQualityBadge?
 
+    @Environment(\.playbackAccent) private var accent
+    @Environment(\.colorSchemeContrast) private var contrast
     @RequiredEnvironment(\.auvioPlayer) private var player
 
     var body: some View {
@@ -153,7 +167,8 @@ struct PlayerScrubberView: View {
                 },
                 onCancel: { scrub.cancel() },
                 loading: loading,
-                transitionWindow: window
+                transitionWindow: window,
+                accent: contrast == .increased ? .white : accent
             )
             ZStack {
                 HStack {

@@ -266,9 +266,80 @@ struct HeroCard: View {
     }
 }
 
-/// `RecentShelf`: the listener's history, as four-track columns scrolling sideways (the artist
-/// page's Top songs treatment) or as big cards; the heading's button flips between the two and
-/// the choice is remembered.
+/// Pairs of recently played items. Use whole columns at each viewport
+/// width so the first screenful is always tappable, even in Split View.
+struct RecentGrid: View {
+    let items: [ShelfItem]
+    let width: CGFloat
+    let onOpen: (ShelfItem) -> Void
+    var onMenu: ((ShelfItem) -> Void)?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    static func tileWidth(in width: CGFloat, largeText: Bool) -> CGFloat {
+        let span = max(0, width - 2 * BrowseMetrics.gutter)
+        let slots = largeText ? 1 : max(1, min(4, Int((span + 10) / 160)))
+        return (span - CGFloat(slots - 1) * 10) / CGFloat(slots)
+    }
+
+    var body: some View {
+        let tileWidth = Self.tileWidth(in: width, largeText: typeSize >= .xxLarge)
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 10) {
+                ForEach(Array(stride(from: 0, to: items.count, by: 2)), id: \.self) { start in
+                    VStack(spacing: 10) {
+                        ForEach(start..<min(start + 2, items.count), id: \.self) { index in
+                            tile(items[index], width: tileWidth)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, BrowseMetrics.gutter)
+        }
+        .auvioScrollClipDisabled()
+    }
+
+    private func tile(_ item: ShelfItem, width: CGFloat) -> some View {
+        let playlist = item.shelfBrowseItem?.type == .playlist && onMenu != nil
+        return HStack(spacing: 0) {
+            HStack(spacing: 9) {
+                CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.row, width: 44, cornerRadius: 13)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.title)
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+                        .foregroundStyle(.primary)
+                    if width >= 220 && !item.subtitle.isEmpty {
+                        Text(ShelfLocalization.cardSubtitle(item.subtitle))
+                            .font(.caption).lineLimit(1).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.leading, 6)
+            .padding(.trailing, playlist ? 0 : 8)
+            .frame(minHeight: 58)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(Text(verbatim: item.title))
+            .accessibilityValue(Text(verbatim: ShelfLocalization.cardSubtitle(item.subtitle)))
+            .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
+            if playlist, let onMenu {
+                Button { onMenu(item) } label: {
+                    Image(systemName: AppSymbol.more)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.more)
+            }
+        }
+        .frame(width: width)
+        .auvioTile(radius: 19, tint: AppTab.home.lightSource)
+    }
+}
+
+/// History switches between detailed four-track columns and quick-access tiles.
 struct RecentShelf: View {
     let shelf: HomeShelf
     let width: CGFloat
@@ -302,7 +373,7 @@ struct RecentShelf: View {
                 // A free-scrolling row, as HomeScreen.kt's plain LazyRow (no snapping).
                 .auvioScrollClipDisabled()
             } else {
-                HeroCardsRow(items: shelf.items, width: width, onOpen: onOpen, onMenu: onMenu)
+                RecentGrid(items: shelf.items, width: width, onOpen: onOpen, onMenu: onMenu)
             }
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)

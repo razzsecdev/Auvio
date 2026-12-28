@@ -310,7 +310,7 @@ struct TabStack: View {
         case .home: HomeScreen(feed: homeFeed, dockTop: expandedTop ?? dock.top)
         case .radio: RadioScreen(feed: homeFeed ?? HomeFeedModel(), explore: explore ?? ExploreModel())
         case .explore: ExploreScreen(feed: homeFeed, explore: explore)
-        case .library: LibraryScreen()
+        case .library: LibraryScreen(showsNavigationTitle: false)
         case .search: SearchScreen(search: searchModel)
         }
     }
@@ -324,27 +324,6 @@ private struct FloatingDock: View {
     @RequiredEnvironment(\.auvioSettings) private var settings
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.verticalSizeClass) private var height
-    @Namespace private var selection
-    @Environment(\.auvioMaterialOnly) private var materialOnly
-    @Environment(\.accessibilityReduceTransparency) private var solid
-    @Environment(\.colorSchemeContrast) private var contrast
-
-    @ViewBuilder private func selectionBubble(reduceBlur: Bool) -> some View {
-        if #available(iOS 26, *), !materialOnly, !reduceBlur, !solid, contrast != .increased, motion.enabled {
-            Capsule().fill(.clear)
-                .glassEffect(.regular.tint(tab.lightSource.opacity(0.22)).interactive(), in: Capsule())
-                .glassEffectID("selected", in: selection)
-        } else {
-            Capsule()
-                .fill(LinearGradient(colors: [
-                    .primary.opacity(contrast == .increased ? 0.30 : 0.19),
-                    tab.lightSource.opacity(0.25), .primary.opacity(0.10)
-                ], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(Capsule().strokeBorder(.white.opacity(0.33), lineWidth: 0.8))
-                .matchedGeometryEffect(id: "selected", in: selection)
-        }
-    }
-
     var motion = AuvioMotion()
 
     var body: some View {
@@ -371,39 +350,9 @@ private struct FloatingDock: View {
                 } else {
                     VStack(spacing: 0) {
                         BottomAccessory(tab: tab)
-                        HStack(spacing: 0) {
-                            ForEach(AppTab.allCases) { item in
-                                Button {
-                                    if tab != item { Haptics.shared.play(.select) }
-                                    router.select(item)
-                                } label: {
-                                    VStack(spacing: 3) {
-                                        Image(systemName: item.dockSymbol(selected: item == tab))
-                                            .font(.system(size: 21, weight: item == tab ? .bold : .medium))
-                                            .frame(height: 23)
-                                        if !compact {
-                                            Text(item.title).font(.system(.caption2, design: .rounded, weight: item == tab ? .bold : .medium))
-                                                .lineLimit(1).minimumScaleFactor(0.75)
-                                        }
-                                    }
-                                    .foregroundStyle(Color.primary.opacity(item == tab || contrast == .increased ? 1 : 0.78))
-                                    .frame(maxWidth: .infinity, minHeight: compact ? 44 : 48)
-                                    .contentShape(Rectangle())
-                                    .background {
-                                        if item == tab {
-                                            selectionBubble(reduceBlur: reduceBlur)
-                                        }
-                                    }
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(item.title)
-                                .accessibilityIdentifier(item.accessibilityID)
-                                .accessibilityAddTraits(item == tab ? .isSelected : [])
-                            }
+                        GlassTabStrip(tab: tab, compact: compact, reduceBlur: reduceBlur) { item in
+                            router.select(item)
                         }
-                        .padding(4)
-                        .modifier(AuvioGlass(shape: Capsule(), reduceBlur: reduceBlur, tint: tab.lightSource, floatingCapsule: true))
-                        .animation(motion.selection, value: tab)
                         .padding(.horizontal, height == .compact ? 12 : 21)
                     }
                 }

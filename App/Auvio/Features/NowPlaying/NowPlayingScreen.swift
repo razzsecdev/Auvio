@@ -78,6 +78,10 @@ struct NowPlayingScreen: View {
     // Perception scope. Separate expressions keep Swift 6.2 type checking small.
     private var playerWithArtwork: some View {
         presentedPlayer
+            .environment(\.playbackAccent, model.tint.palette(
+                for: PlayerArtworkLoader.url(for: player.currentSong),
+                scheme: .forDarkTheme(true)
+            ).accentColor)
             .task(id: PlayerArtworkLoader.url(for: player.currentSong)) {
                 await model.artwork.load(PlayerArtworkLoader.url(for: player.currentSong))
             }

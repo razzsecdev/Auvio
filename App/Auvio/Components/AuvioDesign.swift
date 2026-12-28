@@ -55,6 +55,7 @@ struct AuvioCanvas: View {
                     RadialGradient(colors: [tab.lightSource.opacity(dark ? 0.15 : 0.10), .clear],
                                    center: .bottom, startRadius: 0, endRadius: span * 0.65)
                 }
+                ArtworkLight(tab: tab)
             }
         }
         .ignoresSafeArea()

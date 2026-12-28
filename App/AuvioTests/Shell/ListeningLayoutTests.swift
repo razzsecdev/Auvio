@@ -9,6 +9,28 @@ import XCTest
 final class ListeningLayoutTests: XCTestCase {
     private var tablet: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
+    func testSlidingDockRespectsDirectionEdgesAndUnmeasuredWidths() {
+        let tabs = AppTab.allCases
+        for (index, tab) in tabs.enumerated() {
+            let center = (CGFloat(index) + 0.5) * 320 / CGFloat(tabs.count)
+            XCTAssertEqual(DockSlide.destination(at: center, width: 320, rtl: false), tab)
+            XCTAssertEqual(DockSlide.destination(at: 320 - center, width: 320, rtl: true), tab)
+        }
+        XCTAssertEqual(DockSlide.destination(at: -30, width: 365, rtl: false), tabs.first)
+        XCTAssertEqual(DockSlide.destination(at: 365, width: 365, rtl: false), tabs.last)
+        XCTAssertEqual(DockSlide.destination(at: 390, width: 365, rtl: true), tabs.first)
+        XCTAssertNil(DockSlide.destination(at: 120, width: 0, rtl: false))
+        XCTAssertNil(DockSlide.destination(at: .nan, width: 390, rtl: true))
+    }
+
+    func testHomeShortcutsLeaveRoomForTitles() {
+        for width: CGFloat in [320, 375, 414, 600, 820, 1024] {
+            let card = RecentGrid.tileWidth(in: width, largeText: false)
+            XCTAssertGreaterThanOrEqual(card, 150)
+            XCTAssertLessThanOrEqual(card + 2 * BrowseMetrics.gutter, width)
+            XCTAssertEqual(RecentGrid.tileWidth(in: width, largeText: true), width - 2 * BrowseMetrics.gutter)
+        }
+    }
     func testDockIconsResolveOnTheInstalledSystem() {
         for selected in [false, true] {
             let names = AppTab.allCases.map { $0.dockSymbol(selected: selected) }

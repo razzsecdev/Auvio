@@ -16,6 +16,8 @@ import Perception
 /// menu; pull to refresh fetches the feed again. The History button, the download manager and the
 /// account photo are the shared top bar's (Features/Account).
 struct LibraryScreen: View {
+    // The tab shell already supplies its own leading title.
+    var showsNavigationTitle = true
     @RequiredEnvironment(\.auvioAppModel) private var model
     @RequiredEnvironment(\.auvioSettings) private var settings
 
@@ -58,7 +60,7 @@ struct LibraryScreen: View {
             .auvioTabContent()
         }
         .background(AuvioCanvas(tab: .library))
-        .navigationTitle("")
+        .navigationTitle(showsNavigationTitle ? L10n.library : "")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable {
             async let replay: Void = store.loadReplay()
