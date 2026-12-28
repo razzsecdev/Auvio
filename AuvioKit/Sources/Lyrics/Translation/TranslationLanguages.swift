@@ -87,7 +87,7 @@ public enum LyricsTranslationTarget {
         return base.isEmpty ? "en" : base
     }
 
-    /// The language BitChord itself is showing: the first localization the bundle chose,
+    /// The language Auvio itself is showing: the first localization the bundle chose,
     /// else the user's preferred language.
     public static var appLanguageTag: String {
         Bundle.main.preferredLocalizations.first ?? Locale.preferredLanguages.first ?? "en"

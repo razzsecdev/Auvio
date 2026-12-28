@@ -127,7 +127,7 @@ struct LyricsShareSheet: View {
         ScrollView {
         VStack(alignment: .leading, spacing: 0) {
             Text(L10n.lyricsShareTitle)
-                .font(.title.weight(.heavy))
+                .font(.system(.title, design: .rounded, weight: .heavy))
                 .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, 4)
             Text(L10n.lyricsShareDescription)
@@ -234,6 +234,7 @@ struct LyricsShareSheet: View {
         .padding(.top, 28)
         .padding(.bottom, 20)
         }
+        .background(AuvioCanvas(tab: .home))
         .task { await model.render() }
         .task(id: [video.description, model.story.description, model.showLogo.description, model.style.rawValue].joined(separator: "/")) {
             previewPlayer?.pause()

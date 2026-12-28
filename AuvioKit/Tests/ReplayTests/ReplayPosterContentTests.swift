@@ -50,7 +50,7 @@ final class ReplayPosterContentTests: XCTestCase {
             "ADA · MEMBER SINCE 01/24"
         )
         // No signed-in account to name: the listener label stands in.
-        XCTAssertEqual(replayPosterCredit(holder: "", memberSince: nil), "BITCHORD LISTENER")
+        XCTAssertEqual(replayPosterCredit(holder: "", memberSince: nil), "AUVIO LISTENER")
         XCTAssertEqual(replayPosterCredit(holder: "Ada", memberSince: nil), "ADA")
     }
 

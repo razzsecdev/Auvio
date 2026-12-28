@@ -89,20 +89,38 @@ struct HomeShelfCard: View {
         WithPerceptionTracking {
 
         VStack(alignment: .leading, spacing: 0) {
-            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.card, width: BrowseMetrics.shelfCardWidth, cornerRadius: 12)
+            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.card, width: BrowseMetrics.shelfCardWidth - 12,
+                           cornerRadius: item.shelfBrowseItem?.type == .artist ? BrowseMetrics.shelfCardWidth / 2 : 16)
+                .overlay(alignment: .bottomTrailing) {
+                    if item.shelfBrowseItem?.type == .playlist {
+                        Image(systemName: "music.note.list")
+                            .font(.caption.bold()).foregroundStyle(.white)
+                            .frame(width: 28, height: 28)
+                            .background(.black.opacity(0.62), in: Circle())
+                            .overlay(Circle().strokeBorder(.white.opacity(0.32)))
+                            .padding(7).accessibilityHidden(true)
+                    }
+                }
             Text(item.title)
                 .font(BrowseFont.title)
                 .foregroundStyle(.primary)
                 .lineLimit(1)
-                .padding(.top, 10)
+                .padding(.top, 9)
+                    .padding(.horizontal, 5)
             Text(ShelfLocalization.cardSubtitle(item.subtitle))
                 .font(BrowseFont.body)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                    .padding(.horizontal, 5)
+                    .padding(.bottom, 5)
         }
+        .padding(6)
         .frame(width: BrowseMetrics.shelfCardWidth, alignment: .leading)
+        .auvioTile(radius: 22, tint: AppTab.home.lightSource)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(verbatim: item.title))
+        .accessibilityValue(Text(verbatim: ShelfLocalization.cardSubtitle(item.subtitle)))
         .accessibilityIdentifier("shelfCard")
 
         }
@@ -134,16 +152,33 @@ private struct HeroCardsRow: View {
     let width: CGFloat
     let onOpen: (ShelfItem) -> Void
     var onMenu: ((ShelfItem) -> Void)?
+    @Environment(\.homeHeroHeightLimit) private var heightLimit
 
     var body: some View {
         WithPerceptionTracking {
 
-        let cardWidth = BrowseMetrics.heroCardWidth(width)
+        let cardSize = BrowseMetrics.heroCardSize(width, heightLimit: heightLimit)
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: BrowseMetrics.cardSpacing) {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                    HeroCard(item: item, width: cardWidth)
+                    HeroCard(item: item, size: cardSize)
                         .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
+                        .overlay(alignment: .topTrailing) {
+                            if let onMenu, item.shelfBrowseItem?.type == .playlist {
+                                Button { onMenu(item) } label: {
+                                    Image(systemName: AppSymbol.more)
+                                        .font(.headline).foregroundStyle(.white)
+                                        .frame(width: 44, height: 44)
+                                        .modifier(AuvioGlass(shape: Circle(), interactive: true))
+                                        .environment(\.colorScheme, .dark)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(L10n.more)
+                                .accessibilityHint(item.title)
+                                .accessibilityIdentifier("hero.playlistMenu")
+                                .padding(10)
+                            }
+                        }
                         .prefetchingCovers(after: index, in: items, ahead: 2, pixels: ArtworkSize.header) { [$0.thumbnailUrl] }
                 }
             }
@@ -158,52 +193,153 @@ private struct HeroCardsRow: View {
 /// `HeroCard`: artwork with the caption laid over a dark scrim, as on Apple Music's Listen Now.
 struct HeroCard: View {
     let item: ShelfItem
-    let width: CGFloat
+    let size: CGSize
+    private var width: CGFloat { size.width }
 
     var body: some View {
         WithPerceptionTracking {
 
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        // The artwork is square and the card isn't: it fills the card's own frame and is cropped
-        // to it, rather than sizing the card.
-        Color.clear
-            .frame(width: width, height: width / BrowseMetrics.heroCardRatio)
-            .overlay { ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0) }
-            .overlay(alignment: .bottomLeading) { caption }
-            .clipShape(shape)
-            .overlay(shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
-            .contentShape(shape)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityIdentifier("heroCard")
-
+        let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
+        ArtworkPaletteReader(artwork: item.thumbnailUrl, artPixels: ArtworkSize.card) { palette in
+            Color.clear
+                .frame(width: width, height: size.height)
+                .overlay {
+                    ArtworkImage(item.thumbnailUrl, pixels: ArtworkSize.header, cornerRadius: 0)
+                }
+                .overlay {
+                    LinearGradient(stops: [
+                        .init(color: .clear, location: 0.42),
+                        .init(color: palette.washColor.opacity(0.28), location: 0.70),
+                        .init(color: palette.backgroundColor, location: 1)
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+                .overlay(alignment: .topLeading) {
+                    if item.shelfBrowseItem?.type == .playlist {
+                        Image(systemName: "music.note.list")
+                            .font(.headline).foregroundStyle(.white)
+                            .frame(width: 36, height: 36)
+                            .background(.black.opacity(0.48), in: Circle())
+                            .overlay(Circle().strokeBorder(.white.opacity(0.41)))
+                            .padding(14).accessibilityHidden(true)
+                    }
+                }
+                .overlay(alignment: .bottomLeading) { caption }
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.46), .clear, .white.opacity(0.23)],
+                                                            startPoint: .topLeading, endPoint: .bottomTrailing)))
+                .contentShape(shape)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(Text(verbatim: item.title))
+                .accessibilityValue(Text(verbatim: ShelfLocalization.cardSubtitle(item.subtitle)))
+                .accessibilityIdentifier("heroCard")
+        }
         }
     }
 
     private var caption: some View {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title)
-                    .font(BrowseFont.titleLarge)
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                if !item.subtitle.trimmingCharacters(in: .whitespaces).isEmpty {
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(item.title).font(.system(.title2, design: .rounded, weight: .bold)).lineLimit(2)
+                if !item.subtitle.isEmpty {
                     Text(ShelfLocalization.cardSubtitle(item.subtitle))
-                        .font(BrowseFont.body)
-                        .foregroundStyle(.white.opacity(0.72))
-                        .lineLimit(2)
+                        .font(.subheadline).lineLimit(1)
+                        .foregroundStyle(.white.opacity(0.85))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.top, 34)
-            .padding(.bottom, 14)
-            .background(LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .top, endPoint: .bottom))
+            if item.shelfSong != nil || item.shelfBrowseItem != nil {
+                Image(systemName: item.shelfSong != nil ? AppSymbol.play : "chevron.forward")
+                    .font(.headline.bold()).foregroundStyle(.black)
+                        .frame(width: 40, height: 40)
+                        .background(.white, in: Circle())
+                    .accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.leading, 15)
+        .padding(.trailing, 10)
+        .padding(.vertical, 12)
+        .modifier(AuvioGlass(shape: RoundedRectangle(cornerRadius: 22, style: .continuous)))
+        .environment(\.colorScheme, .dark)
+        .padding(9)
     }
 }
 
-/// `RecentShelf`: the listener's history, as four-track columns scrolling sideways (the artist
-/// page's Top songs treatment) or as big cards; the heading's button flips between the two and
-/// the choice is remembered.
+/// Pairs of recently played items. Use whole columns at each viewport
+/// width so the first screenful is always tappable, even in Split View.
+struct RecentGrid: View {
+    let items: [ShelfItem]
+    let width: CGFloat
+    let onOpen: (ShelfItem) -> Void
+    var onMenu: ((ShelfItem) -> Void)?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    static func tileWidth(in width: CGFloat, largeText: Bool) -> CGFloat {
+        let span = max(0, width - 2 * BrowseMetrics.gutter)
+        let slots = largeText ? 1 : max(1, min(4, Int((span + 10) / 160)))
+        return (span - CGFloat(slots - 1) * 10) / CGFloat(slots)
+    }
+
+    var body: some View {
+        let tileWidth = Self.tileWidth(in: width, largeText: typeSize >= .xxLarge)
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 10) {
+                ForEach(Array(stride(from: 0, to: items.count, by: 2)), id: \.self) { start in
+                    VStack(spacing: 10) {
+                        ForEach(start..<min(start + 2, items.count), id: \.self) { index in
+                            tile(items[index], width: tileWidth)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, BrowseMetrics.gutter)
+        }
+        .auvioScrollClipDisabled()
+    }
+
+    private func tile(_ item: ShelfItem, width: CGFloat) -> some View {
+        let playlist = item.shelfBrowseItem?.type == .playlist && onMenu != nil
+        return HStack(spacing: 0) {
+            HStack(spacing: 9) {
+                CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.row, width: 44, cornerRadius: 13)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.title)
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+                        .foregroundStyle(.primary)
+                    if width >= 220 && !item.subtitle.isEmpty {
+                        Text(ShelfLocalization.cardSubtitle(item.subtitle))
+                            .font(.caption).lineLimit(1).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.leading, 6)
+            .padding(.trailing, playlist ? 0 : 8)
+            .frame(minHeight: 58)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(Text(verbatim: item.title))
+            .accessibilityValue(Text(verbatim: ShelfLocalization.cardSubtitle(item.subtitle)))
+            .cardGestures(item: item, onOpen: onOpen, onMenu: onMenu)
+            if playlist, let onMenu {
+                Button { onMenu(item) } label: {
+                    Image(systemName: AppSymbol.more)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.more)
+            }
+        }
+        .frame(width: width)
+        .auvioTile(radius: 19, tint: AppTab.home.lightSource)
+    }
+}
+
+/// History switches between detailed four-track columns and quick-access tiles.
 struct RecentShelf: View {
     let shelf: HomeShelf
     let width: CGFloat
@@ -237,7 +373,7 @@ struct RecentShelf: View {
                 // A free-scrolling row, as HomeScreen.kt's plain LazyRow (no snapping).
                 .auvioScrollClipDisabled()
             } else {
-                HeroCardsRow(items: shelf.items, width: width, onOpen: onOpen, onMenu: onMenu)
+                RecentGrid(items: shelf.items, width: width, onOpen: onOpen, onMenu: onMenu)
             }
         }
         .padding(.bottom, BrowseMetrics.shelfBottom)
@@ -259,7 +395,7 @@ struct RecentShelf: View {
             Image(systemName: isList ? AppSymbol.gridView : AppSymbol.listView)
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(.secondary)
-                .frame(width: 32, height: 32)
+                .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -278,7 +414,7 @@ private struct RecentTrackRow: View {
         WithPerceptionTracking {
 
         HStack(spacing: 12) {
-            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.row, width: 48, cornerRadius: 7)
+            CroppedArtwork(raw: item.thumbnailUrl, pixels: ArtworkSize.row, width: 48, cornerRadius: 13)
             VStack(alignment: .leading, spacing: 0) {
                 Text(item.title)
                     .font(BrowseFont.title)
@@ -297,14 +433,16 @@ private struct RecentTrackRow: View {
                     Image(systemName: AppSymbol.more)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.secondary)
-                        .frame(width: 36, height: 36)
+                        .frame(width: 44, height: 44)
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L10n.more)
             }
         }
-        .padding(.vertical, 4)
+        .padding(6)
+        .auvioTile(radius: 19, tint: AppTab.home.lightSource)
+        .padding(.vertical, 3)
         .contentShape(Rectangle())
         .onTapGesture { onOpen(item) }
         .onLongPressGesture(minimumDuration: 0.4) { onMenu?(item) }

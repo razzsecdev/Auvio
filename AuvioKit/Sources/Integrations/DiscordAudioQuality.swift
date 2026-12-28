@@ -49,7 +49,7 @@ public struct DiscordAudioSnapshot: Hashable, Sendable {
 /// Discord caps each activity text field at 128 characters.
 public let discordTextLimit = 128
 
-/// The optional audio line on BitChord's Discord activity card (ports
+/// The optional audio line on Auvio's Discord activity card (ports
 /// `discordAudioQualityLine` in `DiscordAudioQuality.kt`).
 ///
 /// Only premium formats earn a line; ordinary lossy audio (and a nil snapshot)

@@ -16,6 +16,8 @@ import Perception
 /// menu; pull to refresh fetches the feed again. The History button, the download manager and the
 /// account photo are the shared top bar's (Features/Account).
 struct LibraryScreen: View {
+    // The tab shell already supplies its own leading title.
+    var showsNavigationTitle = true
     @RequiredEnvironment(\.auvioAppModel) private var model
     @RequiredEnvironment(\.auvioSettings) private var settings
 
@@ -55,10 +57,11 @@ struct LibraryScreen: View {
                     }
                 }
             }
+            .auvioTabContent()
         }
-        .collectionsListBottomInset()
-        .navigationTitle(L10n.library)
-        .navigationBarTitleDisplayMode(.large)
+        .background(AuvioCanvas(tab: .library))
+        .navigationTitle(showsNavigationTitle ? L10n.library : "")
+        .navigationBarTitleDisplayMode(.inline)
         .refreshable {
             async let replay: Void = store.loadReplay()
             if store.service.isSignedIn { await store.refreshLibrary() }
@@ -180,20 +183,28 @@ struct LibraryGridShelf<Leading: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             CollectionsSectionHeader(title: localizedLibraryShelfTitle(shelf.title), subtitle: shelf.subtitle,
                                      onShowAll: row.showsShowAll ? onShowAll : nil)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: CollectionsMetrics.gridSpacing) {
-                    if let leading { leading }
-                    ForEach(Array(row.items.enumerated()), id: \.offset) { _, item in
-                        LibraryShelfCard(item: item, isPinned: item.browseId.map(pinned.contains) ?? false)
-                            .onTapGesture { onOpen(item) }
-                            .onLongPressGesture(minimumDuration: 0.4) { onLongPress(item) }
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityIdentifier("libraryCard")
+            if leading == nil, let first = row.items.first, first.browseId == LocalBrowseID.downloads {
+                VStack(spacing: 10) {
+                    shelfItem(first, shortcut: true)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 138, maximum: 260), spacing: 10)], spacing: 10) {
+                        ForEach(Array(row.items.dropFirst().enumerated()), id: \.offset) { _, item in
+                            shelfItem(item, shortcut: true)
+                        }
                     }
                 }
                 .padding(.horizontal, CollectionsMetrics.gutter)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: CollectionsMetrics.gridSpacing) {
+                        if let leading { leading }
+                        ForEach(Array(row.items.enumerated()), id: \.offset) { _, item in
+                            shelfItem(item, shortcut: false)
+                        }
+                    }
+                    .padding(.horizontal, CollectionsMetrics.gutter)
+                }
+                .auvioScrollClipDisabled()
             }
-            .auvioScrollClipDisabled()
         }
         .padding(.bottom, 26)
         // A container, so the heading's Show all and the cards keep their own identifiers.
@@ -201,6 +212,14 @@ struct LibraryGridShelf<Leading: View>: View {
         .accessibilityIdentifier("libraryShelf")
 
         }
+    }
+
+    private func shelfItem(_ item: ShelfItem, shortcut: Bool) -> some View {
+        LibraryShelfCard(item: item, isPinned: item.browseId.map(pinned.contains) ?? false, shortcut: shortcut)
+            .onTapGesture { onOpen(item) }
+            .onLongPressGesture(minimumDuration: 0.4) { onLongPress(item) }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("libraryCard")
     }
 }
 

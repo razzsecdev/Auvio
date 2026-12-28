@@ -27,7 +27,7 @@ struct EqualizerScreen: View {
         List {
             SettingsGroup(footer: L10n.equalizerFooter, topSpacing: 8) {
                 SettingsToggleRow(symbol: "slider.horizontal.3", title: L10n.equalizer, isOn: Binding(
-                    get: { settings.equalizerEnabled },
+                    get: { enabled },
                     set: { on in
                         Haptics.shared.play(on ? .toggleOn : .toggleOff)
                         settings.equalizerEnabled = on
@@ -338,65 +338,68 @@ private struct BandFader: View {
     private let height: CGFloat = 150
     private let trackWidth: CGFloat = 5
     private let knobRadius: CGFloat = 10
-    private let range = EqualizerMath.rangeDb
 
     var body: some View {
         WithPerceptionTracking {
-
-        GeometryReader { proxy in
-            let usable = proxy.size.height - knobRadius * 2
-            let centerY = knobRadius + usable / 2
-            let knobY = knobRadius + usable * CGFloat(1 - (value / range + 1) / 2)
-            let centerX = proxy.size.width / 2
-            ZStack {
-                Capsule()
-                    .fill(Color(uiColor: .tertiarySystemFill))
-                    .frame(width: trackWidth, height: usable)
-                    .position(x: centerX, y: centerY)
-                if abs(value) > 0.05 {
-                    Capsule()
-                        .fill(Color.accentColor)
-                        .frame(width: trackWidth, height: abs(centerY - knobY))
-                        .position(x: centerX, y: (centerY + knobY) / 2)
+            GeometryReader { proxy in
+                fader(in: proxy.size)
+            }
+            .frame(width: 34, height: height)
+            .accessibilityElement()
+            .accessibilityLabel("\(frequency) Hz")
+            .accessibilityValue(L10n.loudnessGainDb(EqualizerMath.formatGain(value)))
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: onChange(EqualizerMath.snapGain(value + 0.5))
+                case .decrement: onChange(EqualizerMath.snapGain(value - 0.5))
+                @unknown default: break
                 }
-                // The zero line, over the track so it survives a full-scale fill.
-                Rectangle()
-                    .fill(Color.secondary.opacity(0.6))
-                    .frame(width: trackWidth * 2, height: 1)
-                    .position(x: centerX, y: centerY)
-                Circle()
-                    .fill(Color(uiColor: .systemBackground))
-                    .frame(width: knobRadius * 2, height: knobRadius * 2)
-                    .overlay(Circle().strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5))
-                    .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1.5)
-                    .position(x: centerX, y: knobY)
-            }
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { drag in
-                        let fraction = (drag.location.y - knobRadius) / max(usable, 1)
-                        let snapped = EqualizerMath.gain(atFraction: fraction)
-                        guard abs(snapped - value) > 0.001 else { return }
-                        // A tick per step; the step at zero is the one people aim for.
-                        Haptics.shared.play(.tick)
-                        onChange(snapped)
-                    }
-            )
-        }
-        .frame(width: 34, height: height)
-        .accessibilityElement()
-        .accessibilityLabel("\(frequency) Hz")
-        .accessibilityValue(L10n.loudnessGainDb(EqualizerMath.formatGain(value)))
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: onChange(EqualizerMath.snapGain(value + 0.5))
-            case .decrement: onChange(EqualizerMath.snapGain(value - 0.5))
-            @unknown default: break
             }
         }
+    }
 
+    private func fader(in size: CGSize) -> some View {
+        let usable = size.height - knobRadius * 2
+        let centerY = knobRadius + usable / 2
+        let knobY = knobRadius + usable * EqualizerMath.faderPosition(for: value)
+        let centerX = size.width / 2
+        return ZStack {
+            Capsule()
+                .fill(Color(uiColor: .tertiarySystemFill))
+                .frame(width: trackWidth, height: usable)
+                .position(x: centerX, y: centerY)
+            if abs(value) > 0.05 {
+                Capsule()
+                    .fill(Color.accentColor)
+                    .frame(width: trackWidth, height: abs(centerY - knobY))
+                    .position(x: centerX, y: (centerY + knobY) / 2)
+            }
+            // The zero line, over the track so it survives a full-scale fill.
+            Rectangle()
+                .fill(Color.secondary.opacity(0.6))
+                .frame(width: trackWidth * 2, height: 1)
+                .position(x: centerX, y: centerY)
+            Circle()
+                .fill(Color(uiColor: .systemBackground))
+                .frame(width: knobRadius * 2, height: knobRadius * 2)
+                .overlay(Circle().strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1.5)
+                .position(x: centerX, y: knobY)
         }
+        .contentShape(Rectangle())
+        .gesture(adjustGain(travel: usable))
+    }
+
+    private func adjustGain(travel: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { drag in
+                let fraction = (drag.location.y - knobRadius) / max(travel, 1)
+                let snapped = EqualizerMath.gain(atFraction: fraction)
+                guard abs(snapped - value) > 0.001 else { return }
+                // A tick per step; the step at zero is the one people aim for.
+                Haptics.shared.play(.tick)
+                onChange(snapped)
+            }
     }
 }
 

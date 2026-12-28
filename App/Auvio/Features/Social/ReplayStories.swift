@@ -16,6 +16,10 @@ final class ReplayStoryPlayer {
     let pages: [ReplayStoryPage]
     /// The card on screen.
     private(set) var current: Int
+    var selectedPage: Int {
+        get { current }
+        set { go(to: newValue) }
+    }
     /// How far through the current card's hold, 0…1.
     private(set) var progress: Double = 0
     /// A finger is down.
@@ -124,7 +128,7 @@ struct ReplayStories: View {
             // Fitted rather than filled: whichever of width and height runs out first sets the
             // size, and the rest is black — cropping would take the headline or the share button
             // off the edge on exactly the phones most likely to run this.
-            GeometryReader { proxy in
+            TrackedGeometryReader { proxy in
                 let fitted = Self.fittedSize(in: proxy.size)
                 let scale = Self.canvasScale(forWidth: fitted.width)
                 // A story is a fixed canvas (Android's StoryFrame): its type sizes, the collage and
@@ -179,7 +183,7 @@ struct ReplayStories: View {
 
     private var stage: some View {
         let page = player.page
-        return GeometryReader { proxy in
+        return TrackedGeometryReader { proxy in
             ZStack(alignment: .top) {
                 Color(red: 0x17 / 255, green: 0x17 / 255, blue: 0x1A / 255)
                 // The soft colour behind everything, from whatever the card is about, turned per
@@ -193,7 +197,8 @@ struct ReplayStories: View {
                     .init(color: .black.opacity(0.34), location: 1),
                 ], startPoint: .top, endPoint: .bottom)
 
-                TabView(selection: Binding(get: { player.current }, set: { player.go(to: $0) })) {
+                @Perception.Bindable var player = player
+                TabView(selection: $player.selectedPage) {
                     ForEach(Array(player.pages.enumerated()), id: \.offset) { index, page in
                         ReplayStoryCard(page: page, summary: summary, periodLabel: periodLabel) {
                             share = ReplayShareRequest(page: page)

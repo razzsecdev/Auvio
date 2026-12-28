@@ -22,16 +22,21 @@ import Perception
 struct SearchScreen: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
     @RequiredEnvironment(\.auvioSearchHistory) private var history
-    @State private var search = SearchModel()
+    @State private var search: SearchModel
+
+    @MainActor init(search: SearchModel? = nil) {
+        _search = State(initialValue: search ?? SearchModel())
+    }
     @State private var pendingPlay: String?
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
         WithPerceptionTracking {
 
+        @Perception.Bindable var search = search
         VStack(spacing: 0) {
             VStack(spacing: 0) {
-                SearchField(text: queryBinding, focus: $fieldFocused) { search.submit() }
+                SearchField(text: $search.fieldText, focus: $fieldFocused) { search.submit() }
                     .padding(.horizontal, BrowseMetrics.gutter)
                     .padding(.bottom, 4)
                 if search.showsFilters {
@@ -39,23 +44,24 @@ struct SearchScreen: View {
                 }
             }
             .padding(.top, 4)
-            ScrollViewReader { proxy in
+            TrackedScrollViewReader { proxy in
                 ScrollView {
                     Color.clear.frame(height: 0).id(Self.topAnchor)
-                    WithPerceptionTracking {
-                        content
-                            .padding(.bottom, 16)
-                    }
+                    WithPerceptionTracking { content }
+                        .auvioTabDepth()
                 }
-                // Android keeps the keyboard up while the list under it changes (recent searches
-                // give way to completions as you type); it never drops on a scroll or a content
-                // swap, so neither does this.
                 .auvioOnChange(of: search.scrollResetTrigger) { _, _ in proxy.scrollTo(Self.topAnchor, anchor: .top) }
             }
+            // On iOS 16 the reader can retain the initial padding of a lazy
+            // result list. Keep the live clearance outside the changing rows
+            // so the last action stays reachable after the keyboard drops.
+            .auvioDestinationInset()
         }
         // Search has no big in-list heading to hand its title to — the field takes that space —
         // so the bar's title is always up, as on Android.
-        .navigationTitle(L10n.search)
+        .background(AuvioCanvas(tab: .search))
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if search.catalog == nil { search.catalog = model.repository }
@@ -85,9 +91,6 @@ struct SearchScreen: View {
 
     private static let topAnchor = "search.top"
 
-    private var queryBinding: Binding<String> {
-        Binding(get: { search.query }, set: { search.onQueryChange($0) })
-    }
 
     // MARK: - Content
 
@@ -101,7 +104,8 @@ struct SearchScreen: View {
             switch results {
             case .loading:
                 VStack(spacing: 0) {
-                    ForEach(0..<8, id: \.self) { BrowseRowSkeleton(index: $0, circular: search.filter == .artists) }
+                    let circular = search.filter == .artists
+                    ForEach(0..<8, id: \.self) { BrowseRowSkeleton(index: $0, circular: circular) }
                 }
             case .error(let message):
                 BrowseMessage(message: message)
@@ -109,7 +113,13 @@ struct SearchScreen: View {
                 resultList(rows)
             }
         } else if history.recent.isEmpty {
-            BrowseMessage(message: L10n.searchEmpty)
+            VStack(spacing: 0) {
+                AuvioRibbon().stroke(AppTab.search.lightSource.opacity(0.64), lineWidth: 1)
+                    .frame(maxWidth: 420).frame(height: 100)
+                    .clipped().accessibilityHidden(true)
+                BrowseMessage(message: L10n.searchEmpty)
+            }
+            .padding(.top, 36)
         } else {
             recentSearches
         }
@@ -150,7 +160,8 @@ struct SearchScreen: View {
                             model.router.present(.songActions(song))
                         }
                     case .browse(let item):
-                        BrowseResultRow(item: item, onTap: { openBrowse(item) }, onMenu: nil)
+                        BrowseResultRow(item: item, onTap: { openBrowse(item) },
+                                        onMenu: item.type == .artist ? nil : { model.router.present(.browseActions(item)) })
                     }
                 }
             }
@@ -165,7 +176,11 @@ struct SearchScreen: View {
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button(L10n.clear) { history.clear() }
-                    .font(BrowseFont.title)
+                    .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 34)
+                        .background(AppTab.search.lightSource.opacity(0.16), in: Capsule())
+                        .frame(minHeight: 44)
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("search.clearHistory")
             }
@@ -183,11 +198,12 @@ struct SearchScreen: View {
         let top = rows.lazy.compactMap { row -> Song? in
             if case .topTrack(let song) = row { return song } else { return nil }
         }.first
-        let sections = SearchSection.sections(rows, filter: search.filter)
+        let filter = search.filter
+        let sections = SearchSection.sections(rows, filter: filter)
         let ordered = sections.flatMap(\.rows)
         let total = ordered.count
         return LazyVStack(alignment: .leading, spacing: 0) {
-            if search.filter == .all, let top {
+            if filter == .all, let top {
                 TopResultCard(song: top) { playSong(top) } onPlaylist: {
                     history.record(SearchHistoryEntity(song: top))
                     model.router.present(.playlistPicker([top]))
@@ -198,7 +214,7 @@ struct SearchScreen: View {
             ForEach(Array(sections.enumerated()), id: \.element.id) { sectionIndex, section in
                 if let title = section.title {
                     Text(title)
-                        .font(BrowseFont.titleSmall)
+                        .font(.title3.bold())
                         .foregroundStyle(.primary)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.horizontal, BrowseMetrics.gutter)
@@ -211,12 +227,12 @@ struct SearchScreen: View {
                         .onAppear { search.rowAppeared(at: before + index, of: total) }
                         .prefetchingCovers(after: before + index, in: ordered, covers: Self.cover)
                     if index < section.rows.count - 1 {
-                        Divider().padding(.leading, BrowseMetrics.rowDividerInset)
+                        Divider().padding(.horizontal, BrowseMetrics.gutter).opacity(0.45)
                     }
                 }
             }
             if search.loadingMore {
-                ForEach(0..<3, id: \.self) { BrowseRowSkeleton(index: $0, circular: search.filter == .artists) }
+                ForEach(0..<3, id: \.self) { BrowseRowSkeleton(index: $0, circular: filter == .artists) }
             }
         }
     }

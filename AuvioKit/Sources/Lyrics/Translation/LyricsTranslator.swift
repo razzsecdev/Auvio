@@ -46,7 +46,7 @@ public final class LyricsTranslator: Sendable {
     static let maxParallelRequests = 2
     /// Requests have a 12-second call deadline.
     static let deadline: TimeInterval = 12
-    private static let agent = "BitChord/1.5.2"
+    private static let agent = AuvioHTTP.UserAgent.versioned()
 
     /// Input Tools changes ASCII digits to the destination script, so match the private-use
     /// wrapper rather than assuming the counter remains ASCII.

@@ -1,11 +1,35 @@
 import XCTest
 import AVFoundation
 import AuvioCore
+import Perception
 import AuvioTestSupport
 @testable import PlaybackPolicy
 
 /// Separate quality limits for Wi-Fi and mobile data (PORTING.md, Audio quality per network).
 final class QualityCeilingTests: XCTestCase {
+    @MainActor
+    func testManualPlaybackRegistrarsTrackStartupReadsAndChanges() {
+        let network = NetworkMonitor()
+        let ceiling = PlaybackQualityCeiling(network: network)
+        let output = AudioOutputStatus()
+        let stats = NerdStats()
+        let original = OriginalVersion(defaults: nil)
+        let changed = expectation(description: "Playback quality changed")
+
+        withPerceptionTracking {
+            _ = network.status
+            _ = output.current
+            _ = stats.current
+            _ = original.pinned
+            XCTAssertEqual(ceiling.effectiveQuality, .lossless)
+        } onChange: {
+            changed.fulfill()
+        }
+        ceiling.setCeilings(wifi: .high, cellular: .high)
+        wait(for: [changed], timeout: 1)
+        XCTAssertEqual(ceiling.effectiveQuality, .high)
+    }
+
     func testTheCellularCeilingAppliesOnlyOnAMeteredConnection() {
         let network = FakeNetworkMonitor(.wifi)
         let ceiling = PlaybackQualityCeiling(network: network, wifi: .lossless, cellular: .low)

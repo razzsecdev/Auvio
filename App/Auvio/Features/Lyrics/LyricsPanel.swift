@@ -404,12 +404,30 @@ private struct LyricsList: View {
             }
             .scrollBounceBehavior(AuvioScrollBounceBehavior.basedOnSize)
             // The followed line rests at this margin, whatever its height: see followAnchor.
-            .contentMargins(.top, LyricsPanelMetrics.followTop, for: AuvioContentMarginPlacement.scrollContent)
+            .auvioContentMargins(.top, LyricsPanelMetrics.followTop, for: .scrollContent)
             .coordinateSpace(name: Self.space)
             // Masked before bleeding out: a mask applied after the negative padding is sized to the
             // panel's own column, which shaved the bloom and every start-aligned line's first
             // letters, and knocked the platform-drawn lines off their frames.
             .mask(fadingEdges)
+            .overlay(alignment: .bottomTrailing) {
+                WithPerceptionTracking {
+                    if model.isSynced && model.browsing && !picking && !model.isScrolling {
+                        Button {
+                            model.browsing = false
+                        } label: {
+                            Image(systemName: "waveform")
+                                .font(.headline)
+                                .frame(width: 46, height: 46)
+                                .modifier(AuvioGlass(shape: Circle(), interactive: true))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(8)
+                        .accessibilityLabel("Return to current lyric")
+                        .accessibilityIdentifier("lyrics.follow")
+                    }
+                }
+            }
             .padding(.horizontal, -chrome.bleed)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { viewportHeight = $0 }
             .modifier(ScrollInteractionTracking(model: model, onTravel: travel))
@@ -883,6 +901,10 @@ private struct LyricRow: View {
         // The lane the other voice sings in, kept clear.
         .padding(.leading, duet && alignEnd ? LyricsPanelMetrics.duetLane : 0)
         .padding(.trailing, duet && !alignEnd ? LyricsPanelMetrics.duetLane : 0)
+        // Keep the lead, backing and glow together when the blur and opacity
+        // reach their identity values. The scroll and stagger move the row
+        // outside this group, independently of the text effects.
+        .compositingGroup()
         .opacity(alpha)
         .blur(radius: blur)
         .animation(LyricMotion.easing(milliseconds: 400, reduceMotion: systemReduceMotion), value: alpha)
@@ -986,6 +1008,7 @@ private struct LyricGapRow: View {
         WithPerceptionTracking {
 
         let swell: CGFloat = open ? 1 : 0
+        let fade = LyricMotion.easing(milliseconds: active ? 400 : 350, reduceMotion: systemReduceMotion)
         let metrics = LyricsPanelMetrics.self
         Button(action: onTap) {
             TimelineView(.animation(paused: !active)) { _ in
@@ -1008,9 +1031,10 @@ private struct LyricGapRow: View {
         // Only the brightness rides the row's own clock. The size and fade of opening are
         // `openGap`'s transaction's: a second curve on them fought it when `open` and `active`
         // flipped together (first placement, a seek).
-        .auvioAnimation(LyricMotion.easing(milliseconds: active ? 400 : 350, reduceMotion: systemReduceMotion)) { row in
-            row.opacity(alpha).blur(radius: blur)
-        }
+        .opacity(alpha)
+        .blur(radius: blur)
+        .animation(fade, value: alpha)
+        .animation(fade, value: blur)
         .scaleEffect(metrics.gapRestScale + (1 - metrics.gapRestScale) * swell, anchor: .leading)
         .opacity(swell)
         .frame(height: (metrics.gapRowHeight + metrics.gapRowSpacing) * swell, alignment: .leading)
@@ -1191,7 +1215,7 @@ struct LyricsTranslationDisc: View {
         let tint: Double = (!enabled || state == .sameLanguage) ? 0.42 : (active ? 1 : 0.78)
         Button(action: action) {
             ZStack {
-                Circle().fill(.white.opacity(active ? 0.34 : 0.18))
+                Circle().fill(.white.opacity(active ? 0.27 : 0.05))
                 if loading {
                     ProgressView()
                         .controlSize(.small)
@@ -1202,7 +1226,8 @@ struct LyricsTranslationDisc: View {
                         .foregroundStyle(.white.opacity(tint))
                 }
             }
-            .frame(width: 34, height: 34)
+            .frame(width: 38, height: 38)
+            .modifier(AuvioGlass(shape: Circle(), tint: active ? .white : .clear, interactive: true))
             .animation(.easeOut(duration: 0.2), value: active)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())

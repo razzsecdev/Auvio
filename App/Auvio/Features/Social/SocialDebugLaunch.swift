@@ -7,7 +7,7 @@ import Replay
 #if DEBUG
 /// Debug-build launch arguments that fill the Social screens with sample data, for screenshots
 /// and manual checks without a party server or months of listening. Open the screens with the
-/// app's own links (`bitchord://replay`, `bitchord://listen-together`). Release builds ignore them.
+/// app's own links (`auvio://replay`, `auvio://listen-together`). Release builds ignore them.
 ///
 /// - `-socialDemo replay` — a Replay with a year of sample listening.
 /// - `-socialDemo party` / `partyGuest` / `landing` / `signedOut` — Listen Together as the host of

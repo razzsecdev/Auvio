@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The language the UI is shown in.
 ///
-/// iOS normally owns the per-app language (Settings › BitChord › Language), and that path
+/// iOS normally owns the per-app language (Settings › Auvio › Language), and that path
 /// keeps working: with no override set, lookups go through the main bundle like any app.
 /// Android lets people pick the language inside the app too, so an override is kept in
 /// UserDefaults and lookups are redirected to that language's `.lproj` without a relaunch.

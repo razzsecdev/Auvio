@@ -425,6 +425,34 @@ final class CachePersistenceTests: XCTestCase {
         }
     }
 
+    func testConcurrentFirstReadAndWritePreserveBothEntriesAfterReopening() async throws {
+        let directory = try makeTemporaryDirectory()
+        let old = AudioCacheKey.youtube(videoId: "already-on-disk")
+        let new = AudioCacheKey.youtube(videoId: "added-at-launch")
+        let first = patternData(count: 16_384)
+        let second = patternData(count: 32_768, seed: 31)
+        do {
+            let original = try makeCache(directory: directory)
+            await assertCachesCompletely(original, old, source: MemoryAudioSource(first))
+            await original.flush()
+        }
+        do {
+            let reopened = try makeCache(directory: directory)
+            async let reading = reopened.cachedPrefixBytes(of: old)
+            async let writing = reopened.cacheCompletely(new, source: MemoryAudioSource(second))
+            let (prefix, saved) = await (reading, writing)
+            XCTAssertEqual(prefix, Int64(first.count))
+            XCTAssertTrue(saved)
+            await reopened.flush()
+        }
+
+        let check = try makeCache(directory: directory)
+        for (key, bytes) in [(old, first), (new, second)] {
+            let cached = try await readThroughCache(check, key: key, source: nil, range: 0..<Int64(bytes.count))
+            XCTAssertEqual(cached, bytes)
+        }
+    }
+
     /// The cache is kept out of the listener's iCloud backup: everything in it can be fetched again.
     func testTheCacheIsExcludedFromBackup() throws {
         let directory = try makeTemporaryDirectory().appending(path: "AudioCache", directoryHint: .isDirectory)

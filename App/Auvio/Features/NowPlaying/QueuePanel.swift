@@ -16,6 +16,7 @@ import Perception
 /// Drawn in white over the player's backdrop, and scrolls back to the top on a track change.
 struct QueuePanel: View {
     @RequiredEnvironment(\.auvioPlayer) private var player
+    @Environment(\.auvioOptionalAppModel) private var app
     @State private var hasScrolledOnce = false
 
     var body: some View {
@@ -31,11 +32,22 @@ struct QueuePanel: View {
                     .foregroundStyle(.white)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
+                if let app, app.accounts.isSignedIn && player.songs.contains(where: { $0.localUri == nil }) {
+                    Button {
+                        app.router.present(.playlistPicker(player.songs.filter { $0.localUri == nil }))
+                    } label: {
+                        Image(systemName: "text.badge.plus")
+                            .frame(width: 44, height: 44)
+                            .modifier(AuvioGlass(shape: Circle(), interactive: true))
+                    }
+                    .accessibilityLabel(L10n.addToPlaylist)
+                    .accessibilityIdentifier("queue.savePlaylist")
+                }
                 if sections.canClearUserQueue {
                     ClearQueueButton(locked: locked, font: .headline) { clear() }
                 }
             }
-            ScrollViewReader { proxy in
+            TrackedScrollViewReader { proxy in
                 List {
                     // Each heading is the first row of its section, never a Section header: a
                     // plain List pins its headers to the top while their rows scroll on under
@@ -210,14 +222,15 @@ private struct QueueRowView: View {
             }
             // Clipped to its 44pt square as Android's AsyncImage is: ArtworkImage lays out at the
             // filled image's own aspect ratio, so wide (video) art otherwise spills over the title.
-            ArtworkImage(song: row.song, pixels: ArtworkSize.row, cornerRadius: 6)
+            ArtworkImage(song: row.song, pixels: ArtworkSize.row, cornerRadius: 13)
                 .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(.white.opacity(0.22)))
             VStack(alignment: .leading, spacing: 2) {
                 ExplicitSongTitle(song: row.song, font: .body.weight(.semibold), color: .white.opacity(isCurrent ? 1 : 0.92))
                 Text(row.song.artist)
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.white.opacity(0.72))
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -232,7 +245,7 @@ private struct QueueRowView: View {
                     Image(systemName: "xmark")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.55))
-                        .frame(width: 32, height: 32)
+                        .frame(width: 44, height: 44)
                         .contentShape(Circle())
                 }
                 .buttonStyle(.borderless)
@@ -242,7 +255,13 @@ private struct QueueRowView: View {
         .contentShape(Rectangle())
         // Disabled rather than ignored while the host holds the queue.
         .onTapGesture { if !locked { onJump() } }
-        .listRowBackground(Color.clear)
+        .listRowBackground(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color.white.opacity(isCurrent ? 0.16 : 0.025))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(.white.opacity(isCurrent ? 0.32 : 0)))
+                .padding(.vertical, 2)
+        )
         .listRowSeparator(.hidden)
         .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
         .accessibilityElement(children: .combine)

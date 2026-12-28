@@ -1,10 +1,11 @@
+import AuvioTestSupport
 import XCTest
 import AVFoundation
 import AuvioCore
 @testable import PlaybackPolicy
 
 /// Measures real HLS streams through a playing `AVPlayerItem` — the access-log and item-track path
-/// that files on disk can't exercise. Skipped unless `BITCHORD_LIVE_TESTS=1`.
+/// that files on disk can't exercise. Skipped unless `AUVIO_LIVE_TESTS=1`.
 ///
 /// Apple's public HLS example is used because it is stable and carries audio-only renditions in the
 /// two shapes this module labels: stereo AAC (what YouTube's iOS formats and JioSaavn serve) and
@@ -14,8 +15,8 @@ final class LiveStreamMeasurementTests: XCTestCase {
 
     override func setUpWithError() throws {
         try super.setUpWithError()
-        guard ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1" else {
-            throw XCTSkip("Live test: set BITCHORD_LIVE_TESTS=1 to run against the real stream.")
+        guard AuvioTestEnvironment.liveTests else {
+            throw XCTSkip("Live test: set AUVIO_LIVE_TESTS=1 to run against the real stream.")
         }
     }
 

@@ -65,6 +65,8 @@ struct LyricsProviderSheet: View {
 
     var body: some View {
         WithPerceptionTracking {
+        let providerStates = session.providerStates
+        let currentSource = session.source
 
         VStack(spacing: 0) {
             Text(L10n.chooseLyricsProvider)
@@ -80,8 +82,8 @@ struct LyricsProviderSheet: View {
                     ForEach(LyricsProviderRowState.orderedSources(settings.lyricsSourceOrder), id: \.self) { source in
                         let row = LyricsProviderRowState(
                             source: source,
-                            state: session.providerStates[source] ?? .notFetched,
-                            current: source == session.source
+                            state: providerStates[source] ?? .notFetched,
+                            current: source == currentSource
                         )
                         LyricsProviderRow(row: row) { select(row) }
                     }

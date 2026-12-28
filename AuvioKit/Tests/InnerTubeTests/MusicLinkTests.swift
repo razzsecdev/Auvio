@@ -101,7 +101,7 @@ final class MusicLinkTests: XCTestCase {
     func testThePlayerDeepLinkIsTheWidgetsURLOnly() {
         let link = PlayerDeepLink()
         XCTAssertTrue(PlayerDeepLink.isOpenPlayer(PlayerDeepLink.url))
-        XCTAssertTrue(PlayerDeepLink.isOpenPlayer(URL(string: "BitChord://Player")!))
+        XCTAssertTrue(PlayerDeepLink.isOpenPlayer(URL(string: "Auvio://Player")!))
         XCTAssertFalse(link.consume(url: URL(string: "https://music.youtube.com/watch?v=abcdefghijk")!))
         XCTAssertFalse(link.pending)
         XCTAssertTrue(link.consume(url: PlayerDeepLink.url))

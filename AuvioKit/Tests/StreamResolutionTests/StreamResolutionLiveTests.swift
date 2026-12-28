@@ -2,7 +2,7 @@ import AVFoundation
 import XCTest
 @testable import StreamResolution
 
-/// Against the real YouTube. Skipped unless BITCHORD_LIVE_TESTS=1.
+/// Against the real YouTube. Skipped unless AUVIO_LIVE_TESTS=1.
 ///
 /// These are the ground truth the offline tests cannot be: whether the catalog, the cipher tier
 /// and the PoToken tier produce URLs googlevideo serves *today*, and whether AVPlayer accepts them.

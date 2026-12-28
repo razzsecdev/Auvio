@@ -32,35 +32,47 @@ struct PlayerTopStrip: View {
     var body: some View {
         WithPerceptionTracking {
 
-        ZStack(alignment: .top) {
+        HStack(spacing: 10) {
             Button(action: onClose) {
-                Capsule()
-                    .fill(Color.white.opacity(0.7))
-                    .frame(width: 38, height: 5)
-                    .shadow(color: .black.opacity(0.25), radius: 2)
-                    .frame(width: 88, height: 18)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .modifier(AuvioGlass(shape: Circle(), interactive: true))
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L10n.close)
             .accessibilityIdentifier("nowPlaying.close")
+            Spacer(minLength: 0)
             if let caption, captionVisible {
                 Button(action: onCaption) {
                     Text(caption)
-                        .font(.caption2.weight(.semibold))
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
                         .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
                         .lineLimit(1)
-                        .padding(.horizontal, NowPlayingLayout.gutter)
+                        .padding(.horizontal, 14)
+                        .frame(height: 30)
+                        .background(.black.opacity(0.42), in: Capsule())
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.24)))
+                        .frame(height: 44)
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 15)
                 .transition(.opacity)
                 .accessibilityIdentifier("nowPlaying.playingFrom")
             }
+            Spacer(minLength: 0)
+            Image("AuvioMark")
+                .resizable().scaledToFit()
+                .frame(width: 32, height: 32)
+                .frame(width: 44)
+                .shadow(color: .black.opacity(0.36), radius: 3, y: 1)
+                .accessibilityHidden(true)
         }
+        .padding(.horizontal, 16)
         .frame(maxWidth: .infinity)
-        .frame(height: 34, alignment: .top)
+        .frame(height: 34)
 
         }
     }
@@ -112,7 +124,7 @@ struct PlayerCredits: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: compact ? 0 : 1) {
                 HStack(spacing: 6) {
-                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .title3.weight(.bold), enabled: !compact)
+                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .system(.title2, design: .rounded, weight: .bold), enabled: !compact)
                         .accessibilityIdentifier("nowPlaying.title")
                     if song.isExplicit == true {
                         Image(systemName: AppSymbol.explicit)
@@ -127,7 +139,11 @@ struct PlayerCredits: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 0) {
                         ForEach(Array(artists.enumerated()), id: \.offset) { index, artist in
-                            if index > 0 { Text(", ") }
+                            if index > 0 {
+                                Circle().fill(.white.opacity(0.52))
+                                    .frame(width: 3, height: 3)
+                                    .padding(.horizontal, 8).accessibilityHidden(true)
+                            }
                             if let id = artist.browseId {
                                 Button(artist.name) { open(id) }
                                     .buttonStyle(.plain)
@@ -138,8 +154,8 @@ struct PlayerCredits: View {
                         }
                     }
                     .lineLimit(1)
-                    .font(compact ? .subheadline.weight(.medium) : .title3.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .font(compact ? .subheadline : .body.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.84))
                 }
                 .accessibilityIdentifier("nowPlaying.artist")
                 .task(id: song.videoId) {
@@ -343,47 +359,35 @@ struct PlayerActions: View {
     let model: NowPlayingModel
 
     @RequiredEnvironment(\.auvioPlayer) private var player
-    @RequiredEnvironment(\.auvioAppModel) private var app
-    @RequiredEnvironment(\.auvioAppRouter) private var router
 
     var body: some View {
         WithPerceptionTracking {
+            let output = AudioOutputStatus.shared.current
+            let active = PlayerOutputLabel.activeDevice(in: output.outputs)
+            let pad = UIDevice.current.userInterfaceIdiom == .pad
+            let deviceName = active.flatMap { device in
+                device.kind == .phone ? nil : PlayerOutputLabel.label(for: device, accountName: nil)
+            } ?? (pad ? "iPad" : "iPhone")
+            let symbol = active.map { PlayerOutputLabel.symbol(for: $0, isPad: pad) } ?? (pad ? "ipad" : "iphone")
 
-        let output = AudioOutputStatus.shared.current
-        let accountName = app.accounts.activeProfile?.name
-        VStack(spacing: 12) {
             PlayerActionRow(
                 panes: model.panes,
                 shuffleEnabled: player.shuffleEnabled,
                 repeatMode: player.repeatMode,
                 autoplayEnabled: player.isAutoplayEnabled,
-                party: model.party,
+                outputName: deviceName,
+                outputSymbol: symbol,
+                shines: PlaybackQualityBadge.outputCaptionShines(
+                    stats: PlayerQuality.snapshot(player: player), output: output, inParty: model.inParty
+                ),
                 onToggleLyrics: { withAnimation(NowPlayingMotion.collapse) { model.panes.toggleLyrics() } },
                 onToggleQueue: { withAnimation(NowPlayingMotion.collapse) { model.panes.toggleQueue() } },
                 onToggleShuffle: { player.toggleShuffle() },
                 onCycleRepeat: { player.cycleRepeatMode() },
                 onToggleAutoplay: { player.toggleAutoplay() },
-                onOpenOutput: { model.sheet = .output },
-                onParty: openListenTogether
-            )
-            PlayerOutputCaption(
-                outputName: PlayerOutputLabel.activeName(of: output.outputs, accountName: accountName),
-                party: model.party,
-                shines: PlaybackQualityBadge.outputCaptionShines(
-                    stats: PlayerQuality.snapshot(player: player),
-                    output: output,
-                    inParty: model.party.inParty
-                ),
-                action: { if model.party.inParty { openListenTogether() } else { model.sheet = .output } }
+                onOpenOutput: { model.sheet = .output }
             )
         }
-
-        }
-    }
-
-    private func openListenTogether() {
-        router.nowPlaying.close()
-        router.open(.listenTogether)
     }
 }
 

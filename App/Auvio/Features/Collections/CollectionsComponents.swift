@@ -87,7 +87,7 @@ struct CollectionsSectionHeader: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
-                    .font(CollectionsType.headline)
+                    .font(.system(.title2, design: .rounded, weight: .bold))
                     .foregroundStyle(titleColor)
                     .lineLimit(2)
                     .accessibilityAddTraits(.isHeader)
@@ -107,7 +107,10 @@ struct CollectionsSectionHeader: View {
                     Text(L10n.showAll)
                         .font(CollectionsType.titleSmall)
                         .foregroundStyle(accent)
-                        .padding(.vertical, 4)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 34)
+                        .background(accent.opacity(0.10), in: Capsule())
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -127,40 +130,73 @@ struct LibraryShelfCard: View {
     let item: ShelfItem
     var width: CGFloat? = CollectionsMetrics.shelfCardWidth
     var isPinned = false
+    var shortcut = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         WithPerceptionTracking {
 
-        VStack(alignment: .leading, spacing: 0) {
-            Color.clear
-                .aspectRatio(1, contentMode: .fit)
-                .overlay { cover }
-                .frame(width: width, height: width)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5))
-            HStack(spacing: 4) {
-                if isPinned {
-                    Image(systemName: "pin.fill")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel(L10n.pinned)
+        Group {
+            if shortcut {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout(spacing: 9))
+                layout {
+                    cover.frame(width: 42, height: 42)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.title).font(.system(.subheadline, design: .rounded, weight: .bold))
+                        Text(item.subtitle).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Text(item.title)
-                    .font(CollectionsType.title)
-                    .lineLimit(1)
+                .padding(10)
+                .frame(maxWidth: .infinity, minHeight: 78, alignment: .leading)
+                .auvioTile(radius: 21, tint: AppTab.library.lightSource)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    Color.clear
+                        .aspectRatio(1, contentMode: .fit)
+                        .overlay { cover }
+                        .clipShape(coverShape)
+                        .overlay(coverShape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.6))
+                        .overlay(alignment: .topTrailing) {
+                            if isPinned {
+                                Image(systemName: "pin.fill")
+                                    .font(.caption2).foregroundStyle(.white)
+                                    .frame(width: 26, height: 26)
+                                    .background(.black.opacity(0.62), in: Circle())
+                                    .padding(6).accessibilityLabel(L10n.pinned)
+                            }
+                        }
+                    Text(item.title)
+                        .font(CollectionsType.title)
+                        .lineLimit(1)
+                        .padding(.top, 8)
+                    Text(item.subtitle)
+                        .font(CollectionsType.bodySmall)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                .padding(8)
+                .frame(width: width)
+                .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
+                .auvioTile(radius: 24, tint: AppTab.library.reflectedLight)
             }
-            .padding(.top, 10)
-            Text(item.subtitle)
-                .font(CollectionsType.bodySmall)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
         }
-        .frame(width: width)
-        .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: item.title))
+        .accessibilityValue(Text(verbatim: [isPinned ? L10n.pinned : "", item.subtitle]
+            .filter { !$0.isEmpty }.joined(separator: ", ")))
 
         }
+    }
+
+    private var coverShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: item.shelfBrowseItem?.type == .artist ? 1000 : 15, style: .continuous)
     }
 
     @ViewBuilder
@@ -198,9 +234,10 @@ private struct FolderTile: View {
 
         ZStack {
             LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [colors[1].opacity(0.9), .clear], center: .topTrailing, startRadius: 0, endRadius: 140)
-            Image(systemName: symbol)
-                .font(.system(size: 36, weight: .semibold))
+                .auvioRibbon(.white.opacity(0.23))
+                    .overlay(.black.opacity(0.16))
+                Image(systemName: symbol)
+                    .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(.white)
         }
         .accessibilityHidden(true)
@@ -224,13 +261,19 @@ struct NewShelfCard: View {
             action()
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color(.secondarySystemFill))
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(LinearGradient(colors: [AppTab.library.lightSource, .indigo],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
                     .aspectRatio(1, contentMode: .fit)
+                    .auvioRibbon(.white.opacity(0.20))
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay {
                         Image(systemName: AppSymbol.plus)
-                            .font(.system(size: 30, weight: .semibold))
-                            .foregroundStyle(Color.accentColor)
+                            .font(.system(size: 23, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 52, height: 52)
+                            .background(.black.opacity(0.24), in: Circle())
+                            .overlay(Circle().strokeBorder(.white.opacity(0.50)))
                     }
                 Text(label)
                     .font(CollectionsType.title)
@@ -242,8 +285,10 @@ struct NewShelfCard: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
+            .padding(8)
             .frame(width: width)
             .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
+            .auvioTile(radius: 24, tint: AppTab.library.lightSource)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("library.newPlaylist")
@@ -325,7 +370,7 @@ struct ArtworkPaletteReader<Content: View>: View {
     @ViewBuilder let content: (ArtworkPalette) -> Content
 
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var motion = AuvioMotion()
     @State private var tint = ArtworkTintModel(cache: .shared)
 
     private var url: URL? {
@@ -338,7 +383,7 @@ struct ArtworkPaletteReader<Content: View>: View {
 
         let palette = tint.palette(for: url, scheme: .matching(colorScheme))
         content(palette)
-            .animation(tint.fade(for: url, reduceAnimation: reduceMotion).map { .easeInOut(duration: $0) }, value: palette)
+            .animation(tint.fade(for: url, reduceAnimation: !motion.enabled).map { .easeInOut(duration: $0) }, value: palette)
             .task(id: url) { await tint.load(url, artPixels: artPixels) }
 
         }

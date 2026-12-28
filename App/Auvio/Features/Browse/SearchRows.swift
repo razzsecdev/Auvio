@@ -26,13 +26,12 @@ struct SearchFilterPills: View {
                             .font(BrowseFont.label)
                             .lineLimit(1)
                             .foregroundStyle(selected ? Color(.systemBackground) : Color.primary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(
-                                selected ? Color.primary : Color(.secondarySystemFill),
-                                // Rounded, but well short of a capsule.
-                                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            )
+                            .padding(.horizontal, 15)
+                            .frame(minHeight: 36)
+                            .background(selected ? Color.primary : AppTheme.surface.opacity(0.68), in: Capsule())
+                            .overlay(Capsule().strokeBorder(selected ? Color.clear : AppTab.search.lightSource.opacity(0.38), lineWidth: 0.8))
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? [.isSelected] : [])
@@ -72,7 +71,7 @@ struct SuggestionRow: View {
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(.secondary)
                     .flipsForRightToLeftLayoutDirection(true)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -191,7 +190,7 @@ struct RecentSearchRow: View {
 
         HStack(spacing: 12) {
             CroppedArtwork(raw: entity.artworkUrl, pixels: ArtworkSize.row, width: 48,
-                           cornerRadius: entity.entityType == .artist ? 24 : AppTheme.artCorner,
+                           cornerRadius: entity.entityType == .artist ? 24 : 15,
                            placeholderSymbol: entity.entityType == .artist ? AppSymbol.artist : AppSymbol.musicNote)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entity.title)
@@ -206,18 +205,23 @@ struct RecentSearchRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onRemove) {
                 Image(systemName: AppSymbol.close)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(.secondary)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 26, height: 26)
+                    .background(.primary.opacity(0.08), in: Circle())
+                    .frame(width: 44, height: 44)
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L10n.recentSearchRemove(entity.title))
             .accessibilityIdentifier("search.recent.remove")
         }
-        .padding(.leading, BrowseMetrics.gutter)
-        .padding(.trailing, 8)
-        .padding(.vertical, 6)
+        .padding(.leading, 7)
+        .padding(.trailing, 4)
+        .padding(.vertical, 7)
+        .auvioTile(radius: 22, tint: AppTab.search.lightSource)
+        .padding(.horizontal, BrowseMetrics.gutter)
+        .padding(.vertical, 4)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
         .accessibilityElement(children: .contain)
@@ -242,26 +246,35 @@ struct TopResultCard: View {
     let onPlay: () -> Void
     let onPlaylist: () -> Void
     let onMenu: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         WithPerceptionTracking {
 
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        let actions = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 10))
         VStack(alignment: .leading, spacing: 0) {
-            Text(BrowseStrings.topResult)
-                .font(BrowseFont.label)
-                .foregroundStyle(.primary)
+            Label(BrowseStrings.topResult, systemImage: "sparkles")
+                .font(.caption.bold())
+                .textCase(.uppercase).tracking(1.4)
+                .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: 14) {
-                CroppedArtwork(raw: song.thumbnailUrl, pixels: ArtworkSize.row, width: 72, cornerRadius: 10)
+                if !typeSize.isAccessibilitySize {
+                    CroppedArtwork(raw: song.thumbnailUrl, pixels: ArtworkSize.card, width: 84, cornerRadius: 21)
+                        .overlay(RoundedRectangle(cornerRadius: 21, style: .continuous).strokeBorder(.white.opacity(0.36)))
+                }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(song.title)
                         .font(BrowseFont.titleLarge)
                         .foregroundStyle(.primary)
-                        .lineLimit(2)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     Text(song.artist)
                         .font(BrowseFont.body)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
@@ -269,6 +282,8 @@ struct TopResultCard: View {
                     Image(systemName: AppSymbol.more)
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.primary)
+                        .frame(width: 40, height: 40)
+                        .background(.primary.opacity(0.09), in: Circle())
                         .frame(width: 48, height: 48)
                         .contentShape(Circle())
                 }
@@ -276,23 +291,32 @@ struct TopResultCard: View {
                 .accessibilityLabel(L10n.more)
             }
             .padding(.top, 10)
-            HStack(spacing: 10) {
+            actions {
                 Button(action: onPlay) {
                     Label(L10n.play, systemImage: AppSymbol.play)
                 }
+                .buttonStyle(ResultActionStyle(prominent: true))
                 .accessibilityIdentifier("search.topResult.play")
                 Button(action: onPlaylist) {
                     Label(L10n.playlistAction, systemImage: AppSymbol.playlistAdd)
                 }
+                .buttonStyle(ResultActionStyle(prominent: false))
                 .accessibilityIdentifier("search.topResult.playlist")
             }
-            .buttonStyle(OutlinedButtonStyle())
             .padding(.top, 12)
         }
-        .padding(.horizontal, BrowseMetrics.gutter)
-        .padding(.top, 18)
-        .padding(.bottom, 8)
-        .contentShape(Rectangle())
+        .padding(16)
+        .background {
+            ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
+                LinearGradient(colors: [palette.accentColor.opacity(0.33), AppTab.search.lightSource.opacity(0.10)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .background(AppTheme.surface)
+                    .auvioRibbon(.primary.opacity(0.07))
+            }
+        }
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(.white.opacity(0.32)))
+        .contentShape(shape)
         .onTapGesture(perform: onPlay)
         .onLongPressGesture(minimumDuration: 0.4) {
             Haptics.shared.play(.tap)
@@ -300,6 +324,8 @@ struct TopResultCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("search.topResult")
+        .padding(.horizontal, BrowseMetrics.gutter)
+        .padding(.vertical, 8)
 
         }
     }
@@ -307,15 +333,19 @@ struct TopResultCard: View {
 
 /// Material's `OutlinedButton`: a capsule outline around icon and label. iOS has no outlined
 /// button style of its own; this is the nearest drawing of it.
-private struct OutlinedButtonStyle: ButtonStyle {
+private struct ResultActionStyle: ButtonStyle {
+    let prominent: Bool
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(BrowseFont.label)
-            .foregroundStyle(.primary)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 9)
-            .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(prominent ? Color(.systemBackground) : Color.primary)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(prominent ? Color.primary : Color.primary.opacity(0.09), in: Capsule())
             .contentShape(Capsule())
-            .opacity(configuration.isPressed ? 0.6 : 1)
+            .opacity(configuration.isPressed ? 0.68 : 1)
     }
 }

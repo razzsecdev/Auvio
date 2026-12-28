@@ -23,14 +23,14 @@ struct DockFrame: Equatable {
     /// How strong the top edge's dissolve is this frame, 0 to 1. Built by the dock; see
     /// ``PlayerDock/edgeShare``.
     var edgeShare: CGFloat = 0
+    var isClosing: Bool = false
 
     /// What the artwork and the fade read: held at 1 while not docking (Android's `dockT`).
     var t: CGFloat { docks ? fraction : 1 }
-    /// How far below fully open the player is drawn (Android's `position()`). Docked on the mini
-    /// player the player is invisible (fade 0), so it stays laid out on screen instead: a view
-    /// parked below the window gets no geometry updates, and its first layout was the one the
-    /// whole flight landed on (verify 53 and 57).
-    var stageOffset: CGFloat { docks && fraction == 0 ? 0 : (1 - fraction) * travel }
+    /// Before opening, keep the invisible stage on screen so SwiftUI measures the
+    /// artwork. On the last frame of a close it must stay below the window until
+    /// the cover is gone, even when the fraction has already reached zero.
+    var stageOffset: CGFloat { docks && fraction == 0 && !isClosing ? 0 : (1 - fraction) * travel }
     /// Never quite 0: a view at opacity 0 is dropped from the render tree and stops reporting its
     /// geometry, so a player docked on the mini player would keep its first layout (Android's 1/255).
     var fade: Double { max(Double(PlayerDockMotion.fade(t)), 1.0 / 255) }
@@ -73,7 +73,7 @@ struct DockFrame: Equatable {
 
 /// The artwork's resting look on one surface.
 struct ArtworkShape: Equatable {
-    /// 8 on the card, 6 on the collapsed thumb, 10 in landscape. The banner computes its own.
+    /// The portrait card, compact thumbnail and landscape sleeve each supply their own radius.
     var corner: CGFloat
     /// A picture is showing: the placeholder tile casts no shadow.
     var castsShadow: Bool
@@ -286,6 +286,9 @@ final class PlayerDock {
         var from: CGFloat, to: CGFloat, velocity: CGFloat   // fraction units, fraction/s
         var start: CFTimeInterval?
         var then: (@MainActor () -> Void)?
+        var landedAt: CFTimeInterval?
+        var stageUpdated = false
+        var renderedFrames = 0
     }
 
     init(reduced: @escaping @MainActor () -> Bool = PlayerDock.systemReduced, drivesFrames: Bool = true) {
@@ -305,7 +308,8 @@ final class PlayerDock {
     func frame(miniOn tab: AppTab) -> DockFrame {
         let mini = miniArt[tab]
         return DockFrame(fraction: fraction, travel: travel, mini: mini,
-                         docks: isPresented && mini != nil && !reduced(), edgeShare: edgeShare)
+                         docks: isPresented && mini != nil && !reduced(), edgeShare: edgeShare,
+                         isClosing: closing || (held && !headingUp))
     }
 
     /// How far along the whole trip the player is, by the way it is heading: the fraction going
@@ -326,10 +330,16 @@ final class PlayerDock {
         return PlayerDockMotion.edgeShare(moved)
     }
 
+    // SwiftUI also reads the binding between renders. Keep those reads on
+    // the observable key path and leave presentation to the dock animation.
+    private var coverPresented: Bool {
+        get { isPresented }
+        set { if !newValue, isPresented { reset() } }
+    }
+
     var presentation: Binding<Bool> {
-        Binding(get: { self.isPresented }, set: { on in
-            if !on, self.isPresented { self.reset() }
-        })
+        @Perception.Bindable var dock = self
+        return $dock.coverPresented
     }
 
     /// Slides the player fully open from wherever it is, carrying `velocity` (pt/s, + = down).
@@ -458,11 +468,29 @@ final class PlayerDock {
         setFraction(result.settled ? current.to : result.value)
         refreshFlags()
         guard result.settled else { return }
+        if current.to == 0 {
+            // A display link can fire again before SwiftUI consumes the final
+            // offset. Wait for the stage and a full refresh at that position.
+            // An interrupted or detached view must still be able to dismiss.
+            if current.landedAt == nil {
+                current.landedAt = now
+            } else if current.stageUpdated {
+                current.renderedFrames += 1
+            }
+            if current.renderedFrames < 2 && now - (current.landedAt ?? now) < 0.12 {
+                slide = current
+                return
+            }
+        }
         slide = nil
         stopLink()
         current.then?()
     }
 
+    func stageReachedBottom() {
+        guard closing, fraction == 0, slide?.to == 0 else { return }
+        slide?.stageUpdated = true
+    }
     // MARK: Private
 
     private func start(to target: CGFloat, velocity: CGFloat, then: (@MainActor () -> Void)? = nil) {
@@ -785,6 +813,9 @@ private struct DockStage: ViewModifier {
         let frame = router.dockFrame
         content
             .offset(y: frame.stageOffset)
+            .auvioOnChange(of: frame.isClosing && frame.fraction == 0) { _, landed in
+                if landed { router.nowPlaying.stageReachedBottom() }
+            }
             .background { Color.black.opacity(frame.scrim).ignoresSafeArea() }
 
         }

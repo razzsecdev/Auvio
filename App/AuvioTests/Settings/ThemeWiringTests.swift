@@ -36,7 +36,12 @@ final class ThemeWiringTests: XCTestCase {
                 app.router.select(tab)
                 await settle(host, style: chosen)
                 let screens = host.view.allSubviews.filter { $0 is UITabBar || $0 is UINavigationBar || $0 is UIScrollView }
-                XCTAssertGreaterThan(screens.count, 1, "\(tab) is on screen")
+                // The floating Home deliberately has no UIKit navigation bar or tab bar.
+                if tab == .home {
+                    XCTAssertTrue(screens.contains { $0 is UIScrollView && !$0.isHidden }, "Home feed is visible")
+                } else {
+                    XCTAssertGreaterThan(screens.count, 1, "\(tab) is on screen")
+                }
                 for view in screens {
                     XCTAssertEqual(view.traitCollection.userInterfaceStyle, chosen, "\(type(of: view)) on \(tab) under \(mode) on a \(device.rawValue) device")
                 }

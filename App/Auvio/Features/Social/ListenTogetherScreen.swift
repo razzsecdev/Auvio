@@ -104,12 +104,16 @@ struct ListenTogetherPage: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ServerPing(connection: model.connection)
+                WithPerceptionTracking {
+                    ServerPing(connection: model.connection)
+                }
             }
         }
         .sheet(item: $model.sheet, onDismiss: sheetClosed) { sheet in
-            sheetContent(sheet)
-                .fittedSheet()
+            WithPerceptionTracking {
+                sheetContent(sheet)
+                    .fittedSheet()
+            }
         }
         .alert(serverSwitchTitle, isPresented: serverSwitchPresented, presenting: model.pendingServerSwitch) { pending in
             Button(L10n.listenTogetherCustomServerSwitchAndJoin) {
@@ -139,7 +143,9 @@ struct ListenTogetherPage: View {
         #if DEBUG
         .background {
             Color.clear.sheet(isPresented: $debugMembers) {
-                PartyMembersDrawer(session: model.state) {}
+                WithPerceptionTracking {
+                    PartyMembersDrawer(session: model.state) {}
+                }
             }
         }
         #endif
@@ -242,7 +248,7 @@ struct ListenTogetherPage: View {
     }
 
     private var serverSwitchPresented: Binding<Bool> {
-        Binding(get: { model.pendingServerSwitch != nil },
+        Binding(get: { [pending = model.pendingServerSwitch != nil] in pending },
                 set: { if !$0 { model.declineServerSwitch() } })
     }
 
@@ -335,7 +341,7 @@ private struct InAPartySections: View {
             }
             ForEach(state.members, id: \.memberId) { member in
                 PartyMemberRow(member: member, isYou: member.memberId == state.you?.memberId,
-                               canKick: model.isHost && !member.isHost) { model.kick(member) }
+                               canKick: state.you?.isHost == true && !member.isHost) { model.kick(member) }
             }
         } header: {
             Text(L10n.listenTogetherListening(state.members.count, state.maxMembers))

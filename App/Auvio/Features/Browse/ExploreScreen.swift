@@ -1,5 +1,6 @@
 import AuvioCore
 import SwiftUI
+import PlaybackQueue
 import Perception
 
 /// Explore (ports ui/screens/ExploreScreen.kt and its place on the Explore tab in MainActivity.kt).
@@ -9,39 +10,49 @@ import Perception
 /// a tile opens its playlists (``MoodGenreScreen``). Pull to refresh.
 struct ExploreScreen: View {
     @RequiredEnvironment(\.auvioAppModel) private var model
-    @State private var explore = ExploreModel()
+    let feed: HomeFeedModel?
+    @State private var explore: ExploreModel
+
+    @MainActor init(feed: HomeFeedModel? = nil, explore: ExploreModel? = nil) {
+        self.feed = feed
+        _explore = State(initialValue: explore ?? ExploreModel())
+    }
 
     var body: some View {
         WithPerceptionTracking {
 
         let state = explore.state
+        let discovery = feed.flatMap { $0.isLoaded(for: model.accounts.listenerKey) ? $0.discovery : nil } ?? []
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                // One container per state (see HomeScreen: rows of different branches sharing ids
-                // in one lazy stack keep drawing the old branch).
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(discovery.prefix(2), id: \.feedKey) { shelf in
+                    recommendations(shelf)
+                }
                 switch state {
                 case .loading:
                     ExploreSkeleton()
                 case .error(let message):
                     BrowseMessage(message: message, actionTitle: L10n.retry) { reload() }
                 case .success(let sections):
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(sections, id: \.title) { section in
-                            MoodGenreGrid(section: section) { model.router.open(.moodGenre($0)) }
-                        }
+                    ForEach(sections, id: \.title) { section in
+                        MoodGenreGrid(section: section) { model.router.open(.moodGenre($0)) }
                     }
                 }
+                ForEach(discovery.dropFirst(2), id: \.feedKey) { shelf in
+                    recommendations(shelf)
+                }
             }
-            .padding(.bottom, 16)
+            .auvioTabContent()
         }
+        .background(AuvioCanvas(tab: .explore))
         .refreshable { await explore.refresh(model.repository) }
         #if DEBUG
         .auvioOnChange(of: explore.state.value?.first?.items.first) { _, first in
             if let first, BrowseDebugLaunch.take("moodGenre") != nil { model.router.open(.moodGenre(first)) }
         }
         #endif
-        .navigationTitle(L10n.explore)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             guard !explore.hasLoaded else { return }
             reload()
@@ -51,6 +62,14 @@ struct ExploreScreen: View {
         .accessibilityIdentifier("screen.explore")
 
         }
+    }
+
+    private func recommendations(_ shelf: HomeShelf) -> some View {
+        HomeShelfRow(shelf: shelf, onOpen: { item in
+            BrowseNavigator(app: model).openCard(item, source: QueueSource(title: shelf.title, type: .explore))
+        }, onMenu: { item in
+            BrowseNavigator(app: model).openCardMenu(item)
+        })
     }
 
     private func reload() {
@@ -63,11 +82,11 @@ struct ExploreScreen: View {
 /// `MoodGenreGrid`: a section heading over its tiles, two to a row. Lazy, where Android's rows are
 /// not: a section runs to forty-odd tiles, each with a cover to load, most of them off screen, and
 /// built at once they cost a hitch as each section scrolled in. Same columns and spacing.
-private struct MoodGenreGrid: View {
+struct MoodGenreGrid: View {
     let section: MoodGenreSection
     let onOpen: (MoodGenre) -> Void
 
-    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 2)
+    private static let columns = [GridItem(.adaptive(minimum: 136, maximum: 252), spacing: 12)]
 
     var body: some View {
         WithPerceptionTracking {
@@ -93,39 +112,50 @@ struct MoodGenreTile: View {
     let item: MoodGenre
     let onTap: () -> Void
 
-    @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
         WithPerceptionTracking {
 
         let color = MoodColor.color(for: item.title)
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
         Button(action: onTap) {
-            ZStack(alignment: .topLeading) {
-                LinearGradient(colors: [color, color.darkened(0.68)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                Color.white.opacity(0.22)
-                    .frame(width: 82, height: 82)
-                    .overlay {
-                        if let artwork = item.thumbnailUrl {
-                            ArtworkImage(artwork, pixels: ArtworkSize.row, cornerRadius: 0)
-                        }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top) {
+                    if let artwork = item.thumbnailUrl {
+                        ArtworkImage(artwork, pixels: ArtworkSize.card, cornerRadius: 33)
+                            .frame(width: 66, height: 66)
+                            .overlay(Circle().strokeBorder(.white.opacity(0.33)))
+                            .background(Circle().fill(.black.opacity(0.20)).padding(-5))
+                    } else {
+                        Image(systemName: "waveform").font(.title2.weight(.medium))
+                            .frame(width: 66, height: 66)
+                            .background(.white.opacity(0.15), in: Circle())
                     }
-                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                .rotationEffect(.degrees(layoutDirection == .rightToLeft ? -16 : 16))
-                .offset(x: 10, y: 12)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(12)
+                    Spacer(minLength: 4)
+                    Image(systemName: "arrow.up.forward")
+                        .font(.system(size: 13, weight: .semibold))
+                        .frame(width: 26, height: 26)
+                        .background(.white.opacity(0.15), in: Circle())
+                }
+                .accessibilityHidden(true)
+                Spacer(minLength: 16)
                 Text(item.title)
-                    .font(BrowseFont.title.weight(.bold))
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
+                    .font(.system(.headline, design: .rounded, weight: .bold))
                     .multilineTextAlignment(.leading)
-                    .padding(.trailing, 48)
-                    .padding(12)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 100)
+            .foregroundStyle(.white)
+            .padding(15)
+            .frame(maxWidth: .infinity, minHeight: 142, alignment: .bottomLeading)
+            .background {
+                LinearGradient(colors: [color, color.darkened(0.60)],
+                               startPoint: .topTrailing, endPoint: .bottomLeading)
+                    .auvioRibbon(.white.opacity(0.20))
+                    .overlay(LinearGradient(colors: [.black.opacity(0.06), .black.opacity(0.55)],
+                                            startPoint: .top, endPoint: .bottom))
+            }
             .clipShape(shape)
+            .overlay(shape.strokeBorder(.white.opacity(0.25)))
             .contentShape(shape)
         }
         .buttonStyle(.plain)

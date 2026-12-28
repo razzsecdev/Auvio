@@ -34,7 +34,9 @@ final class PlaybackSpeedTests: EngineTestCase {
         h.engine.pause()
         await waitUntil("paused") { !h.engine.isPlaying }
         h.engine.play()
-        await waitUntil("playing again") { h.engine.isPlaying }
+        // The engine publishes play intent before AVPlayer resumes its clock.
+        // Wait for actual playback, then check the retained rate independently.
+        await waitUntil("playing again") { h.engine.isPlaying && deck.player.rate > 0 }
         XCTAssertEqual(deck.player.rate, 1.5, accuracy: 0.001)
     }
 

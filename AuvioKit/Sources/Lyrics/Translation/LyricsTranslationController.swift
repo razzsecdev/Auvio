@@ -67,7 +67,7 @@ public final class LyricsTranslationController {
     ///
     /// - Parameters:
     ///   - preferredLanguage: `LyricsPreferences.translationLanguage` (blank follows the app).
-    ///   - appLanguageTag: the language BitChord is shown in; see `LyricsTranslationTarget`.
+    ///   - appLanguageTag: the language Auvio is shown in; see `LyricsTranslationTarget`.
     public func configure(
         trackId: String,
         lines: [LyricLine]?,

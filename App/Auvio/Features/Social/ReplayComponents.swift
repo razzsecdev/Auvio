@@ -161,23 +161,19 @@ struct ReplayWalletCard: View {
     }
 }
 
-/// The BitChord mark as the app draws it on iOS (no vector logo ships in the asset catalog).
+/// Use the same mark as the final poster and lyrics cards, even over light artwork.
 struct ReplayLogo: View {
     var height: CGFloat
 
     var body: some View {
-        WithPerceptionTracking {
-
-        Image(systemName: ReplayLogo.symbol)
-            .font(.system(size: height * 0.9, weight: .semibold))
+        Image("AuvioMark")
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(width: height, height: height)
             .foregroundStyle(.white)
-            .frame(height: height)
             .accessibilityHidden(true)
-
-        }
     }
-
-    nonisolated static let symbol = "waveform.circle.fill"
 }
 
 /// The fill on every raised line: bright along the top edge, cooler below.

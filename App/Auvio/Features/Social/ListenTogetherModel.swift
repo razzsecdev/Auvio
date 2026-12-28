@@ -104,6 +104,10 @@ final class ListenTogetherModel {
     /// no sheet is up.
     var failure: String?
     var nickname: String
+    var nicknameInput: String {
+        get { nickname }
+        set { setNickname(newValue) }
+    }
     /// The size a new party is made at, 2…10.
     var maxMembers = PartyLimits.defaultMaxMembers
     var pendingServerSwitch: PendingServerSwitch?

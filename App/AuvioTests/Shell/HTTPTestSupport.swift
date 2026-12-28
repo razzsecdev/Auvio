@@ -154,6 +154,8 @@ final class LoopbackHTTPServer: @unchecked Sendable {
 
     /// Starts listening and stops again when the test ends.
     func start(for test: XCTestCase) async throws {
+        let listener = self.listener
+        test.addTeardownBlock { listener.cancel() }
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             let once = OnceFlag()
             listener.stateUpdateHandler = { [weak self] state in
@@ -173,8 +175,6 @@ final class LoopbackHTTPServer: @unchecked Sendable {
             }
             listener.start(queue: queue)
         }
-        let listener = self.listener
-        test.addTeardownBlock { listener.cancel() }
     }
 
     private func receive(_ connection: NWConnection, buffer: Data) {

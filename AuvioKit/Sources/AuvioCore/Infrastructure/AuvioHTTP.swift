@@ -51,14 +51,15 @@ public enum AuvioHTTP {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
 
         /// The plain app name, which Genius is sent.
-        public static let app = "BitChord"
+        public static let app = "Auvio"
+        public static let withProject = "\(app) (https://github.com/razzsecdev/Auvio)"
 
         /// What add-ons are sent: the string Android 1.8 sends (`BitChord/v` + its version name),
         /// so an add-on that accepts the Android app accepts this one with no change to its
         /// allow-list. Not this app's own version on purpose.
         public static let addon = "BitChord/v1.8"
 
-        /// `BitChord/<version>` for services that ask callers to identify themselves (MusicBrainz,
+        /// `Auvio/<version>` for services that ask callers to identify themselves (MusicBrainz,
         /// ListenBrainz). `version` defaults to the main bundle's short version.
         public static func versioned(_ version: String? = nil) -> String {
             let resolved = version

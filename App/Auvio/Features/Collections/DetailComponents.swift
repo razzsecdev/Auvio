@@ -29,38 +29,6 @@ func detailArtHeight(size: CGSize, isArtist: Bool) -> CGFloat {
     return min(size.width / ratio, size.height * 0.6)
 }
 
-/// The track list's bottom inset, so the last rows scroll clear of the tab bar and the mini
-/// player (MainActivity's `listPadding.bottom`: 210 dp with something playing, 140 dp without).
-/// The scroll view's own safe-area inset already covers what the system reports it covers; the
-/// rest of Android's inset is added on top of it.
-func detailBottomInset(bottomInset: CGFloat, isPlaying: Bool) -> CGFloat {
-    max(0, (isPlaying ? 210 : 140) - bottomInset)
-}
-
-/// `detailBottomInset` for a page that isn't laid out in a GeometryReader of its own (the Library,
-/// Show all, History, an artist): MainActivity hands every one of them the same `listPadding`, so
-/// their last card or row scrolls clear of the mini player and the tab bar too. Reads the scroll
-/// view's reported bottom inset and adds the rest of Android's as a content margin.
-struct CollectionsListBottomInset: ViewModifier {
-    @RequiredEnvironment(\.auvioPlayer) private var player
-    @State private var reported: CGFloat = 0
-
-    func body(content: Content) -> some View {
-        WithPerceptionTracking {
-
-        content
-            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { reported = $0 }
-            .contentMargins(.bottom, detailBottomInset(bottomInset: reported, isPlaying: player.currentSong != nil),
-                            for: AuvioContentMarginPlacement.scrollContent)
-
-        }
-    }
-}
-
-extension View {
-    func collectionsListBottomInset() -> some View { modifier(CollectionsListBottomInset()) }
-}
-
 /// The page wash (ArtworkBackdrop.kt's ArtworkWash): the wash colour down to where the artwork
 /// stops, easing into the page background below, with two faint lobes of the accent and the
 /// elevated colour just under the sleeve.
@@ -111,43 +79,39 @@ struct DetailArtworkHeaderBackground: View {
     /// page. Always running — there is no transport here to follow, and the page is only up while
     /// it is being read.
     var canvas: CanvasArtwork?
+    var space = "detail"
+    var motion = AuvioMotion()
+    @Environment(\.accessibilityReduceTransparency) private var solid
+    @AppStorage("appearance.energySaver") private var saver = false
 
     var body: some View {
         WithPerceptionTracking {
 
         ZStack(alignment: .top) {
-            art
-                .frame(height: artHeight)
-                .overlay {
-                    if let canvas {
-                        PlayerCanvasView(canvas: canvas, isPlaying: true)
-                            .accessibilityIdentifier("detail.canvas")
-                    }
-                }
-                .overlay {
-                    LinearGradient(stops: [
-                        .init(color: .clear, location: 0.55),
-                        .init(color: palette.wash.withAlpha(0.88).color, location: 1),
-                    ], startPoint: .top, endPoint: .bottom)
-                }
-                .clipped()
-            if !reduceBlur {
-                // The merge band: centred on the artwork's foot, arriving from nothing and leaving
-                // to nothing so it has no edge of its own.
+            GeometryReader { proxy in
+                let y = motion.enabled ? proxy.frame(in: .named(space)).minY : 0
+                let pull = max(0, y)
                 art
-                    .frame(height: artHeight)
-                    .blur(radius: 40, opaque: true)
-                    .overlay(palette.wash.withAlpha(0.35).color)
-                    .frame(height: 220, alignment: .bottom)
+                    .frame(width: proxy.size.width, height: artHeight + pull)
+                    .overlay {
+                        if let canvas, !saver {
+                            PlayerCanvasView(canvas: canvas, isPlaying: true)
+                                .accessibilityIdentifier("detail.canvas")
+                        }
+                    }
                     .clipped()
-                    .mask(LinearGradient(stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .black, location: 0.5),
-                        .init(color: .clear, location: 1),
-                    ], startPoint: .top, endPoint: .bottom))
-                    .offset(y: artHeight - 110)
-                    .allowsHitTesting(false)
+                    .offset(y: -pull + min(max(-y, 0), artHeight) * 0.20)
             }
+            .frame(height: artHeight)
+            .clipped()
+            LinearGradient(stops: [
+                .init(color: .black.opacity(0.20), location: 0),
+                .init(color: .clear, location: 0.30),
+                .init(color: palette.washColor.opacity(0.24), location: 0.52),
+                .init(color: palette.washColor, location: solid || reduceBlur ? 0.74 : 0.86),
+                .init(color: palette.washColor, location: 1)
+            ], startPoint: .top, endPoint: .bottom)
+            .allowsHitTesting(false)
         }
         .frame(height: artHeight + detailHeaderDrop, alignment: .top)
         .accessibilityHidden(true)
@@ -186,8 +150,7 @@ struct CircleIconButton: View {
                 .font(.system(size: size * 0.38, weight: .semibold))
                 .foregroundStyle(.primary)
                 .frame(width: size, height: size)
-                .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.10), lineWidth: 0.5))
+                .modifier(AuvioGlass(shape: Circle(), interactive: true))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

@@ -10,6 +10,16 @@ import Perception
 // player is drawn in white alphas over its artwork-coloured backdrop whatever the app's theme, as
 // on Android and in Apple Music.
 
+private enum PlaybackAccentKey: EnvironmentKey {
+    static let defaultValue = Color.white
+}
+
+extension EnvironmentValues {
+    var playbackAccent: Color {
+        get { self[PlaybackAccentKey.self] }
+        set { self[PlaybackAccentKey.self] = newValue }
+    }
+}
 // MARK: - Thin slider
 
 /// A hairline capsule with no thumb that thickens under the finger and settles back on release.
@@ -28,6 +38,7 @@ struct PlayerThinSlider: View {
     var transitionWindow: ClosedRange<Double>?
     var idleHeight: CGFloat = 7
     var activeHeight: CGFloat = 12
+    var accent: Color = .white
 
     @State private var dragging = false
     /// Resets on its own when the system takes the touch away, which `onEnded` never hears about.
@@ -41,7 +52,9 @@ struct PlayerThinSlider: View {
             let width = max(proxy.size.width, 1)
             let height = dragging ? activeHeight : idleHeight
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.26))
+                Capsule()
+                    .fill(Color.white.opacity(0.23))
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.26), lineWidth: 0.5))
                 if let window = transitionWindow, window.upperBound > window.lowerBound {
                     let from = width * min(max(window.lowerBound, 0), 1)
                     let to = width * min(max(window.upperBound, 0), 1)
@@ -51,7 +64,9 @@ struct PlayerThinSlider: View {
                 }
                 let filled = width * min(max(value, 0), 1)
                 if filled > 0 && !loading {
-                    Capsule().fill(Color.white.opacity(0.92))
+                    Capsule().fill(LinearGradient(colors: [.white, accent, .white],
+                                                   startPoint: .leading, endPoint: .trailing))
+                        .overlay(Capsule().fill(.white.opacity(0.36)))
                         .frame(width: min(max(filled, height), width))
                         .transition(.opacity)
                 }
@@ -128,6 +143,8 @@ struct PlayerScrubberView: View {
     var loading = false
     var badge: PlaybackQualityBadge?
 
+    @Environment(\.playbackAccent) private var accent
+    @Environment(\.colorSchemeContrast) private var contrast
     @RequiredEnvironment(\.auvioPlayer) private var player
 
     var body: some View {
@@ -150,7 +167,8 @@ struct PlayerScrubberView: View {
                 },
                 onCancel: { scrub.cancel() },
                 loading: loading,
-                transitionWindow: window
+                transitionWindow: window,
+                accent: contrast == .increased ? .white : accent
             )
             ZStack {
                 HStack {
@@ -159,7 +177,7 @@ struct PlayerScrubberView: View {
                     Text(duration > 0 ? labels.remaining : "--:--")
                 }
                 .font(.caption.weight(.medium).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.white.opacity(0.76))
                 if let badge {
                     PlayerQualityBadgeView(badge: badge)
                         .padding(.horizontal, 44)
@@ -274,10 +292,10 @@ struct PlayerTransportRow: View {
     var body: some View {
         WithPerceptionTracking {
 
-        let skip: CGFloat = compact ? 30 : 36
-        let play: CGFloat = compact ? 40 : 50
+        let skip: CGFloat = compact ? 22 : 25
+        let play: CGFloat = compact ? 23 : 28
         let touch: CGFloat = compact ? 64 : 84
-        HStack {
+        HStack(spacing: 0) {
             Spacer(minLength: 0)
             Button {
                 Haptics.shared.play(.skipPrevious)
@@ -299,8 +317,15 @@ struct PlayerTransportRow: View {
                         onPlayPause()
                     } label: {
                         Image(systemName: isPlaying ? AppSymbol.pause : AppSymbol.play)
-                            .font(.system(size: play))
+                            .font(.system(size: play, weight: .bold))
+                            .foregroundStyle(.black)
                             .auvioReplaceTransition()
+                            .offset(x: isPlaying ? 0 : 1.5)
+                            .frame(width: touch - 14, height: touch - 14)
+                            .background(LinearGradient(colors: [.white, .white.opacity(0.85)],
+                                                       startPoint: .top, endPoint: .bottom), in: Circle())
+                            .overlay(Circle().strokeBorder(.white.opacity(0.90)))
+                            .shadow(color: .black.opacity(0.20), radius: 5, y: 3)
                             .frame(width: touch, height: touch)
                     }
                     .accessibilityLabel(isPlaying ? L10n.pause : L10n.play)
@@ -321,6 +346,7 @@ struct PlayerTransportRow: View {
             .accessibilityIdentifier("nowPlaying.next")
             Spacer(minLength: 0)
         }
+        .modifier(AuvioGlass(shape: Capsule(), tint: .white, floatingCapsule: true))
         .buttonStyle(PlayerGlyphButtonStyle())
         .foregroundStyle(.white)
         .animation(.easeOut(duration: 0.2), value: previousEnabled)
@@ -332,6 +358,7 @@ struct PlayerTransportRow: View {
 
 /// A glyph that dips when pressed, with a soft disc behind it, as Apple Music's transport does.
 struct PlayerGlyphButtonStyle: ButtonStyle {
+    private var motion = AuvioMotion()
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(
@@ -339,8 +366,8 @@ struct PlayerGlyphButtonStyle: ButtonStyle {
                     .fill(Color.white.opacity(configuration.isPressed ? 0.12 : 0))
                     .padding(6)
             )
-            .scaleEffect(configuration.isPressed ? 0.86 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && motion.enabled ? 0.92 : 1)
+            .animation(motion.selection, value: configuration.isPressed)
             .contentShape(Rectangle())
     }
 }
@@ -363,7 +390,7 @@ struct PlayerVolumeRow: View {
             Image(systemName: "speaker.wave.3.fill")
         }
         .font(.footnote)
-        .foregroundStyle(.white.opacity(0.5))
+        .foregroundStyle(.white.opacity(0.72))
         .accessibilityElement(children: .contain)
 
         }
@@ -460,9 +487,9 @@ struct PlayerCircleGlyph: View {
         Image(systemName: symbol)
             .font(.system(size: 16, weight: .semibold))
             .auvioReplaceTransition()
-            .foregroundStyle(.white)
-            .frame(width: 34, height: 34)
-            .background(Circle().fill(Color.white.opacity(active ? 0.34 : 0.18)))
+            .foregroundStyle(active ? Color.pink : Color.white)
+            .frame(width: 39, height: 39)
+            .modifier(AuvioGlass(shape: Circle(), tint: active ? .pink : .clear, interactive: true))
             .frame(width: 44, height: 44)
             .contentShape(Circle())
             .animation(.easeOut(duration: 0.18), value: active)
@@ -496,22 +523,21 @@ struct PlayerTapThrottle {
 
 // MARK: - Lyrics / output / queue row
 
-/// The row both layouts end on: lyrics, a capsule, the queue. The capsule is where the sound goes
-/// (output and party) normally, and how the queue plays (shuffle, repeat, AutoPlay) while the
-/// queue is up — that's when those are what you're about to reach for.
+/// Both layouts show the active route here. The queue uses that space for playback modes.
 struct PlayerActionRow: View {
     let panes: PlayerPaneState
     var shuffleEnabled: Bool
     var repeatMode: RepeatMode
     var autoplayEnabled: Bool
-    var party: PlayerPartyBadge
+    var outputName: String
+    var outputSymbol: String
+    var shines: Bool
     var onToggleLyrics: () -> Void
     var onToggleQueue: () -> Void
     var onToggleShuffle: () -> Void
     var onCycleRepeat: () -> Void
     var onToggleAutoplay: () -> Void
     var onOpenOutput: () -> Void
-    var onParty: () -> Void
 
     @State private var shuffleTaps = PlayerTapThrottle(window: PlayerTapThrottle.shuffle)
     @State private var autoplayTaps = PlayerTapThrottle(window: PlayerTapThrottle.autoplay)
@@ -519,7 +545,7 @@ struct PlayerActionRow: View {
     var body: some View {
         WithPerceptionTracking {
 
-        HStack {
+        HStack(spacing: 0) {
             BottomGlyph(symbol: AppSymbol.lyricsQuote, highlighted: panes.lyricsOpen,
                         label: panes.lyricsOpen ? L10n.closeLyrics : L10n.openLyrics) {
                 Haptics.shared.play(.tap)
@@ -527,14 +553,40 @@ struct PlayerActionRow: View {
             }
             .accessibilityIdentifier("nowPlaying.lyrics")
             Spacer(minLength: 8)
-            ZStack {
-                if panes.queueOpen {
-                    queueModes.transition(.opacity.combined(with: .scale(scale: 0.96)))
-                } else {
-                    outputPill.transition(.opacity.combined(with: .scale(scale: 0.96)))
+            if panes.queueOpen {
+                queueModes
+            } else {
+                Button {
+                    Haptics.shared.play(.tap)
+                    onOpenOutput()
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: outputSymbol)
+                            .font(.system(size: 17, weight: .semibold))
+                            .auvioReplaceTransition()
+                            .frame(width: 22)
+                        Group {
+                            if shines {
+                                PlayerShimmerText(text: outputName, font: .caption.weight(.semibold))
+                            } else {
+                                Text(outputName).font(.caption.weight(.medium))
+                            }
+                        }
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .accessibilityIdentifier("nowPlaying.outputCaption")
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .frame(maxWidth: 210, minHeight: 46)
+                    .modifier(AuvioGlass(shape: Capsule(), tint: .white, interactive: true))
+                    .contentShape(Capsule())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.audioOutput)
+                .accessibilityValue(outputName)
+                .accessibilityIdentifier("nowPlaying.output")
             }
-            .animation(.spring(response: 0.3, dampingFraction: 0.82), value: panes.queueOpen)
             Spacer(minLength: 8)
             BottomGlyph(symbol: AppSymbol.queue, highlighted: panes.queueOpen, label: L10n.upNext) {
                 Haptics.shared.play(panes.queueOpen ? .tap : .expand)
@@ -542,6 +594,7 @@ struct PlayerActionRow: View {
             }
             .accessibilityIdentifier("nowPlaying.queue")
         }
+        .frame(height: 76)
 
         }
     }
@@ -578,22 +631,7 @@ struct PlayerActionRow: View {
         }
     }
 
-    private var outputPill: some View {
-        Pill {
-            PillSegment(symbol: "headphones", highlighted: false, width: 64, label: L10n.audioOutput) {
-                Haptics.shared.play(.tap)
-                onOpenOutput()
-            }
-            .accessibilityIdentifier("nowPlaying.output")
-            PillDivider()
-            PillSegment(symbol: "person.fill", highlighted: party.inParty, width: 64,
-                        trailing: party.inParty ? "\(party.members)" : nil,
-                        label: party.inParty ? L10n.listenTogetherOpenCount(party.members) : L10n.listenTogetherOpen) {
-                Haptics.shared.play(.tap)
-                onParty()
-            }
-        }
-    }
+
 }
 
 enum PlayerRepeatText {
@@ -618,9 +656,10 @@ private struct BottomGlyph: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 21, weight: .medium))
-                .foregroundStyle(.white.opacity(highlighted ? 1 : 0.75))
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(Color.white.opacity(highlighted ? 0.2 : 0)))
+                .foregroundStyle(.white)
+                .frame(width: 46, height: 46)
+                .modifier(AuvioGlass(shape: Circle(), tint: highlighted ? .white : .clear, interactive: true))
+                .overlay(Circle().strokeBorder(.white.opacity(highlighted ? 0.9 : 0), lineWidth: 2))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -642,7 +681,7 @@ private struct Pill<Content: View>: View {
 
         HStack(spacing: 0) { content }
             .frame(height: 44)
-            .background(Capsule().fill(Color.white.opacity(0.12)))
+            .modifier(AuvioGlass(shape: Capsule()))
             .clipShape(Capsule())
 
         }
@@ -688,63 +727,6 @@ private struct PillSegment: View {
         .accessibilityLabel(label)
         .accessibilityAddTraits(highlighted ? .isSelected : [])
         .animation(.easeOut(duration: 0.2), value: highlighted)
-
-        }
-    }
-}
-
-// MARK: - Party badge
-
-/// The three facts about a Listen Together party the player draws.
-struct PlayerPartyBadge: Hashable {
-    var inParty = false
-    var members = 0
-    var hostFirstName: String?
-
-    /// The host's first name, as the output line shortens the account's ("Kushagra's Jam").
-    static func firstName(of displayName: String?) -> String? {
-        guard let first = displayName?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .split(whereSeparator: \.isWhitespace)
-            .first, !first.isEmpty else { return nil }
-        return String(first)
-    }
-
-    var jamName: String {
-        hostFirstName.map(L10n.listenTogetherJam) ?? L10n.listenTogetherJamUnnamed
-    }
-}
-
-// MARK: - Output caption
-
-/// The line under the controls: normally the output, and the party's name whenever there is one.
-/// It shimmers when the device is receiving hi-res music at the quality it was sent in.
-struct PlayerOutputCaption: View {
-    let outputName: String
-    var party: PlayerPartyBadge
-    var shines: Bool
-    var action: () -> Void
-
-    var body: some View {
-        WithPerceptionTracking {
-
-        Button(action: action) {
-            Group {
-                if !party.inParty && shines {
-                    PlayerShimmerText(text: outputName, font: .caption2.weight(.semibold))
-                } else {
-                    Text(party.inParty ? party.jamName : outputName)
-                        .font(.caption2)
-                        .foregroundStyle(.white.opacity(0.55))
-                }
-            }
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .frame(maxWidth: 260)
-            .frame(minHeight: 20)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("nowPlaying.outputCaption")
 
         }
     }

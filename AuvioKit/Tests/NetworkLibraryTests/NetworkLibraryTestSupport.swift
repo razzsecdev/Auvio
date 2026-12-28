@@ -65,10 +65,10 @@ final class FakeSmbFactory: SmbSessionFactory, @unchecked Sendable {
 }
 
 /// A live-test gate in the style of the other modules: local servers only
-/// run with `BITCHORD_LIVE_TESTS=1`.
+/// run with `AUVIO_LIVE_TESTS=1`.
 func requireLiveTests() throws {
-    guard ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1" else {
-        throw XCTSkip("Set BITCHORD_LIVE_TESTS=1 to run tests against the local SMB/WebDAV servers")
+    guard AuvioTestEnvironment.liveTests else {
+        throw XCTSkip("Set AUVIO_LIVE_TESTS=1 to run tests against the local SMB/WebDAV servers")
     }
 }
 

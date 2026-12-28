@@ -81,7 +81,9 @@ struct SourcesList: View {
                 // in, and restarting the count under a second heading would break the one thing
                 // this screen is for.
                 ForEach(Array(addons.enumerated()), id: \.element.id) { index, config in
-                    row(config, position: index + 1, ceiling: ceiling)
+                    WithPerceptionTracking {
+                        row(config, position: index + 1, ceiling: ceiling)
+                    }
                 }
                 .onMove { from, to in
                     Haptics.shared.play(.select)
@@ -89,7 +91,9 @@ struct SourcesList: View {
                 }
                 .moveDisabled(addons.count < 2)
                 ForEach(Array(fixed.enumerated()), id: \.element.id) { index, config in
-                    row(config, position: addons.count + index + 1, ceiling: ceiling)
+                    WithPerceptionTracking {
+                        row(config, position: addons.count + index + 1, ceiling: ceiling)
+                    }
                         .moveDisabled(true)
                 }
                 AddSourceRow { editing = SourceConfig(kind: .addon) }
@@ -107,8 +111,7 @@ struct SourcesList: View {
                     title: L10n.upgradeLengthSlack,
                     subtitle: L10n.upgradeLengthSlackSubtitle,
                     value: L10n.secondsShort(settings.upgradeLengthSlackSeconds),
-                    sliderValue: Binding(get: { Double(settings.upgradeLengthSlackSeconds) },
-                                         set: { settings.upgradeLengthSlackSeconds = Int($0.rounded()) }),
+                    sliderValue: $settings.upgradeLengthSlackSeconds.sliderValue,
                     range: Double(AppSettings.upgradeLengthSlackRange.lowerBound)...Double(AppSettings.upgradeLengthSlackRange.upperBound),
                     step: 1
                 )
@@ -299,6 +302,7 @@ struct AddonEditorSheet: View {
     var body: some View {
         WithPerceptionTracking {
 
+        @Perception.Bindable var model = model
         NavigationStack {
             Form {
                 Section {

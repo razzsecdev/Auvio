@@ -132,7 +132,9 @@ func makeSocialApp() -> AppModel {
 extension View {
     @MainActor
     func socialEnvironment(_ app: AppModel) -> some View {
-        environment(app)
+        environment(\.auvioAppModel, app)
+            .environment(\.auvioOptionalAppModel, app)
+            .environment(\.auvioOptionalPlayer, app.player)
             .environment(\.auvioPlayer, app.player)
             .environment(\.auvioAppRouter, app.router)
             .environment(\.auvioSettings, app.settings)

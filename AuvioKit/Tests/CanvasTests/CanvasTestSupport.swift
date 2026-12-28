@@ -14,10 +14,10 @@ enum CanvasFixture {
     }
 }
 
-/// Live tests talk to the real services and only run with `BITCHORD_LIVE_TESTS=1`.
+/// Live tests talk to the real services and only run with `AUVIO_LIVE_TESTS=1`.
 func requireLiveCanvasTests() throws {
-    guard ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1" else {
-        throw XCTSkip("Set BITCHORD_LIVE_TESTS=1 to run tests against the real canvas services")
+    guard AuvioTestEnvironment.liveTests else {
+        throw XCTSkip("Set AUVIO_LIVE_TESTS=1 to run tests against the real canvas services")
     }
 }
 

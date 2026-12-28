@@ -421,7 +421,7 @@ final class PlayerCanvasUIView: UIView {
             }
         }
         playerLayer.player = player
-        readyObservation = playerLayer.observe(\.isReadyForDisplay, options: [.initial, .new]) { [weak self] layer, _ in
+        readyObservation = playerLayer.observe(\.isReadyForDisplay, options: [.initial, .new]) { [weak self, weak player] layer, _ in
             let ready = layer.isReadyForDisplay
             DispatchQueue.main.async { [weak player] in
                 guard let self, let player, self.player === player else { return }

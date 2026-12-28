@@ -42,7 +42,6 @@ struct HistoryScreen: View {
                 }
             }
         }
-        .collectionsListBottomInset()
         .navigationTitle(L10n.history)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: store.service.listenerKey) { await store.loadHistory() }

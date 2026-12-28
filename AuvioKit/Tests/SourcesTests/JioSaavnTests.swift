@@ -145,10 +145,10 @@ final class JioSaavnTests: XCTestCase {
 }
 
 /// The live JioSaavn API: search plus a stream URL for a well-known song, and whether the 320 kbps
-/// object is really there. Skipped unless `BITCHORD_LIVE_TESTS=1`.
+/// object is really there. Skipped unless `AUVIO_LIVE_TESTS=1`.
 final class JioSaavnLiveTests: XCTestCase {
     override func setUpWithError() throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1", "set BITCHORD_LIVE_TESTS=1 to run")
+        try XCTSkipUnless(AuvioTestEnvironment.liveTests, "set AUVIO_LIVE_TESTS=1 to run")
     }
 
     func testSearchesStreamsAndServes320kbpsForAWellKnownSong() async throws {

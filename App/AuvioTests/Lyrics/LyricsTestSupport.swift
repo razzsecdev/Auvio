@@ -67,7 +67,30 @@ func hostLyricsPanel(lines: [LyricLine], clock: LyricFrameClock, settings: AppSe
 extension UIView {
     /// Where the view is drawn now, in window coordinates: the presentation layer, so a move that
     /// Core Animation or SwiftUI is part way through is seen part way through.
-    var drawnTopInWindow: CGFloat { (layer.presentation() ?? layer).convert(CGPoint.zero, to: nil).y }
+    var drawnTopInWindow: CGFloat {
+        guard let target = window?.layer else { return layer.convert(CGPoint.zero, to: nil).y }
+        // When a blur finishes, SwiftUI can reparent a voice while Core
+        // Animation still exposes its old parent. Both hierarchies may reach
+        // the same window. Use the nearest layer with a consistent path so
+        // the in-flight scroll is still sampled through that transition.
+        var candidate: CALayer? = layer
+        while let anchor = candidate, anchor !== target {
+            if let rendered = anchor.presentation(), !rendered.bounds.isEmpty {
+                var live: CALayer? = anchor
+                var displayed: CALayer? = rendered
+                while let current = live, let sample = displayed, sample.model() === current {
+                    if current === target {
+                        let local = layer.convert(CGPoint.zero, to: anchor)
+                        return rendered.convert(local, to: sample).y
+                    }
+                    live = current.superlayer
+                    displayed = sample.superlayer
+                }
+            }
+            candidate = anchor.superlayer
+        }
+        return layer.convert(CGPoint.zero, to: target).y
+    }
 }
 
 @MainActor

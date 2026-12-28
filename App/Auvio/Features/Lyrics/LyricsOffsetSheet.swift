@@ -44,6 +44,11 @@ struct LyricsOffsetSheet: View {
         WithPerceptionTracking {
 
         let control = LyricsOffsetControl(settings: settings)
+        // Capture values while tracking is active. Slider bindings and button
+        // labels may be evaluated later by SwiftUI.
+        let fraction = control.fraction
+        let canReset = control.canReset
+        let readout = control.readout
         VStack(spacing: 0) {
             Text(L10n.lyricsOffset)
                 .font(.system(size: titleSize, weight: .bold))
@@ -60,7 +65,7 @@ struct LyricsOffsetSheet: View {
                 .padding(.bottom, 14)
 
             VStack(spacing: 8) {
-                Text(control.readout)
+                Text(readout)
                     .font(.system(.title, design: .default, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
                     .auvioNumericTextTransition(value: Double(control.offsetMs))
@@ -73,10 +78,10 @@ struct LyricsOffsetSheet: View {
                     }
                     .accessibilityIdentifier("lyricsOffset.decrease")
                     // Android's ThinSlider; the system slider is its iOS counterpart.
-                    Slider(value: Binding(get: { control.fraction }, set: { control.setFraction($0) }), in: 0...1)
+                    Slider(value: Binding(get: { fraction }, set: { control.setFraction($0) }), in: 0...1)
                         .tint(.white)
                         .accessibilityLabel(L10n.lyricsOffset)
-                        .accessibilityValue(control.readout)
+                        .accessibilityValue(readout)
                     OffsetStepButton(label: "+", accessibility: L10n.increaseLyricsOffset, enabled: control.canIncrease) {
                         Haptics.shared.play(.select)
                         control.increase()
@@ -94,13 +99,13 @@ struct LyricsOffsetSheet: View {
             } label: {
                 Text(L10n.lyricsOffsetReset)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white.opacity(control.canReset ? 0.8 : 0.35))
+                    .foregroundStyle(.white.opacity(canReset ? 0.8 : 0.35))
                     .padding(.horizontal, 18)
                     .padding(.vertical, 9)
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .disabled(!control.canReset)
+            .disabled(!canReset)
             .padding(.top, 12)
             .accessibilityIdentifier("lyricsOffset.reset")
             Spacer(minLength: 0)

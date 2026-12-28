@@ -18,7 +18,7 @@ public struct GeniusProvider: LyricsProvider {
     /// User-Agent whose TLS fingerprint and `sec-ch-ua` headers do not back the claim:
     /// measured in September 2026, a Chrome UA is answered `403` with a bot-challenge page
     /// and a plain one `200`. And the cost of a 403 is invisible — it reads as "no lyrics".
-    private static let userAgent = "BitChord"
+    private static let userAgent = AuvioHTTP.UserAgent.app
     private static let deadline: TimeInterval = 8
 
     private let http: LyricsHTTP

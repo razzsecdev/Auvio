@@ -13,7 +13,7 @@ import Perception
 
 /// Glyph width and the gap after it (Android `ICON_SIZE` 22 dp, `ICON_GAP` 14 dp).
 enum SettingsMetrics {
-    static let iconSize: CGFloat = 22
+    static let iconSize: CGFloat = 30
     static let iconGap: CGFloat = 14
     /// Where a row's text starts, which is also where `List` insets its separators.
     static let textInset: CGFloat = iconSize + iconGap
@@ -27,13 +27,24 @@ struct SettingsIcon: View {
     @ScaledMetric(relativeTo: .body) private var glyph: CGFloat = 17
     @ScaledMetric(relativeTo: .body) private var box: CGFloat = SettingsMetrics.iconSize
 
+    private var accent: Color {
+        if symbol.contains("music") || symbol.contains("play") || symbol.contains("wave") { return .pink }
+        if symbol.contains("text") || symbol.contains("quote") { return .orange }
+        if symbol.contains("download") || symbol.contains("arrow.down") { return .teal }
+        if symbol.contains("person") || symbol.contains("lock") { return .indigo }
+        if symbol.contains("circle") || symbol.contains("drop") { return .purple }
+        return .blue
+    }
+
     var body: some View {
         WithPerceptionTracking {
 
         Image(systemName: symbol)
-            .font(.system(size: glyph, weight: .regular))
-            .foregroundStyle(.primary)
+            .font(.system(size: glyph, weight: .medium))
+            .foregroundStyle(.white)
             .frame(width: box, height: box)
+            .background(accent.gradient, in: Circle())
+            .overlay(Circle().strokeBorder(.white.opacity(0.35)))
             .accessibilityHidden(true)
 
         }
@@ -277,6 +288,20 @@ struct SettingsSliderRow: View {
     }
 }
 
+// Project an existing binding so sliders keep the model's live, tracked getter
+// when SwiftUI polls them asynchronously during a drag.
+extension Binding {
+    func converted<Result>(get: @escaping (Value) -> Result, set: @escaping (Result) -> Value) -> Binding<Result> {
+        Binding<Result>(get: { get(wrappedValue) }, set: { wrappedValue = set($0) })
+    }
+}
+
+extension Binding where Value == Int {
+    var sliderValue: Binding<Double> {
+        converted(get: { Double($0) }, set: { Int($0.rounded()) })
+    }
+}
+
 /// The trailing chevron of a row that opens something. Mirrors itself right to left.
 struct SettingsChevron: View {
     var body: some View {
@@ -446,11 +471,12 @@ struct SettingsGroup<Content: View>: View {
             // Android's row padding: 16 either side, 12 above and below a 28 pt line (52 pt rows).
             content()
                 .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                .listRowBackground(AppTheme.surface.opacity(0.83))
         } header: {
             Group {
                 if let header {
-                    Text(header.uppercased(with: LanguageBundle.locale))
-                        .font(.caption2.weight(.semibold))
+                    Text(header)
+                        .font(.system(.subheadline, design: .rounded, weight: .bold))
                         .foregroundStyle(.secondary)
                         .textCase(nil)
                         .accessibilityAddTraits(.isHeader)
@@ -479,6 +505,8 @@ extension View {
     /// (carried by the group headers) and its 52 pt minimum row height.
     func settingsGroupList() -> some View {
         listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(AuvioCanvas(tab: .library))
             .auvioListSectionSpacing(0)
             .environment(\.defaultMinListRowHeight, 0)
     }

@@ -65,6 +65,7 @@ struct TranslationLanguageSheet: View {
 
     var body: some View {
         WithPerceptionTracking {
+        let selectedLanguage = settings.translationLanguage
 
         VStack(spacing: 0) {
             VStack(spacing: 4) {
@@ -103,7 +104,7 @@ struct TranslationLanguageSheet: View {
                     choiceRow(
                         label: L10n.translationLanguageAppDefault,
                         detail: L10n.translationLanguageSubtitle,
-                        selected: settings.translationLanguage.trimmingCharacters(in: .whitespaces).isEmpty,
+                        selected: selectedLanguage.trimmingCharacters(in: .whitespaces).isEmpty,
                         id: "appDefault"
                     ) { choose("") }
                 }
@@ -111,7 +112,7 @@ struct TranslationLanguageSheet: View {
                     choiceRow(
                         label: row.name,
                         detail: row.detail,
-                        selected: TranslationLanguageChoices.isSelected(row.language.code, stored: settings.translationLanguage),
+                        selected: TranslationLanguageChoices.isSelected(row.language.code, stored: selectedLanguage),
                         id: row.language.code
                     ) { choose(row.language.code) }
                 }

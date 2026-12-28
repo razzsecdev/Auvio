@@ -32,11 +32,14 @@ enum MiniPlayerSwipe: Hashable {
 /// The mini player. Shown by the tab shell only while something is loaded.
 struct MiniPlayer: View {
     let tab: AppTab
+    var motion = AuvioMotion()
 
     @RequiredEnvironment(\.auvioPlayer) private var player
     @RequiredEnvironment(\.auvioAppRouter) private var router
     @RequiredEnvironment(\.auvioSettings) private var settings
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var fitsOutputPicker = false
     @State private var dragOffset: CGFloat = 0
     /// How far a pull has raised the bar (a rubber band on the finger's travel).
     @State private var lift: CGFloat = 0
@@ -58,40 +61,53 @@ struct MiniPlayer: View {
 
     private func content(_ song: Song) -> some View {
         let shape = Capsule(style: .continuous)
-        return HStack(spacing: 10) {
-            ArtworkImage(song: song, pixels: ArtworkSize.row)
-                .frame(width: 40, height: 40)
-                .opacity(router.nowPlaying.coversMiniArt ? 0 : 1)
-                .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { rect in
-                    router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: AppTheme.artCorner), on: tab)
-                }
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 4) {
-                    Text(song.title)
-                        .font(AppTheme.Typeface.title)
-                        .lineLimit(1)
-                        .accessibilityIdentifier("miniPlayer.title")
-                    if song.isExplicit == true {
-                        Image(systemName: AppSymbol.explicit).font(.caption2).foregroundStyle(.secondary)
+        let reduceBlur = settings.reduceDynamicBlur
+        return HStack(spacing: 3) {
+            HStack(spacing: 11) {
+                ArtworkImage(song: song, pixels: ArtworkSize.row, cornerRadius: 22)
+                    .frame(width: 44, height: 44)
+                    .id(song.thumbnailUrl)
+                    .transition(.opacity)
+                    .animation(motion.selection, value: song.thumbnailUrl)
+                    .opacity(router.nowPlaying.coversMiniArt ? 0 : 1)
+                    .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { rect in
+                        router.nowPlaying.reportMiniArt(MiniArt(rect: rect, corner: 22), on: tab)
                     }
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 4) {
+                        Text(song.title)
+                            .font(.system(.body, design: .rounded, weight: .bold))
+                            .lineLimit(1)
+                            .accessibilityIdentifier("miniPlayer.title")
+                        if song.isExplicit == true {
+                            Image(systemName: AppSymbol.explicit).font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
+                    Text(song.artist)
+                        .font(AppTheme.Typeface.bodySmall)
+                        .foregroundStyle(Color.primary.opacity(0.72))
+                        .lineLimit(1)
+                        .accessibilityIdentifier("miniPlayer.artist")
                 }
-                Text(song.artist)
-                    .font(AppTheme.Typeface.bodySmall)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .accessibilityIdentifier("miniPlayer.artist")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .offset(x: dragOffset * 0.35)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .offset(x: dragOffset * 0.35)
+            .contentShape(Rectangle())
+            .onTapGesture { router.nowPlaying.open() }
 
+            if fitsOutputPicker && !typeSize.isAccessibilitySize {
+                PlayerRoutePicker(adaptiveTint: true)
+                    .frame(width: 44, height: 44)
+                    .accessibilityIdentifier("miniPlayer.output")
+            }
             playPauseButton
             Button {
                 Haptics.shared.play(.skipNext)
                 player.next()
             } label: {
                 Image(systemName: AppSymbol.next)
-                    .font(.system(size: 22, weight: .semibold))
-                    .frame(width: 40, height: 40)
+                    .font(.system(size: 19, weight: .semibold))
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -100,19 +116,35 @@ struct MiniPlayer: View {
             .accessibilityLabel(L10n.widgetNext)
             .accessibilityIdentifier("miniPlayer.next")
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .modifier(AuvioGlass(shape: shape, reduceBlur: settings.reduceDynamicBlur))
+        .padding(.leading, 9)
+        .padding(.trailing, 10)
+        .padding(.vertical, 7)
+        .onGeometryChange(for: Bool.self, of: { $0.size.width >= 362 }) { fitsOutputPicker = $0 }
+        .background {
+            ArtworkPaletteReader(artwork: song.thumbnailUrl, artPixels: ArtworkSize.row) { palette in
+                shape.fill(.clear)
+                    .modifier(AuvioGlass(shape: shape, reduceBlur: reduceBlur, tint: palette.accentColor, floatingCapsule: true))
+                    .overlay(alignment: .leading) {
+                        if !reduceBlur {
+                            shape.fill(LinearGradient(colors: [palette.accentColor.opacity(0.22), .clear, .clear],
+                                                      startPoint: .leading, endPoint: .trailing))
+                        }
+                    }
+            }
+        }
         .overlay(alignment: .bottom) {
             MiniPlayerProgress()
                 .padding(.horizontal, 22)
-                .padding(.bottom, 1)
+                .padding(.bottom, 3)
         }
-        .clipShape(shape)
         .contentShape(shape)
-        .onTapGesture {
-            // Deliberately silent (Android): the sheet rising is its own confirmation.
-            router.nowPlaying.open()
+        .contextMenu {
+            Button { router.present(.songActions(song)) } label: {
+                Label(L10n.more, systemImage: "ellipsis.circle")
+            }
+            Button { router.open(.history) } label: {
+                Label(L10n.listeningHistory, systemImage: AppSymbol.history)
+            }
         }
         .gesture(drag)
         .auvioOnChange(of: dragging) { _, now in
@@ -120,7 +152,7 @@ struct MiniPlayer: View {
             cancelDrag(cancelled)
         }
         .offset(y: -lift)
-        .padding(.horizontal, AppTheme.gutter)
+        .padding(.horizontal, 9)
         .frame(maxWidth: AppTheme.floatingBarMaxWidth)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("miniPlayer")
@@ -131,7 +163,7 @@ struct MiniPlayer: View {
     private var playPauseButton: some View {
         if player.isBuffering && player.playWhenReady {
             ProgressView()
-                .frame(width: 40, height: 40)
+                .frame(width: 44, height: 44)
                 .accessibilityIdentifier("miniPlayer.loading")
         } else {
             Button {
@@ -139,8 +171,11 @@ struct MiniPlayer: View {
                 player.togglePlayPause()
             } label: {
                 Image(systemName: player.playWhenReady ? AppSymbol.pause : AppSymbol.play)
-                    .font(.system(size: 24, weight: .semibold))
-                    .frame(width: 40, height: 40)
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(Color(uiColor: .systemBackground))
+                    .frame(width: 36, height: 36)
+                    .background(Color.primary, in: Circle())
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -257,10 +292,13 @@ private struct MiniPlayerProgress: View {
         let fraction = duration > 0 ? min(max(position / duration, 0), 1) : 0
         GeometryReader { proxy in
             Capsule()
-                .fill(Color.primary.opacity(0.55))
+                .fill(LinearGradient(colors: [.primary.opacity(0.58), .primary],
+                                     startPoint: .leading, endPoint: .trailing))
                 .frame(width: proxy.size.width * fraction, height: 2)
         }
         .frame(height: 2)
+        .background(Color.primary.opacity(0.13), in: Capsule())
+        .allowsHitTesting(false)
         .accessibilityElement()
         .accessibilityIdentifier("miniPlayer.progress")
         .accessibilityLabel(L10n.nowPlaying)

@@ -31,7 +31,9 @@ extension View {
     /// in for the app's.
     @MainActor
     func nowPlayingEnvironment(app: AppModel, harness: PlayerHarness) -> some View {
-        environment(app)
+        environment(\.auvioAppModel, app)
+            .environment(\.auvioOptionalAppModel, app)
+            .environment(\.auvioOptionalPlayer, harness.player)
             .environment(\.auvioPlayer, harness.player)
             .environment(\.auvioAppRouter, app.router)
             .environment(\.auvioSettings, harness.settings)

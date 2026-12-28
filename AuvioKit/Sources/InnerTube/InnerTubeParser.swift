@@ -1085,9 +1085,11 @@ public enum InnerTubeParser {
         // A play button states the release as a playlist, which is the one thing on the page that
         // names what saving would act on.
         let play = buttons.lazy.compactMap { $0.o("musicPlayButtonRenderer").o("playNavigationEndpoint") }.first
-        guard let playlistId = play.o("watchPlaylistEndpoint").s("playlistId") ?? play.o("watchEndpoint").s("playlistId") else {
-            return nil
-        }
+        // A public playlist can offer Save without a playable first track.
+        let target = save.o("defaultServiceEndpoint").o("likeEndpoint").o("target").s("playlistId")
+            ?? save.o("toggledServiceEndpoint").o("likeEndpoint").o("target").s("playlistId")
+        let playback = play.o("watchPlaylistEndpoint").s("playlistId") ?? play.o("watchEndpoint").s("playlistId")
+        guard let playlistId = target ?? playback, !playlistId.isEmpty else { return nil }
         // The toggle carries the answer directly: a button that is *shown* toggled is one whose
         // release is already saved.
         return LibraryState(playlistId: playlistId, saved: save.s("isToggled") == "true")

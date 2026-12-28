@@ -287,7 +287,7 @@ final class AddonClient: @unchecked Sendable {
                 quietLock.withLock { quietUntil = Date().addingTimeInterval(delay) }
                 attempt += 1
             case 429:
-                throw AddonError.unavailable("This addon is rate limiting BitChord")
+                throw AddonError.unavailable("This add-on is limiting requests from Auvio. Try again later.")
             default:
                 throw AddonError.rejected("HTTP \(status)")
             }

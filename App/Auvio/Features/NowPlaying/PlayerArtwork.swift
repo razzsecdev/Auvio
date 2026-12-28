@@ -97,7 +97,7 @@ final class PlayerArtworkLoader {
 @MainActor
 final class PlayerArtworkWarmer {
     /// Skipping through several tracks in a row warms only where it comes to rest.
-    static let settleDelay: Duration = .seconds(1.5)
+    nonisolated static let settleDelay: Duration = .seconds(1.5)
 
     private let images: ArtworkImageCache
     private let palettes: ArtworkPaletteCache
@@ -259,9 +259,11 @@ struct PlayerNerdStatsOverlay: View {
             if let lockArt {
                 // Re-read every second: what the system lists and what it actually holds now.
                 TimelineView(.periodic(from: .now, by: 1)) { _ in
-                    Text(Self.lockArtLine(lockArt.decision))
-                        .foregroundStyle(.white.opacity(0.5))
-                        .lineLimit(3)
+                    WithPerceptionTracking {
+                        Text(Self.lockArtLine(lockArt.decision))
+                            .foregroundStyle(.white.opacity(0.5))
+                            .lineLimit(3)
+                    }
                 }
             }
         }

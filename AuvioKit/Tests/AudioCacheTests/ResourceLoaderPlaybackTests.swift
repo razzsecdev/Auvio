@@ -165,6 +165,26 @@ final class ResourceLoaderPlaybackTests: XCTestCase {
         XCTAssertEqual(source.reads.map(\.lowerBound).filter { $0 >= 1_000_000 }, [1_000_000, 1_200_000], "one fetch before the drop, one after")
     }
 
+    func testSubscriptionUsesBytesThatArrivedAfterACacheMiss() async throws {
+        let cache = try makeCache()
+        let source = DroppingAudioSource(patternData(count: 3_000_000), dropAt: 1_200_000, drops: 0)
+        let key = AudioCacheKey.youtube(videoId: "interleaved-read")
+        let loader = AudioCacheResourceLoader(key: key, source: source, store: cache.store)
+        let range: Range<Int64> = 1_000_000..<1_001_024
+        let miss = await cache.store.read(key, at: range.lowerBound, maxLength: 1024)
+        XCTAssertNil(miss)
+        let expected = try await Self.collect(loader, range)
+        let before = source.reads
+        let subscription = try await cache.store.subscribe(
+            key, at: range.lowerBound, wantEnd: range.upperBound, source: source
+        )
+        var result = Data()
+        for try await piece in subscription.stream { result.append(piece) }
+        await cache.store.release(subscription, cancelled: false)
+        XCTAssertEqual(result, expected)
+        XCTAssertEqual(source.reads, before)
+    }
+
     private static func collect(_ loader: AudioCacheResourceLoader, _ range: Range<Int64>) async throws -> Data {
         var data = Data()
         try await loader.serveBytes(range) { data.append($0) }

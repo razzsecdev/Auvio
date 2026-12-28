@@ -138,7 +138,8 @@ struct LocalMusicView: View {
 
     /// LocalSearchField: live filter, view toggle and sort menu in one pill.
     private var searchBar: some View {
-        HStack(spacing: 8) {
+        @Perception.Bindable var state = state
+        return HStack(spacing: 8) {
             Image(systemName: AppSymbol.search)
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
@@ -305,8 +306,10 @@ struct LocalMusicView: View {
                     LazyVGrid(columns: grid(minimum: 140), spacing: 16) {
                         ForEach(IndexedSong.list(rows)) { row in
                             let index = row.index, song = row.song
-                            songCard(song, in: rows, at: index, fromDrillDown: false)
-                                .prefetchingCovers(after: index, in: rows, pixels: ArtworkSize.card, covers: Self.cover)
+                            WithPerceptionTracking {
+                                songCard(song, in: rows, at: index, fromDrillDown: false)
+                                    .prefetchingCovers(after: index, in: rows, pixels: ArtworkSize.card, covers: Self.cover)
+                            }
                         }
                     }
                 }
@@ -320,8 +323,10 @@ struct LocalMusicView: View {
                         .padding(.vertical, 14)
                     ForEach(IndexedSong.list(rows)) { row in
                         let index = row.index, song = row.song
-                        songRow(song, in: rows, at: index, number: nil, fromDrillDown: false)
-                            .prefetchingCovers(after: index, in: rows, covers: Self.cover)
+                        WithPerceptionTracking {
+                            songRow(song, in: rows, at: index, number: nil, fromDrillDown: false)
+                                .prefetchingCovers(after: index, in: rows, covers: Self.cover)
+                        }
                         if index < rows.count - 1 { LocalRowDivider() }
                     }
                 }
@@ -371,8 +376,10 @@ struct LocalMusicView: View {
                     if albums.isEmpty { LocalMessageState(message: L10n.noLocalAlbums) }
                     LazyVGrid(columns: grid(minimum: 140), spacing: 16) {
                         ForEach(albums) { album in
-                            LocalAlbumCard(album: album, selected: state.isSelected(album),
-                                           onTap: { tap(album) }, onHold: { hold(album) })
+                            WithPerceptionTracking {
+                                LocalAlbumCard(album: album, selected: state.isSelected(album),
+                                               onTap: { tap(album) }, onHold: { hold(album) })
+                            }
                         }
                     }
                 }
@@ -386,8 +393,10 @@ struct LocalMusicView: View {
                         .padding(.vertical, 14)
                     if albums.isEmpty { LocalMessageState(message: L10n.noLocalAlbums) }
                     ForEach(albums) { album in
-                        LocalAlbumRow(album: album, selected: state.isSelected(album),
-                                      onTap: { tap(album) }, onHold: { hold(album) })
+                        WithPerceptionTracking {
+                            LocalAlbumRow(album: album, selected: state.isSelected(album),
+                                          onTap: { tap(album) }, onHold: { hold(album) })
+                        }
                         LocalRowDivider()
                     }
                 }
@@ -408,8 +417,10 @@ struct LocalMusicView: View {
                     LazyVGrid(columns: grid(minimum: 140), spacing: 16) {
                         ForEach(IndexedSong.list(drill.songs)) { row in
                             let index = row.index, song = row.song
-                            songCard(song, in: drill.songs, at: index, fromDrillDown: true)
-                                .prefetchingCovers(after: index, in: drill.songs, pixels: ArtworkSize.card, covers: Self.cover)
+                            WithPerceptionTracking {
+                                songCard(song, in: drill.songs, at: index, fromDrillDown: true)
+                                    .prefetchingCovers(after: index, in: drill.songs, pixels: ArtworkSize.card, covers: Self.cover)
+                            }
                         }
                     }
                     .padding(.horizontal, AppTheme.gutter)
@@ -418,7 +429,9 @@ struct LocalMusicView: View {
                     LazyVStack(spacing: 0) {
                         ForEach(IndexedSong.list(drill.songs)) { row in
                             let index = row.index, song = row.song
-                            songRow(song, in: drill.songs, at: index, number: index + 1, fromDrillDown: true)
+                            WithPerceptionTracking {
+                                songRow(song, in: drill.songs, at: index, number: index + 1, fromDrillDown: true)
+                            }
                             if index < drill.songs.count - 1 { LocalRowDivider() }
                         }
                     }

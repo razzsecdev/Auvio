@@ -81,7 +81,7 @@ final class DeepLinkRoutingTests: XCTestCase {
 final class TabNavigationTests: XCTestCase {
     func testTabsKeepTheirOwnPagesAndReselectingPopsToTheRoot() {
         let router = AppRouter()
-        XCTAssertEqual(AppTab.allCases.map(\.title), [L10n.home, L10n.explore, L10n.library, L10n.search], "Android's order")
+        XCTAssertEqual(AppTab.allCases.map(\.title), [L10n.home, L10n.explore, "Radio", L10n.library, L10n.search])
         router.open(.settings)
         router.select(.explore)
         router.open(.history)
@@ -91,6 +91,30 @@ final class TabNavigationTests: XCTestCase {
         router.select(.explore)
         XCTAssertEqual(router.path(for: .explore), [], "tapping the current tab pops it to its root")
         XCTAssertEqual(router.path(for: .home), [.settings], "other tabs keep their place")
+    }
+
+    func testRadioInsertionPreservesPersistedTabIDsAndSeparateNavigation() {
+        XCTAssertEqual(AppTab.allCases.map(\.rawValue), [0, 1, 4, 2, 3])
+        let router = AppRouter()
+        router.select(.radio)
+        router.open(.history)
+        router.select(.library)
+        router.open(.settings)
+        router.select(.radio)
+        XCTAssertEqual(router.path(for: .radio), [.history])
+        router.select(.radio)
+        XCTAssertTrue(router.path(for: .radio).isEmpty)
+        XCTAssertEqual(router.path(for: .library), [.settings])
+    }
+
+    func testStationSeedsRejectDeviceTracksAndKeepFirstOccurrenceInPlaybackOrder() {
+        func song(_ id: String) -> Song { Song(videoId: id, title: id, artist: "Artist") }
+        var local = song("device")
+        local.localUri = "file:///local"
+        let seeds = [local, song(" "), song("file:///audio"), song("ipod-library://id"),
+                     song("current"), song("current"), song("next"), song("last")]
+        XCTAssertEqual(RadioSeeds.playable(seeds, limit: 2).map(\.videoId), ["current", "next"])
+        XCTAssertTrue(RadioSeeds.playable(seeds, limit: 0).isEmpty)
     }
 
     func testTheSearchTabAsksForFocusEveryTimeItIsTapped() {
@@ -169,7 +193,7 @@ final class TabNavigationTests: XCTestCase {
         let song = Song(videoId: "v", title: "t", artist: "a")
         let item = BrowseItem(browseId: "MPREb", title: "t", subtitle: "s", thumbnailUrl: nil, type: .album)
         let sheets: [AppSheet] = [.songActions(song), .browseActions(item), .playlistPicker([song]), .downloadManager, .lyricsSources,
-                                  .lyricsProvider, .lyricsOffset, .translationLanguage, .profileSwitcher, .googleSignIn,
+                                  .lyricsProvider, .lyricsOffset, .translationLanguage, .profileHub, .profileSwitcher, .googleSignIn,
                                   .partyInvite(code: "ABC234", server: nil)]
         for sheet in sheets { _ = SheetDestination(sheet: sheet).body }
         XCTAssertEqual(Set(sheets.map(\.id)).count, sheets.count, "sheet ids are distinct")
@@ -221,12 +245,17 @@ final class MiniPlayerTests: XCTestCase {
 
     /// The tab shell with a song loaded, hosted on the app's scene, and the mini player's
     /// accessibility element once it is drawn: the one that holds its "Next" button.
-    private func shellWithMiniPlayer() async throws -> (host: UIViewController, router: AppRouter, mini: NSObject) {
+    private func shellWithMiniPlayer(glass: Bool = true, size: CGSize = CGSize(width: 393, height: 852)) async throws -> (host: UIViewController, router: AppRouter, mini: NSObject) {
         await enableAccessibilityTree()
         let harness = PlayerHarness(test: self)
         let app = makeAppModel(self, settings: harness.settings)
         harness.player.play([try harness.song("miniShell001")], startAt: 0)
-        let host = hostInScene(RootTabView().nowPlayingEnvironment(app: app, harness: harness), test: self)
+        let suite = "dock.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.set(glass, forKey: "appearance.liquidGlass")
+        addTeardownBlock { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let host = hostInScene(RootTabView().nowPlayingEnvironment(app: app, harness: harness)
+            .defaultAppStorage(defaults), test: self, size: size)
         var mini: NSObject?
         await waitUntil("the mini player is drawn") {
             mini = host.view.accessibilityParent(ofLabel: L10n.widgetNext)
@@ -258,8 +287,40 @@ final class MiniPlayerTests: XCTestCase {
         await waitUntil("the full-screen player is on screen") { shell.host.presentedViewController != nil }
     }
 
+    func testProfileHubRendersOnCompactPhoneAndTablet() {
+        let harness = PlayerHarness(test: self)
+        let app = makeAppModel(self, settings: harness.settings)
+        for (size, scheme) in [(CGSize(width: 375, height: 550), ColorScheme.dark),
+                               (CGSize(width: 600, height: 800), ColorScheme.light)] {
+            let profile = ProfileHub()
+                .nowPlayingEnvironment(app: app, harness: harness)
+                .environment(\.colorScheme, scheme)
+            let host = hostInScene(profile, test: self, size: size)
+            assertRendered(host)
+            host.view.window?.isHidden = true
+        }
+    }
+
+    func testGlassDockDoesNotDuplicateNativeTabsOrOverlapTheMiniPlayer() async throws {
+        for size in [CGSize(width: 375, height: 667), CGSize(width: 820, height: 1180)] {
+            let shell = try await shellWithMiniPlayer(size: size)
+            defer { shell.host.view.window?.isHidden = true }
+            XCTAssertFalse(shell.host.view.allSubviews.contains { $0 is UITabBar && !$0.isHidden })
+            let mini = shell.mini.accessibilityFrame
+            XCTAssertGreaterThan(mini.height, 0)
+            for tab in AppTab.allCases {
+                let button = try XCTUnwrap(shell.host.view.dockElement(tab.accessibilityID, buttonLabel: tab.title),
+                                           "Missing \(tab) in \(shell.host.view.renderedLabels)")
+                let frame = button.accessibilityFrame
+                XCTAssertGreaterThanOrEqual(frame.width, 44)
+                XCTAssertGreaterThanOrEqual(frame.height, 44)
+                XCTAssertLessThanOrEqual(mini.maxY, frame.minY + 1)
+            }
+        }
+    }
+
     func testTheMiniPlayerSitsAboveTheTabBar() async throws {
-        let shell = try await shellWithMiniPlayer()
+        let shell = try await shellWithMiniPlayer(glass: false)
         let window = try XCTUnwrap(shell.host.view.window)
         let tabBar = try XCTUnwrap(shell.host.view.allSubviews.compactMap { $0 as? UITabBar }.first, "no tab bar")
         let screen = try XCTUnwrap(window.windowScene?.screen)
@@ -271,12 +332,43 @@ final class MiniPlayerTests: XCTestCase {
     }
 }
 
-private extension UIView {
+extension UIView {
+    /// Some SwiftUI accessibility proxies expose the button's spoken label
+    /// without conforming to UIKit's optional identifier protocol.
+    func dockElement(_ identifier: String? = nil, buttonLabel: String? = nil) -> NSObject? {
+        var labeledButton: NSObject?
+        var visited = Set<ObjectIdentifier>()
+        func find(_ element: NSObject) -> NSObject? {
+            guard visited.insert(ObjectIdentifier(element)).inserted else { return nil }
+            if let identifier, (element as? UIAccessibilityIdentification)?.accessibilityIdentifier == identifier { return element }
+            if let buttonLabel, element.accessibilityLabel == buttonLabel,
+               !element.accessibilityTraits.isDisjoint(with: [.button, .link]) {
+                if identifier == nil { return element }
+                labeledButton = element
+            }
+            for case let child as NSObject in element.accessibilityElements ?? [] {
+                if let result = find(child) { return result }
+            }
+            if let view = element as? UIView {
+                for child in view.subviews {
+                    if let result = find(child) { return result }
+                }
+            }
+            return nil
+        }
+        return find(self) ?? labeledButton
+    }
+
+}
+
+extension UIView {
     /// The accessibility element that directly holds the one labelled `label`: SwiftUI's container
     /// for a group of controls, which is what a tap on the group lands on.
     func accessibilityParent(ofLabel label: String) -> NSObject? {
+        var visited = Set<ObjectIdentifier>()
         func find(_ element: Any, parent: NSObject?) -> NSObject? {
             if let object = element as? NSObject {
+                guard visited.insert(ObjectIdentifier(object)).inserted else { return nil }
                 if object.accessibilityLabel == label, let parent { return parent }
                 for child in object.accessibilityElements ?? [] {
                     if let found = find(child, parent: object) { return found }

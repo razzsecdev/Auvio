@@ -39,7 +39,7 @@ struct LandscapePlayer: View {
                 .dockFade()
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    GeometryReader { geo in
+                    TrackedGeometryReader { geo in
                         let side = min(geo.size.width, geo.size.height)
                         sleeve(side: side)
                             .frame(width: geo.size.width, height: geo.size.height)
@@ -166,7 +166,7 @@ struct LandscapePlayer: View {
     /// The sleeve, once, above the player and outside its fade, and the stats on its foot. Paused,
     /// scrubbing and playing are its three settled poses.
     private func artworkOverlay(_ slots: [ArtworkSlot]) -> some View {
-        GeometryReader { proxy in
+        TrackedGeometryReader { proxy in
             if let slot = slots.last(where: { $0.surface == .landscape }) {
                 let rect = proxy[slot.bounds]
                 let image = model.artwork.image ?? PlayerArtworkLoader.standIn(for: song)
@@ -182,13 +182,13 @@ struct LandscapePlayer: View {
                         pausedForTransition: router.nowPlaying.isMoving,
                         onCanvasRendered: { model.canvas.rendered = $0 }
                     )
-                    .docked(open: rect, shape: ArtworkShape(corner: 10, castsShadow: image != nil), pose: pose)
+                    .docked(open: rect, shape: ArtworkShape(corner: min(rect.width * 0.12, 28), castsShadow: image != nil), pose: pose)
                     .animation(.timingCurve(0.215, 0.61, 0.355, 1, duration: 0.5), value: player.playWhenReady)
                     .animation(.timingCurve(0.215, 0.61, 0.355, 1, duration: 0.5), value: model.scrub.scrubbing)
                     if settings.showNerdStats && !model.panes.panelOpen {
                         PlayerNerdStatsOverlay(
                             statsLine: PlayerNerdStatsText.line(PlayerQuality.snapshot(player: player)),
-                            automixLine: PlayerNerdStatsText.automixLine(smartFadeEnabled: settings.smartFadeEnabled, inParty: model.party.inParty, song: song),
+                            automixLine: PlayerNerdStatsText.automixLine(smartFadeEnabled: settings.smartFadeEnabled, inParty: model.inParty, song: song),
                             lockArt: app.currentCanvas.diagnostic
                         )
                         .frame(width: rect.width, height: rect.height, alignment: .bottom)
@@ -215,10 +215,12 @@ struct LandscapePlayer: View {
                     PlayerPlaybackOrigin.open(song: song, player: player, router: router, model: model)
                 } label: {
                     Text(caption)
-                        .font(.caption2.weight(.semibold))
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
                         .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.55), radius: 2, y: 1)
                         .lineLimit(1)
+                        .padding(.horizontal, 12).padding(.vertical, 5)
+                        .background(.black.opacity(0.35), in: Capsule())
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.24)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("nowPlaying.playingFrom")

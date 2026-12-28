@@ -299,7 +299,7 @@ struct CreatePartySheet: View {
         VStack(spacing: 0) {
             SheetHeader(title: L10n.listenTogetherCreate, subtitle: L10n.listenTogetherCreateSheetSubtitle)
             NicknameRow(avatarUrl: model.myAvatarUrl,
-                        nickname: Binding(get: { model.nickname }, set: { model.setNickname($0) }),
+                        nickname: $model.nicknameInput,
                         enabled: model.canStart)
                 .padding(.top, 22)
             HStack {
@@ -511,7 +511,7 @@ struct JoinConfirmSheet: View {
                     .padding(.top, 8)
             }
             NicknameRow(avatarUrl: model.myAvatarUrl,
-                        nickname: Binding(get: { model.nickname }, set: { model.setNickname($0) }),
+                        nickname: $model.nicknameInput,
                         enabled: !model.busy)
                 .padding(.top, 20)
             PartyPrimaryButton(title: joinTitle, enabled: !model.busy && !preview.isFull) {

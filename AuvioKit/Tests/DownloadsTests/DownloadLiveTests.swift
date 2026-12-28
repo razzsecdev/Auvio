@@ -42,13 +42,13 @@ private final class YouTubeDownloadResolver: StreamResolving, @unchecked Sendabl
     }
 }
 
-/// Against the real YouTube. Skipped unless BITCHORD_LIVE_TESTS=1.
+/// Against the real YouTube. Skipped unless AUVIO_LIVE_TESTS=1.
 @MainActor
 final class DownloadLiveTests: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()
-        guard ProcessInfo.processInfo.environment["BITCHORD_LIVE_TESTS"] == "1" else {
-            throw XCTSkip("set BITCHORD_LIVE_TESTS=1 to download from YouTube")
+        guard AuvioTestEnvironment.liveTests else {
+            throw XCTSkip("set AUVIO_LIVE_TESTS=1 to download from YouTube")
         }
     }
 
