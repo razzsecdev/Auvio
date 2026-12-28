@@ -286,6 +286,9 @@ final class PlayerDock {
         var from: CGFloat, to: CGFloat, velocity: CGFloat   // fraction units, fraction/s
         var start: CFTimeInterval?
         var then: (@MainActor () -> Void)?
+        var landedAt: CFTimeInterval?
+        var stageUpdated = false
+        var renderedFrames = 0
     }
 
     init(reduced: @escaping @MainActor () -> Bool = PlayerDock.systemReduced, drivesFrames: Bool = true) {
@@ -462,18 +465,32 @@ final class PlayerDock {
             elapsed: (now - start) * (reduced() ? PlayerDockMotion.reducedPace : 1) / Self.timeScale,
             threshold: PlayerDockMotion.settledPoints / max(travel, 1)
         )
-        // Let SwiftUI commit the fully closed position before removing the cover.
-        // A slow frame may have skipped straight from partway down to the end.
-        // Keeping the slide alive also lets a new open or drag cancel dismissal.
-        let needsLandingFrame = current.to == 0 && fraction != 0
         setFraction(result.settled ? current.to : result.value)
         refreshFlags()
-        guard result.settled, !needsLandingFrame else { return }
+        guard result.settled else { return }
+        if current.to == 0 {
+            // A display link can fire again before SwiftUI consumes the final
+            // offset. Wait for the stage and a full refresh at that position.
+            // An interrupted or detached view must still be able to dismiss.
+            if current.landedAt == nil {
+                current.landedAt = now
+            } else if current.stageUpdated {
+                current.renderedFrames += 1
+            }
+            if current.renderedFrames < 2 && now - (current.landedAt ?? now) < 0.12 {
+                slide = current
+                return
+            }
+        }
         slide = nil
         stopLink()
         current.then?()
     }
 
+    func stageReachedBottom() {
+        guard closing, fraction == 0, slide?.to == 0 else { return }
+        slide?.stageUpdated = true
+    }
     // MARK: Private
 
     private func start(to target: CGFloat, velocity: CGFloat, then: (@MainActor () -> Void)? = nil) {
@@ -796,6 +813,9 @@ private struct DockStage: ViewModifier {
         let frame = router.dockFrame
         content
             .offset(y: frame.stageOffset)
+            .auvioOnChange(of: frame.isClosing && frame.fraction == 0) { _, landed in
+                if landed { router.nowPlaying.stageReachedBottom() }
+            }
             .background { Color.black.opacity(frame.scrim).ignoresSafeArea() }
 
         }

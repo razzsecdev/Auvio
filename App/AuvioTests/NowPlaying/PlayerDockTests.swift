@@ -328,6 +328,11 @@ final class PlayerDockTests: XCTestCase {
             XCTAssertTrue(dock.isPresented, "the cover must retain its final frame")
             XCTAssertEqual(dock.frame(miniOn: .home).stageOffset, travel,
                            "the last frame must keep the stage below the window")
+            clock.tick(dock)
+            XCTAssertTrue(dock.isPresented, "a display tick alone does not mean the stage updated")
+            dock.stageReachedBottom()
+            clock.tick(dock)
+            XCTAssertTrue(dock.isPresented, "let the updated stage reach the display")
             if reopen {
                 dock.open()
                 run(dock, clock, until: { dock.fraction == 1 })
@@ -339,6 +344,18 @@ final class PlayerDockTests: XCTestCase {
         }
     }
 
+    func testCloseStillFinishesIfTheStageStopsReporting() {
+        let (dock, clock) = makeDock()
+        dock.open()
+        dock.playerDidAppear()
+        run(dock, clock, until: { dock.fraction == 1 })
+        dock.close()
+        run(dock, clock, until: { dock.fraction == 0 })
+        XCTAssertTrue(dock.isPresented)
+        clock.now += 0.2
+        clock.tick(dock)
+        XCTAssertFalse(dock.isPresented)
+    }
     func testDraggingAllTheWayDownKeepsThePlayerBelowTheWindow() {
         let (dock, clock) = makeDock()
         dock.open()
