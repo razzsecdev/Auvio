@@ -288,7 +288,7 @@ private struct PortraitPlayer: View {
     @GestureState private var dismissDragging = false
 
     private static let space = "nowPlaying.portrait"
-    private static let topStrip: CGFloat = 34
+    private static let topStrip: CGFloat = 44
 
     var body: some View {
         WithPerceptionTracking {
@@ -296,7 +296,7 @@ private struct PortraitPlayer: View {
         let main = model.panes.pane == .main
         let moving = router.nowPlaying.isMoving
         let hero = router.nowPlaying.isBanner(live: heroMode)
-        let bannerHeight = sleeveFrame == .zero ? 0 : sleeveFrame.maxY + NowPlayingLayout.artTitleGap / 2
+        let bannerHeight = sleeveFrame == .zero ? 0 : sleeveFrame.maxY + AuraCurve.middle
         let spread = self.spread
         let deckShown = model.panes.deckShown(picking: lyricsShare?.picking ?? false)
         ZStack(alignment: .top) {
@@ -330,6 +330,7 @@ private struct PortraitPlayer: View {
                 PlayerTopStrip(
                     caption: settings.hideSongStatus ? nil : player.playingFrom?.caption,
                     captionVisible: main,
+                    menuModel: main ? model : nil,
                     onCaption: openPlaybackOrigin,
                     onClose: { router.nowPlaying.close() }
                 )
@@ -349,10 +350,11 @@ private struct PortraitPlayer: View {
                 // scroll that would reveal it is refused (see the panel's lower-half tap), so
                 // nothing brings the player back under somebody choosing lines.
                 if deckShown || deckMounted {
-                    PlayerDeck(song: song, model: model, spread: spread)
+                    PlayerDeck(song: song, model: model, spread: spread,
+                               compact: main && (size.width < 360 || size.height < 640))
                         .frame(maxWidth: NowPlayingLayout.maxWidth)
                         .padding(.horizontal, NowPlayingLayout.gutter)
-                        .padding(.top, 8)
+                        .padding(.top, main ? 0 : 8)
                         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
                             let base = (height - spread).rounded()
                             if abs(base - deckBase) > 0.5 { deckBase = base }
@@ -449,8 +451,8 @@ private struct PortraitPlayer: View {
     /// tall screen should do its breathing — at most 48 pt, the rest back to the artwork.
     private var spread: CGFloat {
         let width = min(size.width - NowPlayingLayout.gutter * 2, NowPlayingLayout.maxWidth)
-        let middle = size.height - Self.topStrip - deckBase - 8 - max(insets.bottom, 12) - 4 + insets.bottom
-        let block = NowPlayingLayout.artTitleGap + NowPlayingLayout.headerHeight
+        let middle = size.height - Self.topStrip - deckBase - max(insets.bottom, 12) - 4 + insets.bottom
+        let block = AuraCurve.height + NowPlayingLayout.headerHeight
         let wantArt = min(width, middle - block)
         let slack = max(middle - wantArt - block, 0)
         return (min(slack, 48) / 2).rounded(.down) * 2
@@ -510,20 +512,24 @@ private struct PortraitPlayer: View {
     // MARK: Main block
 
     private func mainBlock() -> some View {
-        TrackedGeometryReader { geo in
-            let side = NowPlayingLayout.sleeveSide(width: geo.size.width, height: geo.size.height)
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
+        VStack(spacing: 0) {
+            TrackedGeometryReader { geo in
+                let side = max(1, min(geo.size.width, geo.size.height))
                 sleeve(side: side)
-                Spacer().frame(height: NowPlayingLayout.artTitleGap)
-                PlayerCredits(song: song, model: model)
-                    .matchedGeometryEffect(id: "credits", in: namespace)
-                Spacer(minLength: 0)
+                    .frame(width: geo.size.width, height: geo.size.height)
             }
-            .frame(width: geo.size.width, height: geo.size.height)
+            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(Self.space)) }) { frame in
+                if frame != sleeveFrame { sleeveFrame = frame }
+            }
+            .contentShape(Rectangle())
+            .gesture(artworkDrag)
+
+            // Keep the drag targets disjoint. Only artwork can skip or dismiss.
+            PlayerScrubberView(scrub: model.scrub, loading: player.isSwappingVersion,
+                               badge: PlayerQuality.badge(player: player, app: app), curved: true)
+            PlayerCredits(song: song, model: model, aura: true)
+                .matchedGeometryEffect(id: "credits", in: namespace)
         }
-        .contentShape(Rectangle())
-        .gesture(artworkDrag)
         .transition(.opacity)
     }
 
@@ -532,9 +538,6 @@ private struct PortraitPlayer: View {
         Color.clear
             .frame(width: side, height: side)
             .artworkSlot(.card)
-            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(Self.space)) }) { frame in
-                if frame != sleeveFrame { sleeveFrame = frame }
-            }
             .overlay(alignment: .bottom) { skipHint(side: side) }
     }
 

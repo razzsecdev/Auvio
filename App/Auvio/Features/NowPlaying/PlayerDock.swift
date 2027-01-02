@@ -776,8 +776,8 @@ private struct Docked: ViewModifier {
     }
 }
 
-/// The banner's gradient foot: black down to the dissolve's start, then to `1 − share` at the bottom.
-/// A sleeve passes nil and is not masked, so it is not drawn into a buffer of its own.
+/// Bring the curved edge in with the dock transition. The mini artwork and
+/// ordinary square sleeves retain their original rectangular bounds.
 private struct BannerDissolve: ViewModifier {
     let share: CGFloat?
 
@@ -786,16 +786,12 @@ private struct BannerDissolve: ViewModifier {
         WithPerceptionTracking {
 
         if let share {
-            content.mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 1 - NowPlayingLayout.heroFadeFraction),
-                        .init(color: .black.opacity(1 - share), location: 1),
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
-            )
+            content
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [.clear, .black.opacity(0.36 * Double(share))],
+                                   startPoint: .top, endPoint: .bottom)
+                }
+                .clipShape(AuraArtworkMask(share: share))
         } else {
             content
         }
