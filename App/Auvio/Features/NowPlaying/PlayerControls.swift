@@ -39,6 +39,8 @@ struct PlayerThinSlider: View {
     var idleHeight: CGFloat = 7
     var activeHeight: CGFloat = 12
     var accent: Color = .white
+    var curved = false
+    var elapsed = ""
 
     @State private var dragging = false
     /// Resets on its own when the system takes the touch away, which `onEnded` never hears about.
@@ -50,33 +52,40 @@ struct PlayerThinSlider: View {
 
         GeometryReader { proxy in
             let width = max(proxy.size.width, 1)
-            let height = dragging ? activeHeight : idleHeight
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(Color.white.opacity(0.23))
-                    .overlay(Capsule().strokeBorder(.white.opacity(0.26), lineWidth: 0.5))
-                if let window = transitionWindow, window.upperBound > window.lowerBound {
-                    let from = width * min(max(window.lowerBound, 0), 1)
-                    let to = width * min(max(window.upperBound, 0), 1)
-                    Capsule().fill(Color.white.opacity(0.5))
-                        .frame(width: max(to - from, 0))
-                        .offset(x: from)
-                }
-                let filled = width * min(max(value, 0), 1)
-                if filled > 0 && !loading {
-                    Capsule().fill(LinearGradient(colors: [.white, accent, .white],
-                                                   startPoint: .leading, endPoint: .trailing))
-                        .overlay(Capsule().fill(.white.opacity(0.36)))
-                        .frame(width: min(max(filled, height), width))
-                        .transition(.opacity)
-                }
-                if loading {
-                    SliderSheen(reduceMotion: reduceMotion)
-                        .clipShape(Capsule())
-                        .transition(.opacity)
+            Group {
+                if curved {
+                    AuraSeekTrack(value: value, accent: accent, loading: loading,
+                                  window: transitionWindow, dragTime: dragging ? elapsed : nil)
+                } else {
+                    let height = dragging ? activeHeight : idleHeight
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.white.opacity(0.23))
+                            .overlay(Capsule().strokeBorder(.white.opacity(0.26), lineWidth: 0.5))
+                        if let window = transitionWindow, window.upperBound > window.lowerBound {
+                            let from = width * min(max(window.lowerBound, 0), 1)
+                            let to = width * min(max(window.upperBound, 0), 1)
+                            Capsule().fill(Color.white.opacity(0.5))
+                                .frame(width: max(to - from, 0))
+                                .offset(x: from)
+                        }
+                        let filled = width * min(max(value, 0), 1)
+                        if filled > 0 && !loading {
+                            Capsule().fill(LinearGradient(colors: [.white, accent, .white],
+                                                           startPoint: .leading, endPoint: .trailing))
+                                .overlay(Capsule().fill(.white.opacity(0.36)))
+                                .frame(width: min(max(filled, height), width))
+                                .transition(.opacity)
+                        }
+                        if loading {
+                            SliderSheen(reduceMotion: reduceMotion)
+                                .clipShape(Capsule())
+                                .transition(.opacity)
+                        }
+                    }
+                    .frame(height: height)
                 }
             }
-            .frame(height: height)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(
@@ -100,7 +109,7 @@ struct PlayerThinSlider: View {
         // Drawn and read left to right whatever the language, as Android's canvas-drawn bar is:
         // mirrored, the fill grew from the right while the finger was still read from the left.
         .environment(\.layoutDirection, .leftToRight)
-        .frame(height: activeHeight + 22)
+        .frame(height: curved ? AuraCurve.height : activeHeight + 22)
         .animation(.spring(response: 0.35, dampingFraction: 0.6), value: dragging)
         .animation(.easeInOut(duration: 0.45), value: loading)
 
@@ -110,7 +119,7 @@ struct PlayerThinSlider: View {
 
 /// A band at the progress fill's brightness sweeping the bar about once a second, reversing at each
 /// end rather than jumping back to the start.
-private struct SliderSheen: View {
+struct SliderSheen: View {
     let reduceMotion: Bool
 
     var body: some View {
@@ -142,6 +151,7 @@ struct PlayerScrubberView: View {
     let scrub: PlayerScrub
     var loading = false
     var badge: PlaybackQualityBadge?
+    var curved = false
 
     @Environment(\.playbackAccent) private var accent
     @Environment(\.colorSchemeContrast) private var contrast
@@ -168,22 +178,45 @@ struct PlayerScrubberView: View {
                 onCancel: { scrub.cancel() },
                 loading: loading,
                 transitionWindow: window,
-                accent: contrast == .increased ? .white : accent
+                accent: contrast == .increased ? .white : accent,
+                curved: curved, elapsed: labels.elapsed
             )
-            ZStack {
-                HStack {
-                    Text(labels.elapsed)
-                    Spacer()
-                    Text(duration > 0 ? labels.remaining : "--:--")
-                }
-                .font(.caption.weight(.medium).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.76))
-                if let badge {
-                    PlayerQualityBadgeView(badge: badge)
-                        .padding(.horizontal, 44)
+            .overlay(alignment: .bottom) {
+                if curved {
+                    HStack {
+                        Text(labels.elapsed)
+                        Spacer()
+                        Text(duration > 0 ? labels.remaining : "--:--")
+                    }
+                    .font(.caption.weight(.medium).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.82))
+                    .padding(.bottom, 7)
+                    .allowsHitTesting(false)
                 }
             }
-            .offset(y: -9)
+            .overlay(alignment: .top) {
+                if curved, let badge, !scrub.scrubbing {
+                    PlayerQualityBadgeView(badge: badge)
+                        .padding(.horizontal, 52)
+                        .allowsHitTesting(false)
+                }
+            }
+            if !curved {
+                ZStack {
+                    HStack {
+                        Text(labels.elapsed)
+                        Spacer()
+                        Text(duration > 0 ? labels.remaining : "--:--")
+                    }
+                    .font(.caption.weight(.medium).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.76))
+                    if let badge {
+                        PlayerQualityBadgeView(badge: badge)
+                            .padding(.horizontal, 44)
+                    }
+                }
+                .offset(y: -9)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(badge.map { "\(L10n.nowPlaying), \($0.playerLabel)" } ?? L10n.nowPlaying)
@@ -285,6 +318,7 @@ struct PlayerTransportRow: View {
     var previousEnabled: Bool
     var nextEnabled: Bool
     var compact = false
+    var aura = false
     var onPrevious: () -> Void
     var onPlayPause: () -> Void
     var onNext: () -> Void
@@ -294,14 +328,16 @@ struct PlayerTransportRow: View {
 
         let skip: CGFloat = compact ? 22 : 25
         let play: CGFloat = compact ? 23 : 28
-        let touch: CGFloat = compact ? 64 : 84
+        let touch: CGFloat = aura ? (compact ? 56 : 70) : (compact ? 64 : 84)
+        let playWidth = aura ? touch * 1.42 : touch
+        let skipWidth = aura ? 44 : touch * 0.75
         HStack(spacing: 0) {
             Spacer(minLength: 0)
             Button {
                 Haptics.shared.play(.skipPrevious)
                 onPrevious()
             } label: {
-                Image(systemName: AppSymbol.previous).font(.system(size: skip)).frame(width: touch * 0.75, height: touch)
+                Image(systemName: AppSymbol.previous).font(.system(size: skip)).frame(width: skipWidth, height: touch)
             }
             .disabled(!previousEnabled)
             .opacity(previousEnabled ? 1 : 0.3)
@@ -316,29 +352,42 @@ struct PlayerTransportRow: View {
                         Haptics.shared.play(isPlaying ? .pause : .resume)
                         onPlayPause()
                     } label: {
-                        Image(systemName: isPlaying ? AppSymbol.pause : AppSymbol.play)
-                            .font(.system(size: play, weight: .bold))
-                            .foregroundStyle(.black)
-                            .auvioReplaceTransition()
-                            .offset(x: isPlaying ? 0 : 1.5)
+                    let icon = Image(systemName: isPlaying ? AppSymbol.pause : AppSymbol.play)
+                        .font(.system(size: play, weight: .bold))
+                        .auvioReplaceTransition()
+                        .offset(x: isPlaying ? 0 : 1.5)
+                    if aura {
+                        icon.foregroundStyle(.white)
+                            .frame(width: playWidth, height: touch)
+                            .modifier(AuvioGlass(shape: Capsule(), tint: .white, interactive: true))
+                            .background(
+                                LinearGradient(colors: [.white.opacity(0.48), .white.opacity(0.12), .white.opacity(0.35)],
+                                               startPoint: .topLeading, endPoint: .bottomTrailing),
+                                in: Capsule()
+                            )
+                            .overlay(Capsule().strokeBorder(.white.opacity(0.62), lineWidth: 1))
+                            .shadow(color: .black.opacity(0.26), radius: 9, y: 4)
+                    } else {
+                        icon.foregroundStyle(.black)
                             .frame(width: touch - 14, height: touch - 14)
                             .background(LinearGradient(colors: [.white, .white.opacity(0.85)],
-                                                       startPoint: .top, endPoint: .bottom), in: Circle())
+                                                        startPoint: .top, endPoint: .bottom), in: Circle())
                             .overlay(Circle().strokeBorder(.white.opacity(0.90)))
                             .shadow(color: .black.opacity(0.20), radius: 5, y: 3)
                             .frame(width: touch, height: touch)
+                    }
                     }
                     .accessibilityLabel(isPlaying ? L10n.pause : L10n.play)
                     .accessibilityIdentifier("nowPlaying.playPause")
                 }
             }
-            .frame(width: touch, height: touch)
+            .frame(width: playWidth, height: touch)
             Spacer(minLength: 0)
             Button {
                 Haptics.shared.play(.skipNext)
                 onNext()
             } label: {
-                Image(systemName: AppSymbol.next).font(.system(size: skip)).frame(width: touch * 0.75, height: touch)
+                Image(systemName: AppSymbol.next).font(.system(size: skip)).frame(width: skipWidth, height: touch)
             }
             .disabled(!nextEnabled)
             .opacity(nextEnabled ? 1 : 0.3)
@@ -346,7 +395,11 @@ struct PlayerTransportRow: View {
             .accessibilityIdentifier("nowPlaying.next")
             Spacer(minLength: 0)
         }
-        .modifier(AuvioGlass(shape: Capsule(), tint: .white, floatingCapsule: true))
+        .background {
+            if !aura {
+                Color.clear.modifier(AuvioGlass(shape: Capsule(), tint: .white, floatingCapsule: true))
+            }
+        }
         .buttonStyle(PlayerGlyphButtonStyle())
         .foregroundStyle(.white)
         .animation(.easeOut(duration: 0.2), value: previousEnabled)
@@ -387,6 +440,7 @@ struct PlayerVolumeRow: View {
             Image(systemName: "speaker.fill")
             PlayerSystemVolumeSlider(onDraggingChange: onDraggingChange)
                 .frame(height: 32)
+                .accessibilityIdentifier("nowPlaying.volume")
             Image(systemName: "speaker.wave.3.fill")
         }
         .font(.footnote)
@@ -594,7 +648,7 @@ struct PlayerActionRow: View {
             }
             .accessibilityIdentifier("nowPlaying.queue")
         }
-        .frame(height: 76)
+        .frame(height: panes.pane == .main ? 52 : 76)
 
         }
     }

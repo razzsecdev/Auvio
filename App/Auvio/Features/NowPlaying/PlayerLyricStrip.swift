@@ -10,10 +10,10 @@ import Perception
 // which the lyrics panel reads too.
 
 /// The current lyric over the scrubber — or the line saying why there isn't one. Tapping it
-/// opens the full lyrics. Switched off in Settings it goes entirely, leaving its one-line slot so
-/// the controls don't move.
+/// opens the full lyrics. The main player places the line directly below its credits.
 struct PlayerLyricStrip: View {
     let session: LyricsSession
+    var aura = false
     var onOpen: () -> Void
 
     @RequiredEnvironment(\.auvioPlayer) private var player
@@ -24,7 +24,15 @@ struct PlayerLyricStrip: View {
 
         Group {
             if settings.syncedLyrics {
-                content
+                HStack(spacing: 7) {
+                    if aura, session.lines?.isEmpty == false {
+                        Image(systemName: "quote.opening")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .accessibilityHidden(true)
+                    }
+                    content
+                }
             } else {
                 Color.clear
             }
@@ -33,10 +41,8 @@ struct PlayerLyricStrip: View {
         .foregroundStyle(.white)
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 26)
-        // The slider's touch target reaches above the drawn bar, so the strip reads as further
-        // off it than it is; nudged down into that dead space (CurrentLyricStrip's offset).
-        .offset(y: 6)
+        .frame(height: aura ? 40 : 26)
+        .offset(y: aura ? 0 : 6)
         .accessibilityIdentifier("nowPlaying.lyricStrip")
 
         }

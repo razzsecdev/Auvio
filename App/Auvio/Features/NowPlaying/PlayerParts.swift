@@ -26,6 +26,7 @@ extension PlaybackOrigin {
 struct PlayerTopStrip: View {
     var caption: String?
     var captionVisible = true
+    var menuModel: NowPlayingModel? = nil
     var onCaption: () -> Void
     var onClose: () -> Void
 
@@ -37,7 +38,7 @@ struct PlayerTopStrip: View {
                 Image(systemName: "chevron.down")
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
+                    .frame(width: 41, height: 41)
                     .modifier(AuvioGlass(shape: Circle(), interactive: true))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
@@ -48,33 +49,38 @@ struct PlayerTopStrip: View {
             Spacer(minLength: 0)
             if let caption, captionVisible {
                 Button(action: onCaption) {
-                    Text(caption)
-                        .font(.system(.caption, design: .rounded, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .padding(.horizontal, 14)
-                        .frame(height: 30)
-                        .background(.black.opacity(0.42), in: Capsule())
-                        .overlay(Capsule().strokeBorder(.white.opacity(0.24)))
-                        .frame(height: 44)
+                    HStack(spacing: 5) {
+                        brand
+                        Text(caption).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    }
+                    .foregroundStyle(.white)
+                    .frame(height: 44)
+                    .shadow(color: .black.opacity(0.64), radius: 4, y: 1)
                 }
                 .buttonStyle(.plain)
                 .transition(.opacity)
                 .accessibilityIdentifier("nowPlaying.playingFrom")
+            } else {
+                brand
             }
             Spacer(minLength: 0)
-            Image("AuvioMark")
-                .resizable().scaledToFit()
-                .frame(width: 32, height: 32)
-                .frame(width: 44)
-                .shadow(color: .black.opacity(0.36), radius: 3, y: 1)
-                .accessibilityHidden(true)
+            if let menuModel {
+                PlayerMenuButton(model: menuModel)
+            } else {
+                Color.clear.frame(width: 44)
+            }
         }
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity)
-        .frame(height: 34)
+        .frame(height: 44)
 
         }
+    }
+    private var brand: some View {
+        Image("AuvioMark")
+            .resizable().scaledToFit()
+            .frame(width: 26, height: 26)
+            .accessibilityHidden(true)
     }
 }
 
@@ -106,6 +112,7 @@ struct PlayerCredits: View {
     let model: NowPlayingModel
     /// The collapsed header over the lyrics or the queue: smaller, and it doesn't crawl.
     var compact = false
+    var aura = false
 
     @RequiredEnvironment(\.auvioPlayer) private var player
     @RequiredEnvironment(\.auvioAppModel) private var app
@@ -124,7 +131,7 @@ struct PlayerCredits: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: compact ? 0 : 1) {
                 HStack(spacing: 6) {
-                    PlayerMarqueeText(text: song.title, font: compact ? .headline : .system(.title2, design: .rounded, weight: .bold), enabled: !compact)
+                    PlayerMarqueeText(text: song.title, font: titleFont, enabled: !compact)
                         .accessibilityIdentifier("nowPlaying.title")
                     if song.isExplicit == true {
                         Image(systemName: AppSymbol.explicit)
@@ -178,11 +185,16 @@ struct PlayerCredits: View {
                 .accessibilityLabel(liked ? L10n.removeFromLiked : L10n.like)
                 .accessibilityIdentifier("nowPlaying.like")
             }
-            PlayerMenuButton(model: model)
+            if !aura { PlayerMenuButton(model: model) }
         }
-        .frame(height: compact ? NowPlayingLayout.thumbSize : NowPlayingLayout.headerHeight)
+        .frame(height: compact ? NowPlayingLayout.thumbSize : (aura ? 72 : NowPlayingLayout.headerHeight))
 
         }
+    }
+
+    private var titleFont: Font {
+        if compact { return .headline }
+        return aura ? .system(size: 34, weight: .bold) : .system(.title2, design: .rounded, weight: .bold)
     }
 
     private func open(_ browseId: String?) {
@@ -299,18 +311,24 @@ struct PlayerDeck: View {
     var body: some View {
         WithPerceptionTracking {
 
+        let main = model.panes.pane == .main
+        let portrait = main && showsActions
         VStack(spacing: 0) {
             if model.panes.lyricsOpen {
                 PlayerLyricsStatus(session: model.lyrics) { model.sheet = .lyricsProvider }
-            } else {
-                PlayerLyricStrip(session: model.lyrics) {
+            } else if settings.syncedLyrics {
+                PlayerLyricStrip(session: model.lyrics, aura: portrait) {
                     withAnimation(NowPlayingMotion.collapse) { model.panes.openLyrics() }
                 }
             }
-            PlayerScrubberView(scrub: model.scrub, loading: player.isSwappingVersion, badge: PlayerQuality.badge(player: player, app: app))
+            if !portrait {
+                PlayerScrubberView(scrub: model.scrub, loading: player.isSwappingVersion,
+                                   badge: PlayerQuality.badge(player: player, app: app),
+                                   curved: main && !compact)
+            }
             Spacer().frame(height: (compact ? 0 : 8) + spread / 2)
-            PlayerTransport(compact: compact)
-            Spacer().frame(height: (compact ? 0 : 12) + spread / 2)
+            PlayerTransport(compact: compact, aura: main && (showsActions || !compact))
+            Spacer().frame(height: (compact ? 0 : 8) + spread / 2)
             if settings.hideVolumeBar {
                 // The slot keeps its footprint: a display preference shouldn't move the controls.
                 Color.clear.frame(height: 32)
@@ -331,6 +349,9 @@ struct PlayerDeck: View {
 /// enough in to restart, and that check ticks with the position.
 struct PlayerTransport: View {
     var compact = false
+    var aura = false
+    @State private var shuffleTaps = PlayerTapThrottle(window: PlayerTapThrottle.shuffle)
+    @Environment(\.playbackAccent) private var accent
 
     @RequiredEnvironment(\.auvioPlayer) private var player
 
@@ -338,16 +359,48 @@ struct PlayerTransport: View {
         WithPerceptionTracking {
 
         let locked = player.controlsLocked
-        PlayerTransportRow(
+        let controls = PlayerTransportRow(
             isPlaying: player.playWhenReady,
             isLoading: player.pipelineStatus == .resolving || player.isSwappingVersion,
             previousEnabled: PlayerTransportState.previousEnabled(controlsLocked: locked, hasPrevious: player.hasPrevious, position: player.position),
             nextEnabled: PlayerTransportState.nextEnabled(controlsLocked: locked, hasNext: player.hasNext),
-            compact: compact,
+            compact: compact, aura: aura,
             onPrevious: { player.previous() },
             onPlayPause: { player.togglePlayPause() },
             onNext: { player.next() }
         )
+        if aura {
+            HStack(spacing: 0) {
+                Button {
+                    guard shuffleTaps.allow() else { return }
+                    Haptics.shared.play(player.shuffleEnabled ? .toggleOff : .toggleOn)
+                    player.toggleShuffle()
+                } label: {
+                    Image(systemName: AppSymbol.shuffle)
+                        .foregroundStyle(player.shuffleEnabled ? accent : Color.white.opacity(0.78))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(player.shuffleEnabled ? L10n.shuffleOn : L10n.shuffleOff)
+                .accessibilityIdentifier("nowPlaying.shuffle")
+                controls
+                Button {
+                    Haptics.shared.play(.select)
+                    player.cycleRepeatMode()
+                } label: {
+                    Image(systemName: player.repeatMode == .one ? AppSymbol.repeatOne : AppSymbol.repeatAll)
+                        .foregroundStyle(player.repeatMode == .off ? Color.white.opacity(0.78) : accent)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(PlayerRepeatText.label(player.repeatMode))
+                .accessibilityIdentifier("nowPlaying.repeat")
+            }
+            .font(.system(size: 19, weight: .medium))
+            .buttonStyle(PlayerGlyphButtonStyle())
+        } else {
+            controls
+        }
 
         }
     }
